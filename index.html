@@ -101,7 +101,7 @@
 </head>
 <body class="min-h-screen pb-16 selection:bg-slate-800 selection:text-white">
 
-  <!-- 頂部導覽與資料管理列（無副標小字、單列不折行、工具列橫向滑動） -->
+  <!-- 頂部導覽與資料管理列 -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -522,34 +522,46 @@ function doPost(e) {
     </div>
   </div>
 
-  <!-- 編輯考試倒數里程碑 Modal -->
+  <!-- 新增 / 編輯 / 刪除目標里程碑倒數 Modal -->
   <div id="milestoneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-ink">編輯目標里程碑倒數</h3>
-        <button type="button" id="closeMilestoneModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="milestoneModalTitle" class="text-base font-bold text-ink">編輯目標里程碑倒數</h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="createNewMilestoneBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+            ＋ 新增里程碑
+          </button>
+          <button type="button" id="closeMilestoneModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
+
       <form id="milestoneForm" class="space-y-3.5">
         <input type="hidden" id="editMilestoneIndex" />
         <div>
-          <label for="milestoneTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">目標名稱</label>
-          <input type="text" id="milestoneTitleInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
+          <label for="milestoneTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">目標名稱 <span class="text-rose-500">*</span></label>
+          <input type="text" id="milestoneTitleInput" required placeholder="例如：116/07/04 JLPT N2 考試" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
         <div>
-          <label for="milestoneDateInput" class="block text-xs font-semibold text-slate-600 mb-1">目標日期</label>
+          <label for="milestoneDateInput" class="block text-xs font-semibold text-slate-600 mb-1">目標日期 <span class="text-rose-500">*</span></label>
           <input type="date" id="milestoneDateInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
         <div>
           <label for="milestoneSubInput" class="block text-xs font-semibold text-slate-600 mb-1">補充說明</label>
-          <input type="text" id="milestoneSubInput" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
+          <input type="text" id="milestoneSubInput" placeholder="例如：報名時程或重點提醒" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelMilestoneModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">更新倒數</button>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="deleteMilestoneBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer">
+            刪除此里程碑
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelMilestoneModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
+            <button type="submit" id="saveMilestoneBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">更新倒數</button>
+          </div>
         </div>
       </form>
     </div>
@@ -690,7 +702,7 @@ function doPost(e) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
             appState.events = parsed.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
-            appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length === 3
+            appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length > 0
               ? parsed.milestones
               : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
             appState.books = Array.isArray(parsed.books) && parsed.books.length > 0
@@ -759,7 +771,7 @@ function doPost(e) {
         const data = await res.json();
         if (data && Array.isArray(data.events)) {
           appState.events = data.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
-          if (Array.isArray(data.milestones) && data.milestones.length === 3) {
+          if (Array.isArray(data.milestones) && data.milestones.length > 0) {
             appState.milestones = data.milestones;
           }
           if (Array.isArray(data.books)) {
@@ -885,7 +897,8 @@ function doPost(e) {
       const accentStyles = [
         { border: 'border-indigo-200/90', tag: 'bg-indigo-50 text-indigo-700', num: 'text-indigo-700' },
         { border: 'border-violet-200/90', tag: 'bg-violet-50 text-violet-700', num: 'text-violet-700' },
-        { border: 'border-amber-200/90', tag: 'bg-amber-50 text-amber-800', num: 'text-amber-700' }
+        { border: 'border-amber-200/90', tag: 'bg-amber-50 text-amber-800', num: 'text-amber-700' },
+        { border: 'border-sky-200/90', tag: 'bg-sky-50 text-sky-700', num: 'text-sky-700' }
       ];
 
       const weekDates = getWeekDates(appState.selectedDate);
@@ -937,14 +950,14 @@ function doPost(e) {
           <div
             data-milestone-idx="${idx}"
             class="milestone-card group bg-white rounded-2xl border ${st.border} p-3.5 sm:p-4 shadow-2xs hover:shadow-sm transition cursor-pointer flex items-center justify-between gap-3"
-            title="點擊可自訂目標名稱或日期"
+            title="點擊可新增、編輯或刪除里程碑"
           >
             <div class="min-w-0 space-y-1">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${st.tag}">
                   ${esc(m.date)}
                 </span>
-                <span class="text-[11px] text-slate-400 opacity-0 group-hover:opacity-100 transition">✎</span>
+                <span class="text-[11px] text-slate-400 opacity-0 group-hover:opacity-100 transition">✎ / ＋</span>
               </div>
               <h2 class="text-xs sm:text-sm font-bold text-ink truncate">${esc(m.title)}</h2>
               <p class="text-[11px] text-slateSub truncate">${esc(m.sub || '')}</p>
@@ -957,6 +970,38 @@ function doPost(e) {
       }).join('');
 
       container.innerHTML = studyCardHtml + milestoneCardsHtml;
+    }
+
+    function openMilestoneModal(idx = 0, isNew = false) {
+      const mModal = document.getElementById('milestoneModal');
+      const deleteBtn = document.getElementById('deleteMilestoneBtn');
+
+      if (isNew) {
+        document.getElementById('milestoneModalTitle').textContent = '新增目標里程碑倒數';
+        document.getElementById('saveMilestoneBtn').textContent = '新增里程碑';
+        document.getElementById('editMilestoneIndex').value = '-1';
+        document.getElementById('milestoneTitleInput').value = '';
+        document.getElementById('milestoneDateInput').value = appState.selectedDate;
+        document.getElementById('milestoneSubInput').value = '';
+        deleteBtn.classList.add('hidden');
+      } else {
+        const item = appState.milestones[idx];
+        if (!item) return;
+        document.getElementById('milestoneModalTitle').textContent = '編輯目標里程碑倒數';
+        document.getElementById('saveMilestoneBtn').textContent = '更新倒數';
+        document.getElementById('editMilestoneIndex').value = String(idx);
+        document.getElementById('milestoneTitleInput').value = item.title;
+        document.getElementById('milestoneDateInput').value = item.date;
+        document.getElementById('milestoneSubInput').value = item.sub || '';
+        if (appState.milestones.length > 1) {
+          deleteBtn.classList.remove('hidden');
+        } else {
+          deleteBtn.classList.add('hidden');
+        }
+      }
+
+      mModal.classList.remove('hidden');
+      mModal.classList.add('flex');
     }
 
     function renderWeeklyAudit() {
@@ -1680,15 +1725,7 @@ function doPost(e) {
         const card = e.target.closest('[data-milestone-idx]');
         if (!card) return;
         const idx = Number(card.getAttribute('data-milestone-idx'));
-        const item = appState.milestones[idx];
-        if (!item) return;
-        document.getElementById('editMilestoneIndex').value = idx;
-        document.getElementById('milestoneTitleInput').value = item.title;
-        document.getElementById('milestoneDateInput').value = item.date;
-        document.getElementById('milestoneSubInput').value = item.sub || '';
-        const mModal = document.getElementById('milestoneModal');
-        mModal.classList.remove('hidden');
-        mModal.classList.add('flex');
+        openMilestoneModal(idx, false);
       });
 
       document.getElementById('dayTimelineList').addEventListener('change', (e) => {
@@ -1981,18 +2018,44 @@ function doPost(e) {
         if (e.target === mModal) closeMModal();
       });
 
+      document.getElementById('createNewMilestoneBtn').addEventListener('click', () => {
+        openMilestoneModal(0, true);
+      });
+
+      document.getElementById('deleteMilestoneBtn').addEventListener('click', () => {
+        const idx = Number(document.getElementById('editMilestoneIndex').value);
+        if (idx < 0 || appState.milestones.length <= 1) {
+          showToast('至少需保留 1 個目標里程碑');
+          return;
+        }
+        appState.milestones.splice(idx, 1);
+        saveAppState();
+        renderTopDashboard();
+        closeMModal();
+        showToast('已刪除該目標里程碑');
+      });
+
       document.getElementById('milestoneForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const idx = Number(document.getElementById('editMilestoneIndex').value);
-        appState.milestones[idx] = {
+        const newItem = {
           title: document.getElementById('milestoneTitleInput').value.trim(),
           date: document.getElementById('milestoneDateInput').value,
           sub: document.getElementById('milestoneSubInput').value.trim()
         };
+        if (!newItem.title || !newItem.date) return;
+
+        if (idx < 0) {
+          appState.milestones.push(newItem);
+          showToast('已新增目標里程碑倒數');
+        } else {
+          appState.milestones[idx] = newItem;
+          showToast('已更新目標里程碑倒數');
+        }
+
         saveAppState();
         renderTopDashboard();
         closeMModal();
-        showToast('已更新考試目標倒數');
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', exportGoogleCalendarCsv);
@@ -2007,7 +2070,7 @@ function doPost(e) {
             const parsed = JSON.parse(ev.target.result);
             if (parsed && Array.isArray(parsed.events)) {
               appState.events = parsed.events.map(x => ({ ...x, endDate: x.endDate || x.date }));
-              if (Array.isArray(parsed.milestones) && parsed.milestones.length === 3) {
+              if (Array.isArray(parsed.milestones) && parsed.milestones.length > 0) {
                 appState.milestones = parsed.milestones;
               }
               if (Array.isArray(parsed.books)) {
