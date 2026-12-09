@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-title" content="2027行事曆" />
   <title>2027 排班與備考行事曆</title>
 
-  <!-- 自訂設計 Icon（iPhone 加入主畫面與瀏覽器分頁皆適用，免額外圖檔） -->
   <link
     rel="icon"
     type="image/svg+xml"
@@ -20,9 +19,7 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='34' y='44' width='112' height='102' rx='20' fill='%23ffffff' fill-opacity='0.96'/%3E%3Cpath d='M34 64c0-11.046 8.954-20 20-20h72c11.046 0 20 8.954 20 20v14H34V64z' fill='%236366f1'/%3E%3Ccircle cx='62' cy='44' r='6' fill='%23ffffff'/%3E%3Ccircle cx='118' cy='44' r='6' fill='%23ffffff'/%3E%3Crect x='52' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='80' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='108' y='94' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Crect x='52' y='118' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='134' cy='132' r='24' fill='url(%23ac)' stroke='%230f172a' stroke-width='5'/%3E%3Cpath d='M124 132l7 7 13-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
   />
 
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -227,10 +224,17 @@
       <div id="weeklyAuditBody" class="p-4 sm:px-5 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- 3. 六大分類標籤篩選列 -->
+    <!-- 3. 分類標籤篩選列 + 類別管理 -->
     <section class="bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
       <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar"></div>
       <div class="flex items-center justify-between md:justify-end gap-3 text-xs text-slateSub shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+        <button
+          type="button"
+          id="openCategoryManagerBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer shrink-0"
+        >
+          ⚙ 類別管理
+        </button>
         <span id="monthSummaryText" class="font-medium text-slate-700">本月行程統計：0 項</span>
       </div>
     </section>
@@ -346,6 +350,65 @@
       </aside>
     </div>
   </main>
+
+  <!-- 類別管理 Modal（新增／編輯／移動／刪除） -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">⚙ 類別管理（新增／編輯／移動）</h3>
+          <p class="text-xs text-slateSub">調整篩選列排序、新增自訂分類或修改分類名稱與圖示</p>
+        </div>
+        <button type="button" id="closeCategoryModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="categoryForm" class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="categoryFormTitle" class="text-xs font-bold text-slate-800">＋ 新增分類</span>
+          <button type="button" id="resetCategoryFormBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
+            切回新增模式
+          </button>
+        </div>
+        <input type="hidden" id="editingCategoryId" />
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-3">
+            <label for="catEmojiInput" class="block text-[11px] font-semibold text-slate-600 mb-1">圖示 (Emoji)</label>
+            <input type="text" id="catEmojiInput" value="📌" maxlength="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-center focus:outline-none focus:border-slate-800" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="catLabelInput" class="block text-[11px] font-semibold text-slate-600 mb-1">分類名稱 <span class="text-rose-500">*</span></label>
+            <input type="text" id="catLabelInput" required placeholder="例如：日文口說 / 副業備案" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="catThemeSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">色彩主題</label>
+            <select id="catThemeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-slate-800">
+              <option value="slate">石板灰</option>
+              <option value="indigo">靛青藍</option>
+              <option value="emerald">翡翠綠</option>
+              <option value="amber">琥珀橘</option>
+              <option value="sky">天空藍</option>
+              <option value="rose">玫瑰紅</option>
+              <option value="violet">紫羅蘭</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" id="saveCategoryBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            儲存分類
+          </button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-700">現有分類順序（使用 ↑ / ↓ 移動位置）</div>
+        <div id="categoryManageList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- 新增 / 編輯行程 Modal -->
   <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
@@ -586,17 +649,27 @@ function doPost(e) {
   </div>
 
   <script>
-    const STORAGE_KEY = 'omni_planner_116_117_v2';
+    const STORAGE_KEY = 'omni_planner_116_117_v3';
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
-    const CATEGORIES = {
-      work: { id: 'work', label: '工作排班', emoji: '💼', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
-      japanese: { id: 'japanese', label: '日文 N2 進度', emoji: '📚', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
-      sport: { id: 'sport', label: '運動與跆拳道', emoji: '🥋', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
-      guide: { id: 'guide', label: '導遊領隊考試', emoji: '🧭', badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
-      travel: { id: 'travel', label: '旅遊規劃', emoji: '✈️', badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', border: 'border-sky-200', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
-      important: { id: 'important', label: '重要提醒／考試報名', emoji: '🚨', badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', border: 'border-rose-300', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' }
+    const THEME_STYLES = {
+      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
+      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
+      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
+      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
+      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', border: 'border-sky-200', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
+      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', border: 'border-rose-300', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' },
+      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', border: 'border-violet-200', dot: 'bg-violet-600', pillBg: 'bg-violet-600 text-white' }
     };
+
+    const DEFAULT_CATEGORY_LIST = [
+      { id: 'work', label: '工作排班', emoji: '💼', theme: 'slate' },
+      { id: 'japanese', label: '日文 N2 進度', emoji: '📚', theme: 'indigo' },
+      { id: 'sport', label: '運動與跆拳道', emoji: '🥋', theme: 'emerald' },
+      { id: 'guide', label: '導遊領隊考試', emoji: '🧭', theme: 'amber' },
+      { id: 'travel', label: '旅遊規劃', emoji: '✈️', theme: 'sky' },
+      { id: 'important', label: '重要提醒／考試報名', emoji: '🚨', theme: 'rose' }
+    ];
 
     const DEFAULT_MILESTONES = [
       { title: '116/07/04 JLPT N2 考試', date: '2027-07-04', sub: '2027/03 中下旬報名・目標一次過關' },
@@ -686,6 +759,7 @@ function doPost(e) {
       filterCategory: 'all',
       weeklyTargetHours: 8,
       weeklyAuditOpen: true,
+      categories: [],
       events: [],
       milestones: [],
       books: [],
@@ -694,14 +768,36 @@ function doPost(e) {
 
     let gasWebAppUrl = '';
 
+    function getCategoryMap() {
+      const map = {};
+      appState.categories.forEach(c => {
+        const th = THEME_STYLES[c.theme] || THEME_STYLES.slate;
+        map[c.id] = { ...c, ...th };
+      });
+      return map;
+    }
+
+    function getCategoryById(id) {
+      const map = getCategoryMap();
+      if (map[id]) return map[id];
+      if (appState.categories.length > 0) {
+        const first = appState.categories[0];
+        return { ...first, ...(THEME_STYLES[first.theme] || THEME_STYLES.slate) };
+      }
+      return { id: 'work', label: '工作排班', emoji: '💼', ...THEME_STYLES.slate };
+    }
+
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('omni_planner_116_117_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
             appState.events = parsed.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
+            appState.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
+              ? parsed.categories
+              : JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
             appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length > 0
               ? parsed.milestones
               : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
@@ -716,6 +812,7 @@ function doPost(e) {
       } catch (err) {
         console.error('讀取本機資料失敗:', err);
       }
+      appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
       appState.events = buildDefaultEvents();
       appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
       appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
@@ -724,6 +821,7 @@ function doPost(e) {
     function saveAppState(skipCloudPush = false) {
       appState.updatedAt = new Date().toISOString();
       const payload = {
+        categories: appState.categories,
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
@@ -771,6 +869,9 @@ function doPost(e) {
         const data = await res.json();
         if (data && Array.isArray(data.events)) {
           appState.events = data.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
+          if (Array.isArray(data.categories) && data.categories.length > 0) {
+            appState.categories = data.categories;
+          }
           if (Array.isArray(data.milestones) && data.milestones.length > 0) {
             appState.milestones = data.milestones;
           }
@@ -786,6 +887,7 @@ function doPost(e) {
           if (notify) showToast('已從 Google Sheets 同步最新排程！');
         } else if (data && data.empty) {
           await pushToCloudSilent({
+            categories: appState.categories,
             events: appState.events,
             milestones: appState.milestones,
             books: appState.books,
@@ -1076,25 +1178,60 @@ function doPost(e) {
         </button>
       `;
 
-      Object.values(CATEGORIES).forEach(cat => {
+      appState.categories.forEach(cat => {
+        const th = THEME_STYLES[cat.theme] || THEME_STYLES.slate;
         const isActive = appState.filterCategory === cat.id;
         html += `
           <button
             type="button"
-            data-cat-filter="${cat.id}"
+            data-cat-filter="${esc(cat.id)}"
             class="cat-filter-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap border ${
               isActive
-                ? `${cat.pillBg} border-transparent shadow-2xs`
-                : `bg-white text-slate-700 ${cat.border} hover:bg-slate-50`
+                ? `${th.pillBg} border-transparent shadow-2xs`
+                : `bg-white text-slate-700 ${th.border} hover:bg-slate-50`
             }"
           >
-            <span>${cat.emoji}</span>
-            <span>${cat.label}</span>
+            <span>${esc(cat.emoji)}</span>
+            <span>${esc(cat.label)}</span>
           </button>
         `;
       });
 
       bar.innerHTML = html;
+    }
+
+    function resetCategoryForm() {
+      document.getElementById('editingCategoryId').value = '';
+      document.getElementById('categoryFormTitle').textContent = '＋ 新增分類';
+      document.getElementById('saveCategoryBtn').textContent = '新增分類';
+      document.getElementById('catEmojiInput').value = '📌';
+      document.getElementById('catLabelInput').value = '';
+      document.getElementById('catThemeSelect').value = 'indigo';
+    }
+
+    function renderCategoryManagerList() {
+      const listEl = document.getElementById('categoryManageList');
+      listEl.innerHTML = appState.categories.map((cat, idx) => {
+        const th = THEME_STYLES[cat.theme] || THEME_STYLES.slate;
+        const count = appState.events.filter(e => e.category === cat.id).length;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border ${th.badgeBg} ${th.badgeText} ${th.border} truncate">
+                <span>${esc(cat.emoji)}</span>
+                <span>${esc(cat.label)}</span>
+              </span>
+              <span class="text-[11px] text-slate-400 shrink-0">${count} 筆</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-move-cat="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="move-cat-btn px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="往前移動">↑</button>
+              <button type="button" data-move-cat="${idx}" data-dir="1" ${idx === appState.categories.length - 1 ? 'disabled' : ''} class="move-cat-btn px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="往後移動">↓</button>
+              <button type="button" data-edit-cat="${esc(cat.id)}" class="edit-cat-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">編輯</button>
+              ${appState.categories.length > 1 ? `<button type="button" data-del-cat="${esc(cat.id)}" class="del-cat-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCalendar() {
@@ -1140,7 +1277,7 @@ function doPost(e) {
           });
 
         const visibleBadges = dayEvents.slice(0, 3).map(ev => {
-          const cat = CATEGORIES[ev.category] || CATEGORIES.work;
+          const cat = getCategoryById(ev.category);
           const isMulti = ev.endDate && ev.endDate > ev.date;
           const spanTag = isMulti
             ? (dateStr === ev.date ? '▶ ' : dateStr === ev.endDate ? '◀ ' : '↔ ')
@@ -1255,7 +1392,7 @@ function doPost(e) {
       }
 
       listContainer.innerHTML = dayEvents.map(ev => {
-        const cat = CATEGORIES[ev.category] || CATEGORIES.work;
+        const cat = getCategoryById(ev.category);
         const timeRange = ev.start && ev.end ? `${ev.start} – ${ev.end}` : ev.start || '全天';
         const isMulti = ev.endDate && ev.endDate > ev.date;
         const rangeBadge = isMulti ? `（區間：${ev.date.slice(5)} ～ ${ev.endDate.slice(5)}）` : '';
@@ -1280,8 +1417,8 @@ function doPost(e) {
               <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cat.badgeBg} ${cat.badgeText} ${cat.border}">
-                    <span>${cat.emoji}</span>
-                    <span>${cat.label}</span>
+                    <span>${esc(cat.emoji)}</span>
+                    <span>${esc(cat.label)}</span>
                   </span>
                   <span class="text-xs font-bold text-slate-500 tabular-nums">
                     ${esc(timeRange)}
@@ -1438,26 +1575,25 @@ function doPost(e) {
         ev.endDate = targetDate;
       });
 
-      appState.selectedDate = targetDate;
-      const [yy, mm] = targetDate.split('-').map(Number);
-      appState.currentYear = yy;
-      appState.currentMonth = mm - 1;
-
       saveAppState();
       renderAll();
       showToast(`已將 ${unfinishedStudy.length} 項未完成讀書順延至空檔日 ${targetDate}`);
     }
 
     function renderModalCategoryRadios(selectedCat = 'japanese') {
+      const validId = appState.categories.some(c => c.id === selectedCat)
+        ? selectedCat
+        : (appState.categories[0] ? appState.categories[0].id : 'work');
+
       const container = document.getElementById('modalCategoryRadios');
-      container.innerHTML = Object.values(CATEGORIES).map(cat => {
-        const checked = cat.id === selectedCat ? 'checked' : '';
+      container.innerHTML = appState.categories.map(cat => {
+        const checked = cat.id === validId ? 'checked' : '';
         return `
           <label class="cursor-pointer">
-            <input type="radio" name="eventCategory" value="${cat.id}" class="peer sr-only" ${checked} />
+            <input type="radio" name="eventCategory" value="${esc(cat.id)}" class="peer sr-only" ${checked} />
             <div class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white transition">
-              <span>${cat.emoji}</span>
-              <span class="truncate">${cat.label}</span>
+              <span>${esc(cat.emoji)}</span>
+              <span class="truncate">${esc(cat.label)}</span>
             </div>
           </label>
         `;
@@ -1512,7 +1648,8 @@ function doPost(e) {
       } else {
         document.getElementById('eventModalTitle').textContent = '新增行程';
         document.getElementById('editEventId').value = '';
-        renderModalCategoryRadios('japanese');
+        const defaultCat = appState.filterCategory !== 'all' ? appState.filterCategory : (appState.categories[0]?.id || 'japanese');
+        renderModalCategoryRadios(defaultCat);
         document.getElementById('eventDateInput').value = appState.selectedDate;
         document.getElementById('eventEndDateInput').value = appState.selectedDate;
         document.getElementById('eventStartInput').value = '09:30';
@@ -1553,7 +1690,7 @@ function doPost(e) {
       const rows = [headers.join(',')];
 
       targetEvents.forEach(ev => {
-        const cat = CATEGORIES[ev.category] || CATEGORIES.work;
+        const cat = getCategoryById(ev.category);
         const subject = `[${cat.label}] ${ev.title}`;
         const startDate = ev.date;
         const endDate = ev.endDate || ev.date;
@@ -1586,6 +1723,7 @@ function doPost(e) {
     function exportBackupJson() {
       const dataStr = JSON.stringify({
         exportedAt: new Date().toISOString(),
+        categories: appState.categories,
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
@@ -1601,14 +1739,6 @@ function doPost(e) {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('已下載 JSON 備份檔案');
-    }
-
-    function selectDateAndSyncMonth(newDateStr) {
-      appState.selectedDate = newDateStr;
-      const [yy, mm] = newDateStr.split('-').map(Number);
-      appState.currentYear = yy;
-      appState.currentMonth = mm - 1;
-      renderAll();
     }
 
     function setupEvents() {
@@ -1634,19 +1764,21 @@ function doPost(e) {
 
       document.getElementById('jumpTodayBtn').addEventListener('click', () => {
         const now = new Date();
-        const tStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        selectDateAndSyncMonth(tStr);
-        showToast('已跳轉至今天');
+        appState.selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        renderAll();
+        showToast('已選取今天');
       });
 
       document.getElementById('jumpDec2026Btn').addEventListener('click', () => {
-        selectDateAndSyncMonth('2026-12-12');
-        showToast('已跳轉至 2026/12/12 起跑日');
+        appState.selectedDate = '2026-12-12';
+        renderAll();
+        showToast('已選取 2026/12/12');
       });
 
       document.getElementById('jumpJan2027Btn').addEventListener('click', () => {
-        selectDateAndSyncMonth('2027-01-01');
-        showToast('已跳轉至 2027/01 階段里程碑');
+        appState.selectedDate = '2027-01-01';
+        renderAll();
+        showToast('已選取 2027/01/01');
       });
 
       document.getElementById('calendarGrid').addEventListener('click', (e) => {
@@ -1654,21 +1786,21 @@ function doPost(e) {
         if (!cell) return;
         appState.selectedDate = cell.getAttribute('data-cal-date');
         renderAll();
-        if (window.innerWidth < 1024) {
-          document.getElementById('dayDetailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
       });
 
       document.getElementById('prevDayMobileBtn').addEventListener('click', () => {
-        selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, -1));
+        appState.selectedDate = addDaysToDateStr(appState.selectedDate, -1);
+        renderAll();
       });
       document.getElementById('nextDayMobileBtn').addEventListener('click', () => {
-        selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, 1));
+        appState.selectedDate = addDaysToDateStr(appState.selectedDate, 1);
+        renderAll();
       });
       document.getElementById('weekStripBar').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-strip-date]');
         if (!btn) return;
-        selectDateAndSyncMonth(btn.getAttribute('data-strip-date'));
+        appState.selectedDate = btn.getAttribute('data-strip-date');
+        renderAll();
       });
 
       let touchStartX = 0;
@@ -1683,10 +1815,11 @@ function doPost(e) {
         const dy = e.changedTouches[0].screenY - touchStartY;
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
           if (dx < 0) {
-            selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, 1));
+            appState.selectedDate = addDaysToDateStr(appState.selectedDate, 1);
           } else {
-            selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, -1));
+            appState.selectedDate = addDaysToDateStr(appState.selectedDate, -1);
           }
+          renderAll();
         }
       }, { passive: true });
 
@@ -1695,6 +1828,100 @@ function doPost(e) {
         if (!btn) return;
         appState.filterCategory = btn.getAttribute('data-cat-filter');
         renderAll();
+      });
+
+      // 類別管理 Modal
+      const catModal = document.getElementById('categoryModal');
+      const closeCatModal = () => {
+        catModal.classList.add('hidden');
+        catModal.classList.remove('flex');
+      };
+      document.getElementById('openCategoryManagerBtn').addEventListener('click', () => {
+        resetCategoryForm();
+        renderCategoryManagerList();
+        catModal.classList.remove('hidden');
+        catModal.classList.add('flex');
+      });
+      document.getElementById('closeCategoryModalBtn').addEventListener('click', closeCatModal);
+      catModal.addEventListener('click', (e) => {
+        if (e.target === catModal) closeCatModal();
+      });
+      document.getElementById('resetCategoryFormBtn').addEventListener('click', resetCategoryForm);
+
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingCategoryId').value.trim();
+        const emoji = document.getElementById('catEmojiInput').value.trim() || '📌';
+        const label = document.getElementById('catLabelInput').value.trim();
+        const theme = document.getElementById('catThemeSelect').value || 'slate';
+        if (!label) return;
+
+        if (editId) {
+          const idx = appState.categories.findIndex(c => c.id === editId);
+          if (idx !== -1) {
+            appState.categories[idx] = { ...appState.categories[idx], emoji, label, theme };
+          }
+          showToast(`已更新分類「${label}」`);
+        } else {
+          const newId = 'cat_' + Date.now().toString(36);
+          appState.categories.push({ id: newId, emoji, label, theme });
+          showToast(`已新增分類「${label}」`);
+        }
+
+        saveAppState();
+        resetCategoryForm();
+        renderCategoryManagerList();
+        renderAll();
+      });
+
+      document.getElementById('categoryManageList').addEventListener('click', (e) => {
+        const moveBtn = e.target.closest('.move-cat-btn');
+        if (moveBtn) {
+          const idx = Number(moveBtn.getAttribute('data-move-cat'));
+          const dir = Number(moveBtn.getAttribute('data-dir'));
+          const targetIdx = idx + dir;
+          if (targetIdx < 0 || targetIdx >= appState.categories.length) return;
+          const temp = appState.categories[idx];
+          appState.categories[idx] = appState.categories[targetIdx];
+          appState.categories[targetIdx] = temp;
+          saveAppState();
+          renderCategoryManagerList();
+          renderAll();
+          return;
+        }
+
+        const editBtn = e.target.closest('.edit-cat-btn');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit-cat');
+          const cat = appState.categories.find(c => c.id === id);
+          if (!cat) return;
+          document.getElementById('editingCategoryId').value = cat.id;
+          document.getElementById('categoryFormTitle').textContent = `✎ 編輯分類：${cat.label}`;
+          document.getElementById('saveCategoryBtn').textContent = '儲存修改';
+          document.getElementById('catEmojiInput').value = cat.emoji;
+          document.getElementById('catLabelInput').value = cat.label;
+          document.getElementById('catThemeSelect').value = cat.theme || 'slate';
+          return;
+        }
+
+        const delBtn = e.target.closest('.del-cat-btn');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-cat');
+          if (appState.categories.length <= 1) {
+            showToast('至少需保留 1 個分類');
+            return;
+          }
+          appState.categories = appState.categories.filter(c => c.id !== id);
+          const fallbackId = appState.categories[0].id;
+          appState.events.forEach(ev => {
+            if (ev.category === id) ev.category = fallbackId;
+          });
+          if (appState.filterCategory === id) appState.filterCategory = 'all';
+          saveAppState();
+          renderCategoryManagerList();
+          renderAll();
+          showToast('已刪除分類，原行程已轉移至首個分類');
+        }
       });
 
       document.querySelectorAll('.day-mode-btn').forEach(btn => {
@@ -1792,7 +2019,7 @@ function doPost(e) {
         e.preventDefault();
         const editId = document.getElementById('editEventId').value;
         const catRadio = document.querySelector('input[name="eventCategory"]:checked');
-        const category = catRadio ? catRadio.value : 'japanese';
+        const category = catRadio ? catRadio.value : (appState.categories[0]?.id || 'japanese');
         const title = document.getElementById('eventTitleInput').value.trim();
         const date = document.getElementById('eventDateInput').value;
         let endDate = document.getElementById('eventEndDateInput').value || date;
@@ -1833,7 +2060,6 @@ function doPost(e) {
           showToast(endDate > date ? `已新增多日區間行程（${date} ～ ${endDate}）` : '已新增行程');
         }
 
-        selectDateAndSyncMonth(date);
         saveAppState();
         renderAll();
         closeEventModal();
@@ -1845,7 +2071,6 @@ function doPost(e) {
         if (!found) return;
         found.date = addDaysToDateStr(found.date, 1);
         found.endDate = addDaysToDateStr(found.endDate || found.date, 1);
-        selectDateAndSyncMonth(found.date);
         saveAppState();
         renderAll();
         closeEventModal();
@@ -1982,6 +2207,7 @@ function doPost(e) {
         gasWebAppUrl = url;
         localStorage.setItem(GAS_URL_KEY, url);
         await pushToCloudSilent({
+          categories: appState.categories,
           events: appState.events,
           milestones: appState.milestones,
           books: appState.books,
@@ -2070,6 +2296,9 @@ function doPost(e) {
             const parsed = JSON.parse(ev.target.result);
             if (parsed && Array.isArray(parsed.events)) {
               appState.events = parsed.events.map(x => ({ ...x, endDate: x.endDate || x.date }));
+              if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                appState.categories = parsed.categories;
+              }
               if (Array.isArray(parsed.milestones) && parsed.milestones.length > 0) {
                 appState.milestones = parsed.milestones;
               }
@@ -2104,12 +2333,14 @@ function doPost(e) {
         if (e.target === resetModal) closeResetModal();
       });
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
         appState.events = buildDefaultEvents();
         appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
         appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
         appState.currentYear = 2026;
         appState.currentMonth = 11;
         appState.selectedDate = '2026-12-12';
+        appState.filterCategory = 'all';
         saveAppState();
         renderAll();
         closeResetModal();
