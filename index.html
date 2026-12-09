@@ -270,15 +270,9 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="flex items-center gap-1.5">
             <button type="button" id="jumpTodayBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/80 transition cursor-pointer whitespace-nowrap">
               今天
-            </button>
-            <button type="button" id="jumpDec2026Btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer whitespace-nowrap">
-              12/12 起跑
-            </button>
-            <button type="button" id="jumpJan2027Btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition cursor-pointer whitespace-nowrap">
-              2027/01 里程碑
             </button>
           </div>
         </div>
@@ -328,21 +322,17 @@
           <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-1"></div>
 
           <div class="pt-2.5 border-t border-white/15 space-y-2">
-            <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用：</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
-              <button type="button" data-day-mode="work_gym" class="day-mode-btn flex items-center justify-between px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left">
-                <span>💼🏋️ 早晚全班＋健身日</span>
-                <span class="text-[10px] text-slate-300">09:30 / 10:30 / 21:45 / 23:15</span>
-              </button>
-              <button type="button" data-day-mode="work_study" class="day-mode-btn flex items-center justify-between px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left">
-                <span>💼📚 早晚全班＋讀書日</span>
-                <span class="text-[10px] text-slate-300">09:30 / 10:30 / 21:45精讀</span>
-              </button>
-              <button type="button" data-day-mode="off_tkd" class="day-mode-btn flex items-center justify-between px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left">
-                <span>🛋️🥋 休假日＋跆拳道</span>
-                <span class="text-[10px] text-slate-300">10:00跆拳 / 14:00整塊讀書</span>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用：</p>
+              <button
+                type="button"
+                id="openDayModeManagerBtn"
+                class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 transition cursor-pointer shrink-0"
+              >
+                ✎ 新增／編輯模板
               </button>
             </div>
+            <div id="dayModeButtonsList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5"></div>
           </div>
         </div>
 
@@ -350,6 +340,70 @@
       </aside>
     </div>
   </main>
+
+  <!-- 整天日型模板管理 Modal（新增／編輯／刪除） -->
+  <div id="dayModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">⚡ 管理整天日型模板（新增／編輯）</h3>
+          <p class="text-xs text-slateSub">自訂一鍵套用時要寫入的時段、分類與行程內容</p>
+        </div>
+        <button type="button" id="closeDayModeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">現有日型模板（點「編輯」修改，或點「＋ 新增日型模板」）</span>
+          <button type="button" id="newDayModeBtn" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">
+            ＋ 新增日型模板
+          </button>
+        </div>
+        <div id="dayModeListContainer" class="space-y-2"></div>
+      </div>
+
+      <form id="dayModeForm" class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-200/70 pb-2">
+          <span id="dayModeFormTitle" class="text-xs font-bold text-slate-900">編輯日型模板</span>
+          <button type="button" id="deleteCurrentDayModeBtn" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            刪除此模板
+          </button>
+        </div>
+        <input type="hidden" id="editingDayModeIndex" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="dayModeLabelInput" class="block text-[11px] font-semibold text-slate-600 mb-1">模板按鈕名稱 <span class="text-rose-500">*</span></label>
+            <input type="text" id="dayModeLabelInput" required placeholder="例如：💼🏋️ 早晚全班＋健身日" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+          </div>
+          <div>
+            <label for="dayModeHintInput" class="block text-[11px] font-semibold text-slate-600 mb-1">右側簡短提示</label>
+            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45 / 23:15" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-700">包含的行程時段</span>
+            <button type="button" id="addDayModeSlotBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
+              ＋ 加入時段
+            </button>
+          </div>
+          <div id="dayModeSlotsEditor" class="space-y-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200/70">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            儲存日型模板
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- 類別管理 Modal（新增／編輯／移動／刪除） -->
   <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
@@ -649,7 +703,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const STORAGE_KEY = 'omni_planner_116_117_v3';
+    const STORAGE_KEY = 'omni_planner_116_117_v4';
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
     const THEME_STYLES = {
@@ -669,6 +723,39 @@ function doPost(e) {
       { id: 'guide', label: '導遊領隊考試', emoji: '🧭', theme: 'amber' },
       { id: 'travel', label: '旅遊規劃', emoji: '✈️', theme: 'sky' },
       { id: 'important', label: '重要提醒／考試報名', emoji: '🚨', theme: 'rose' }
+    ];
+
+    const DEFAULT_DAY_MODES = [
+      {
+        id: 'work_gym',
+        label: '💼🏋️ 早晚全班＋健身日',
+        hint: '09:30 / 10:30 / 21:45 / 23:15',
+        slots: [
+          { start: '09:30', end: '10:00', category: 'japanese', title: '通勤日文單字音檔跟讀（30m）', note: '班前碎片時間複習單字與例句' },
+          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
+          { start: '21:45', end: '22:45', category: 'sport', title: '下班健身訓練（60m）', note: '重訓 1 小時' },
+          { start: '23:15', end: '23:35', category: 'japanese', title: '睡前快刷單字卡／默寫動詞變化（20m）', note: '睡前鞏固記憶' }
+        ]
+      },
+      {
+        id: 'work_study',
+        label: '💼📚 早晚全班＋讀書日',
+        hint: '09:30 / 10:30 / 21:45精讀',
+        slots: [
+          { start: '09:30', end: '10:00', category: 'japanese', title: '通勤複習前日錯題單字（30m）', note: '班前碎片時間' },
+          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
+          { start: '21:45', end: '22:45', category: 'japanese', title: '下班專心讀書：文法精讀 40m ＋ 讀解聽力 20m', note: '無健身日整塊專注時段（1h）' }
+        ]
+      },
+      {
+        id: 'off_tkd',
+        label: '🛋️🥋 休假日＋跆拳道',
+        hint: '10:00跆拳 / 14:00整塊讀書',
+        slots: [
+          { start: '10:00', end: '11:00', category: 'sport', title: '🥋 跆拳道課（60m）', note: '休假日訓練（記得確認教練約課時間）' },
+          { start: '14:00', end: '16:00', category: 'japanese', title: '休假日黃金讀書塊：文法主攻／週末全真模考（2h）', note: '整塊高專注力學習時段' }
+        ]
+      }
     ];
 
     const DEFAULT_MILESTONES = [
@@ -760,6 +847,7 @@ function doPost(e) {
       weeklyTargetHours: 8,
       weeklyAuditOpen: true,
       categories: [],
+      dayModes: [],
       events: [],
       milestones: [],
       books: [],
@@ -790,7 +878,7 @@ function doPost(e) {
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('omni_planner_116_117_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('omni_planner_116_117_v3') || localStorage.getItem('omni_planner_116_117_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
@@ -798,6 +886,9 @@ function doPost(e) {
             appState.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
               ? parsed.categories
               : JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
+            appState.dayModes = Array.isArray(parsed.dayModes) && parsed.dayModes.length > 0
+              ? parsed.dayModes
+              : JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
             appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length > 0
               ? parsed.milestones
               : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
@@ -813,6 +904,7 @@ function doPost(e) {
         console.error('讀取本機資料失敗:', err);
       }
       appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
+      appState.dayModes = JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
       appState.events = buildDefaultEvents();
       appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
       appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
@@ -822,6 +914,7 @@ function doPost(e) {
       appState.updatedAt = new Date().toISOString();
       const payload = {
         categories: appState.categories,
+        dayModes: appState.dayModes,
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
@@ -872,6 +965,9 @@ function doPost(e) {
           if (Array.isArray(data.categories) && data.categories.length > 0) {
             appState.categories = data.categories;
           }
+          if (Array.isArray(data.dayModes) && data.dayModes.length > 0) {
+            appState.dayModes = data.dayModes;
+          }
           if (Array.isArray(data.milestones) && data.milestones.length > 0) {
             appState.milestones = data.milestones;
           }
@@ -888,6 +984,7 @@ function doPost(e) {
         } else if (data && data.empty) {
           await pushToCloudSilent({
             categories: appState.categories,
+            dayModes: appState.dayModes,
             events: appState.events,
             milestones: appState.milestones,
             books: appState.books,
@@ -1234,6 +1331,108 @@ function doPost(e) {
       }).join('');
     }
 
+    function renderDayModeButtons() {
+      const container = document.getElementById('dayModeButtonsList');
+      container.innerHTML = appState.dayModes.map((dm, idx) => `
+        <button
+          type="button"
+          data-day-mode-idx="${idx}"
+          class="day-mode-btn flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left"
+        >
+          <span class="truncate">${esc(dm.label)}</span>
+          <span class="text-[10px] text-slate-300 shrink-0">${esc(dm.hint || `${dm.slots?.length || 0}段`)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderDayModeListInModal() {
+      const listEl = document.getElementById('dayModeListContainer');
+      const activeIdx = Number(document.getElementById('editingDayModeIndex').value);
+      listEl.innerHTML = appState.dayModes.map((dm, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${idx === activeIdx ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white'}">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-ink truncate">${esc(dm.label)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${esc(dm.hint || '')}（${dm.slots?.length || 0} 個時段）</div>
+          </div>
+          <button type="button" data-edit-mode-idx="${idx}" class="edit-mode-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer shrink-0">
+            編輯
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderDayModeSlotsEditor(slots = []) {
+      const editor = document.getElementById('dayModeSlotsEditor');
+      const catOptionsHtml = appState.categories.map(c =>
+        `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.label)}</option>`
+      ).join('');
+
+      editor.innerHTML = slots.map((s, i) => `
+        <div class="mode-slot-row p-2.5 rounded-xl bg-white border border-slate-200 space-y-2" data-slot-i="${i}">
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
+            <input type="time" class="slot-start sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.start || '09:30')}" />
+            <input type="time" class="slot-end sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.end || '10:30')}" />
+            <select class="slot-cat sm:col-span-4 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold">
+              ${catOptionsHtml}
+            </select>
+            <div class="col-span-2 flex justify-end">
+              <button type="button" data-remove-slot="${i}" class="remove-slot-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">移除</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" class="slot-title rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" placeholder="行程標題" value="${esc(s.title || '')}" required />
+            <input type="text" class="slot-note rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" placeholder="備註（選填）" value="${esc(s.note || '')}" />
+          </div>
+        </div>
+      `).join('');
+
+      editor.querySelectorAll('.mode-slot-row').forEach((row, i) => {
+        const sel = row.querySelector('.slot-cat');
+        if (sel && slots[i]?.category) {
+          sel.value = slots[i].category;
+        }
+      });
+    }
+
+    function collectDayModeSlotsFromEditor() {
+      const rows = Array.from(document.querySelectorAll('#dayModeSlotsEditor .mode-slot-row'));
+      return rows.map(row => ({
+        start: row.querySelector('.slot-start').value || '09:30',
+        end: row.querySelector('.slot-end').value || '10:30',
+        category: row.querySelector('.slot-cat').value || (appState.categories[0]?.id || 'work'),
+        title: row.querySelector('.slot-title').value.trim() || '未命名時段',
+        note: row.querySelector('.slot-note').value.trim()
+      }));
+    }
+
+    function loadDayModeIntoEditor(idx, isNew = false) {
+      const delBtn = document.getElementById('deleteCurrentDayModeBtn');
+      if (isNew) {
+        document.getElementById('editingDayModeIndex').value = '-1';
+        document.getElementById('dayModeFormTitle').textContent = '＋ 新增整天日型模板';
+        document.getElementById('dayModeLabelInput').value = '';
+        document.getElementById('dayModeHintInput').value = '';
+        renderDayModeSlotsEditor([
+          { start: '10:30', end: '21:30', category: appState.categories[0]?.id || 'work', title: '早晚全班', note: '' }
+        ]);
+        delBtn.classList.add('hidden');
+      } else {
+        const dm = appState.dayModes[idx];
+        if (!dm) return;
+        document.getElementById('editingDayModeIndex').value = String(idx);
+        document.getElementById('dayModeFormTitle').textContent = `✎ 編輯模板：${dm.label}`;
+        document.getElementById('dayModeLabelInput').value = dm.label || '';
+        document.getElementById('dayModeHintInput').value = dm.hint || '';
+        renderDayModeSlotsEditor(JSON.parse(JSON.stringify(dm.slots || [])));
+        if (appState.dayModes.length > 1) {
+          delBtn.classList.remove('hidden');
+        } else {
+          delBtn.classList.add('hidden');
+        }
+      }
+      renderDayModeListInModal();
+    }
+
     function renderCalendar() {
       const year = appState.currentYear;
       const month = appState.currentMonth;
@@ -1492,32 +1691,15 @@ function doPost(e) {
       renderTopDashboard();
       renderWeeklyAudit();
       renderCategoryFilters();
+      renderDayModeButtons();
       renderCalendar();
       renderDayTimeline();
     }
 
-    function applyFullDayMode(modeKey) {
+    function applyFullDayModeByIndex(modeIdx) {
+      const dm = appState.dayModes[modeIdx];
+      if (!dm || !Array.isArray(dm.slots)) return;
       const dateStr = appState.selectedDate;
-      const templates = {
-        work_gym: [
-          { start: '09:30', end: '10:00', category: 'japanese', title: '通勤日文單字音檔跟讀（30m）', note: '班前碎片時間複習單字與例句' },
-          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
-          { start: '21:45', end: '22:45', category: 'sport', title: '下班健身訓練（60m）', note: '重訓 1 小時' },
-          { start: '23:15', end: '23:35', category: 'japanese', title: '睡前快刷單字卡／默寫動詞變化（20m）', note: '睡前鞏固記憶' }
-        ],
-        work_study: [
-          { start: '09:30', end: '10:00', category: 'japanese', title: '通勤複習前日錯題單字（30m）', note: '班前碎片時間' },
-          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
-          { start: '21:45', end: '22:45', category: 'japanese', title: '下班專心讀書：文法精讀 40m ＋ 讀解聽力 20m', note: '無健身日整塊專注時段（1h）' }
-        ],
-        off_tkd: [
-          { start: '10:00', end: '11:00', category: 'sport', title: '🥋 跆拳道課（60m）', note: '休假日訓練（記得確認教練約課時間）' },
-          { start: '14:00', end: '16:00', category: 'japanese', title: '休假日黃金讀書塊：文法主攻／週末全真模考（2h）', note: '整塊高專注力學習時段' }
-        ]
-      };
-
-      const items = templates[modeKey];
-      if (!items) return;
 
       appState.events = appState.events.filter(ev => {
         if (ev.date !== dateStr || (ev.endDate && ev.endDate > ev.date)) return true;
@@ -1525,23 +1707,23 @@ function doPost(e) {
         return false;
       });
 
-      items.forEach((item, idx) => {
+      dm.slots.forEach((item, idx) => {
         appState.events.push({
           id: `tpl-${Date.now()}-${idx}`,
           date: dateStr,
           endDate: dateStr,
-          start: item.start,
-          end: item.end,
-          category: item.category,
+          start: item.start || '09:30',
+          end: item.end || '10:30',
+          category: item.category || (appState.categories[0]?.id || 'work'),
           title: item.title,
-          note: item.note,
+          note: item.note || '',
           completed: false
         });
       });
 
       saveAppState();
       renderAll();
-      showToast(`已一鍵套用日型模板至 ${dateStr}`);
+      showToast(`已套用「${dm.label}」至 ${dateStr}`);
     }
 
     function rolloverUnfinishedStudyToNextFreeSlot() {
@@ -1724,6 +1906,7 @@ function doPost(e) {
       const dataStr = JSON.stringify({
         exportedAt: new Date().toISOString(),
         categories: appState.categories,
+        dayModes: appState.dayModes,
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
@@ -1764,21 +1947,11 @@ function doPost(e) {
 
       document.getElementById('jumpTodayBtn').addEventListener('click', () => {
         const now = new Date();
+        appState.currentYear = now.getFullYear();
+        appState.currentMonth = now.getMonth();
         appState.selectedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         renderAll();
-        showToast('已選取今天');
-      });
-
-      document.getElementById('jumpDec2026Btn').addEventListener('click', () => {
-        appState.selectedDate = '2026-12-12';
-        renderAll();
-        showToast('已選取 2026/12/12');
-      });
-
-      document.getElementById('jumpJan2027Btn').addEventListener('click', () => {
-        appState.selectedDate = '2027-01-01';
-        renderAll();
-        showToast('已選取 2027/01/01');
+        showToast('已跳轉至今天');
       });
 
       document.getElementById('calendarGrid').addEventListener('click', (e) => {
@@ -1828,6 +2001,96 @@ function doPost(e) {
         if (!btn) return;
         appState.filterCategory = btn.getAttribute('data-cat-filter');
         renderAll();
+      });
+
+      // 整天日型模板套用與管理
+      document.getElementById('dayModeButtonsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-day-mode-idx]');
+        if (!btn) return;
+        applyFullDayModeByIndex(Number(btn.getAttribute('data-day-mode-idx')));
+      });
+
+      const dayModeModal = document.getElementById('dayModeModal');
+      const closeDayModeModal = () => {
+        dayModeModal.classList.add('hidden');
+        dayModeModal.classList.remove('flex');
+      };
+      document.getElementById('openDayModeManagerBtn').addEventListener('click', () => {
+        loadDayModeIntoEditor(0, false);
+        dayModeModal.classList.remove('hidden');
+        dayModeModal.classList.add('flex');
+      });
+      document.getElementById('closeDayModeModalBtn').addEventListener('click', closeDayModeModal);
+      dayModeModal.addEventListener('click', (e) => {
+        if (e.target === dayModeModal) closeDayModeModal();
+      });
+      document.getElementById('newDayModeBtn').addEventListener('click', () => {
+        loadDayModeIntoEditor(0, true);
+      });
+      document.getElementById('dayModeListContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-mode-idx]');
+        if (!btn) return;
+        loadDayModeIntoEditor(Number(btn.getAttribute('data-edit-mode-idx')), false);
+      });
+      document.getElementById('addDayModeSlotBtn').addEventListener('click', () => {
+        const currentSlots = collectDayModeSlotsFromEditor();
+        currentSlots.push({
+          start: '09:30',
+          end: '10:30',
+          category: appState.categories[0]?.id || 'work',
+          title: '',
+          note: ''
+        });
+        renderDayModeSlotsEditor(currentSlots);
+      });
+      document.getElementById('dayModeSlotsEditor').addEventListener('click', (e) => {
+        const remBtn = e.target.closest('[data-remove-slot]');
+        if (!remBtn) return;
+        const removeIdx = Number(remBtn.getAttribute('data-remove-slot'));
+        const currentSlots = collectDayModeSlotsFromEditor().filter((_, i) => i !== removeIdx);
+        renderDayModeSlotsEditor(currentSlots);
+      });
+      document.getElementById('deleteCurrentDayModeBtn').addEventListener('click', () => {
+        const idx = Number(document.getElementById('editingDayModeIndex').value);
+        if (idx < 0 || appState.dayModes.length <= 1) {
+          showToast('至少需保留 1 組日型模板');
+          return;
+        }
+        appState.dayModes.splice(idx, 1);
+        saveAppState();
+        renderDayModeButtons();
+        loadDayModeIntoEditor(0, false);
+        showToast('已刪除日型模板');
+      });
+      document.getElementById('dayModeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('editingDayModeIndex').value);
+        const label = document.getElementById('dayModeLabelInput').value.trim();
+        const hint = document.getElementById('dayModeHintInput').value.trim();
+        const slots = collectDayModeSlotsFromEditor();
+        if (!label || slots.length === 0) return;
+
+        if (idx < 0) {
+          appState.dayModes.push({
+            id: 'mode_' + Date.now().toString(36),
+            label,
+            hint: hint || `${slots.length}段`,
+            slots
+          });
+          showToast('已新增整天日型模板');
+        } else {
+          appState.dayModes[idx] = {
+            ...appState.dayModes[idx],
+            label,
+            hint: hint || `${slots.length}段`,
+            slots
+          };
+          showToast('已更新整天日型模板');
+        }
+
+        saveAppState();
+        renderDayModeButtons();
+        renderDayModeListInModal();
       });
 
       // 類別管理 Modal
@@ -1922,12 +2185,6 @@ function doPost(e) {
           renderAll();
           showToast('已刪除分類，原行程已轉移至首個分類');
         }
-      });
-
-      document.querySelectorAll('.day-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyFullDayMode(btn.getAttribute('data-day-mode'));
-        });
       });
 
       document.getElementById('rolloverWeekBtn').addEventListener('click', rolloverUnfinishedStudyToNextFreeSlot);
@@ -2208,6 +2465,7 @@ function doPost(e) {
         localStorage.setItem(GAS_URL_KEY, url);
         await pushToCloudSilent({
           categories: appState.categories,
+          dayModes: appState.dayModes,
           events: appState.events,
           milestones: appState.milestones,
           books: appState.books,
@@ -2299,6 +2557,9 @@ function doPost(e) {
               if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
                 appState.categories = parsed.categories;
               }
+              if (Array.isArray(parsed.dayModes) && parsed.dayModes.length > 0) {
+                appState.dayModes = parsed.dayModes;
+              }
               if (Array.isArray(parsed.milestones) && parsed.milestones.length > 0) {
                 appState.milestones = parsed.milestones;
               }
@@ -2334,6 +2595,7 @@ function doPost(e) {
       });
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
         appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
+        appState.dayModes = JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
         appState.events = buildDefaultEvents();
         appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
         appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
