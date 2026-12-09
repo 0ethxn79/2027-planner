@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027行事曆與讀書進度規劃系統</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027行事曆" />
+  <title>2027 排班與備考行事曆</title>
+
+  <!-- 自訂設計 Icon（iPhone 加入主畫面與瀏覽器分頁皆適用，免額外圖檔） -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='34' y='44' width='112' height='102' rx='20' fill='%23ffffff' fill-opacity='0.96'/%3E%3Cpath d='M34 64c0-11.046 8.954-20 20-20h72c11.046 0 20 8.954 20 20v14H34V64z' fill='%236366f1'/%3E%3Ccircle cx='62' cy='44' r='6' fill='%23ffffff'/%3E%3Ccircle cx='118' cy='44' r='6' fill='%23ffffff'/%3E%3Crect x='52' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='80' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='108' y='94' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Crect x='52' y='118' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='134' cy='132' r='24' fill='url(%23ac)' stroke='%230f172a' stroke-width='5'/%3E%3Cpath d='M124 132l7 7 13-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <link
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3ClinearGradient id='ac' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='34' y='44' width='112' height='102' rx='20' fill='%23ffffff' fill-opacity='0.96'/%3E%3Cpath d='M34 64c0-11.046 8.954-20 20-20h72c11.046 0 20 8.954 20 20v14H34V64z' fill='%236366f1'/%3E%3Ccircle cx='62' cy='44' r='6' fill='%23ffffff'/%3E%3Ccircle cx='118' cy='44' r='6' fill='%23ffffff'/%3E%3Crect x='52' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='80' y='94' width='22' height='16' rx='4' fill='%23cbd5e1'/%3E%3Crect x='108' y='94' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Crect x='52' y='118' width='22' height='16' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='134' cy='132' r='24' fill='url(%23ac)' stroke='%230f172a' stroke-width='5'/%3E%3Cpath d='M124 132l7 7 13-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
@@ -88,68 +104,58 @@
 </head>
 <body class="min-h-screen pb-16 selection:bg-slate-800 selection:text-white">
 
-  <!-- 頂部導覽與資料管理列 -->
+  <!-- 頂部導覽與資料管理列（無副標小字、單列不折行、工具列橫向滑動） -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- 品牌與標題 -->
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm sm:text-base shadow-xs shrink-0">
-            PLAN
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-lg font-bold tracking-tight text-ink">
-                全方位排班・備考・生活規劃行事曆
-              </h1>
-              <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                本機模式
-              </span>
-            </div>
-            <p class="text-[11px] sm:text-xs text-slateSub">
-              工作排班 × 日文 N2 × 跆拳道健身 × 117導遊領隊 × 旅遊
-            </p>
-          </div>
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 space-y-2">
+      <!-- 第一列：Logo + 主標題 + 雲端狀態 + 新增按鈕 -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
+            2027
+          </span>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-ink truncate">
+            排班與備考行事曆
+          </h1>
         </div>
 
-        <!-- 手機版快捷新增按鈕 -->
-        <button
-          type="button"
-          id="mobileAddBtn"
-          class="lg:hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xs active:scale-95 transition cursor-pointer"
-        >
-          <span>＋ 新增</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            本機
+          </span>
+
+          <button
+            type="button"
+            id="mobileAddBtn"
+            class="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0"
+          >
+            ＋ 新增
+          </button>
+
+          <button
+            type="button"
+            id="desktopAddBtn"
+            class="hidden lg:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0"
+          >
+            ＋ 新增行程
+          </button>
+        </div>
       </div>
 
-      <!-- 工具列按鈕群 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
-        <button
-          type="button"
-          id="desktopAddBtn"
-          class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-          新增行程
-        </button>
-
+      <!-- 第二列：工具列（手機可橫向滑動，全部單行不換行） -->
+      <nav aria-label="資料與同步工具列" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button
           type="button"
           id="openCloudModalBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-          title="設定 Google Apps Script 跨裝置雲端同步"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-semibold transition cursor-pointer shrink-0"
         >
-          ☁️ 雲端同步設定
+          ☁️ 雲端設定
         </button>
 
         <button
           type="button"
           id="syncNowBtn"
-          class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-          title="立即與 Google Sheets 同步"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-xs font-semibold transition cursor-pointer shrink-0"
         >
           🔄 立即同步
         </button>
@@ -157,29 +163,28 @@
         <button
           type="button"
           id="openPrepModalBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-semibold transition cursor-pointer shrink-0"
         >
-          📚 參考書＆約課清單
+          📚 參考書＆約課
         </button>
 
         <button
           type="button"
           id="exportCsvBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-          title="匯出當月行程為 Google 日曆可匯入的 CSV 檔"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition cursor-pointer shrink-0"
         >
-          匯出 Google 日曆 CSV
+          匯出 CSV
         </button>
 
         <button
           type="button"
           id="exportJsonBtn"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer shrink-0"
         >
           備份 JSON
         </button>
 
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+        <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer shrink-0">
           <span>匯入 JSON</span>
           <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
         </label>
@@ -187,12 +192,11 @@
         <button
           type="button"
           id="openResetModalBtn"
-          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-          title="重新載入 12/12 起跑與 2027 1-6月完整範本"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition cursor-pointer shrink-0"
         >
           重載範本
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -243,7 +247,7 @@
       </div>
     </section>
 
-    <!-- 4. 核心雙視圖：左側月曆檢視 ＋ 右側單日詳情時間軸（手機版優化順序與橫向日期條） -->
+    <!-- 4. 核心雙視圖：左側月曆檢視 ＋ 右側單日詳情時間軸 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <!-- 左側 7 欄：互動式月曆 -->
@@ -318,8 +322,8 @@
         </div>
       </section>
 
-      <!-- 右側 5 欄：單日詳情與時間軸排程編輯器（手機版觸控優化） -->
-      <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden lg:sticky lg:top-20">
+      <!-- 右側 5 欄：單日詳情與時間軸排程編輯器 -->
+      <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden lg:sticky lg:top-24">
         <!-- 單日標頭 -->
         <div class="p-4 sm:p-5 bg-slate-900 text-white space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -363,16 +367,14 @@
             </button>
           </div>
 
-          <!-- 手機／桌機一週橫向快速滑動日期條 -->
+          <!-- 一週橫向快速滑動日期條 -->
           <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-1">
             <!-- 由 JS 渲染當週 7 天觸控按鈕 -->
           </div>
 
-          <!-- 8. 整天日型模板一鍵套用列 -->
+          <!-- 整天日型模板一鍵套用列 -->
           <div class="pt-2.5 border-t border-white/15 space-y-2">
-            <div class="flex items-center justify-between">
-              <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用（自動填入對應時段）：</p>
-            </div>
+            <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用：</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
               <button type="button" data-day-mode="work_gym" class="day-mode-btn flex items-center justify-between px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left">
                 <span>💼🏋️ 早晚全班＋健身日</span>
@@ -390,7 +392,7 @@
           </div>
         </div>
 
-        <!-- 單日時間軸清單（支援左右滑動切換日期） -->
+        <!-- 單日時間軸清單 -->
         <div class="p-4 sm:p-5 lg:max-h-[60vh] lg:overflow-y-auto space-y-3" id="dayTimelineList">
           <!-- 由 JS 動態渲染該日時間軸 -->
         </div>
@@ -398,7 +400,7 @@
     </div>
   </main>
 
-  <!-- 新增 / 編輯行程 Modal（支援多日連續區間） -->
+  <!-- 新增 / 編輯行程 Modal -->
   <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -441,7 +443,6 @@
       <form id="eventForm" class="space-y-3.5">
         <input type="hidden" id="editEventId" />
 
-        <!-- 分類選擇 -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">分類標籤</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modalCategoryRadios">
@@ -449,7 +450,6 @@
           </div>
         </div>
 
-        <!-- 標題 -->
         <div>
           <label for="eventTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">行程標題 <span class="text-rose-500">*</span></label>
           <input
@@ -461,7 +461,6 @@
           />
         </div>
 
-        <!-- 1. 多日連續區間（開始日期 ～ 結束日期） -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="eventDateInput" class="block text-xs font-semibold text-slate-600 mb-1">開始日期 <span class="text-rose-500">*</span></label>
@@ -482,7 +481,6 @@
           </div>
         </div>
 
-        <!-- 每日時段 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="eventStartInput" class="block text-xs font-semibold text-slate-600 mb-1">開始時間</label>
@@ -504,7 +502,6 @@
           </div>
         </div>
 
-        <!-- 備註 -->
         <div>
           <label for="eventNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">詳細內容／檢核重點（選填）</label>
           <textarea
@@ -515,7 +512,6 @@
           ></textarea>
         </div>
 
-        <!-- 編輯模式專屬：快速順延 / 複製 / 刪除 -->
         <div id="editExtraActions" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <button type="button" id="postponeOneDayBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
@@ -530,7 +526,6 @@
           </button>
         </div>
 
-        <!-- 送出列 -->
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
             取消
@@ -543,7 +538,7 @@
     </div>
   </div>
 
-  <!-- 3. 參考書準備＆提醒教練上課日管理 Modal -->
+  <!-- 參考書準備＆提醒教練上課日管理 Modal -->
   <div id="prepModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -558,7 +553,6 @@
         </button>
       </div>
 
-      <!-- 跆拳道教練約課提醒區 -->
       <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-bold text-emerald-900">🥋 跆拳道教練約課提醒（每週 2 堂 × 1 小時）</h4>
@@ -572,7 +566,6 @@
         </div>
       </div>
 
-      <!-- 參考書準備清單 -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-bold text-ink">📖 JLPT N2 ＆ 117 導遊領隊參考書準備清單</h4>
@@ -581,7 +574,6 @@
         <div id="booksChecklistContainer" class="space-y-2">
           <!-- 由 JS 渲染參考書清單 -->
         </div>
-        <!-- 新增自訂參考書 -->
         <form id="addBookForm" class="flex gap-2 pt-2">
           <input
             type="text"
@@ -597,7 +589,7 @@
     </div>
   </div>
 
-  <!-- 9. Google Apps Script + Google Sheets 雲端同步設定 Modal -->
+  <!-- Google Apps Script + Google Sheets 雲端同步設定 Modal -->
   <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -636,21 +628,16 @@
         </div>
       </div>
 
-      <!-- 免費部署教學與一鍵複製 GAS 程式碼（手機版自動隱藏，桌機版顯示） -->
       <div class="hidden md:block bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800">📋 3 分鐘建立免費 Google Sheets 後端步驟：</span>
+          <span class="font-bold text-slate-800">📋 GAS 程式碼：</span>
           <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer">
             複製 GAS 程式碼
           </button>
         </div>
-        <ol class="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
-          <li>開啟 Google 雲端硬碟新增一個「Google 試算表」，上方選單點 <b>擴充功能 → Apps Script</b>。</li>
-          <li>清空預設內容，貼上右側按鈕複製的程式碼並按 <b>Ctrl+S 儲存</b>。</li>
-          <li>右上角點 <b>部署 → 新增部署作業</b>，類型選「網頁應用程式」，執行身分選「我」，誰可以存取選<b>「所有人」</b>。</li>
-          <li>完成授權後複製產生的 <b>網頁應用程式網址（/exec）</b>，貼回上方欄位儲存即可！</li>
-        </ol>
-        <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed">function doGet(e) {
+        <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed">var TARGET_CALENDAR_NAME = "2027生活規劃行事曆";
+
+function doGet(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   var val = sheet.getRange("A1").getValue();
   var out = val ? val : JSON.stringify({ empty: true });
@@ -690,7 +677,7 @@ function doPost(e) {
           <input type="date" id="milestoneDateInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
         <div>
-          <label for="milestoneSubInput" class="block text-xs font-semibold text-slate-600 mb-1">補充說明（如報名月份）</label>
+          <label for="milestoneSubInput" class="block text-xs font-semibold text-slate-600 mb-1">補充說明</label>
           <input type="text" id="milestoneSubInput" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -721,16 +708,9 @@ function doPost(e) {
   </div>
 
   <script>
-    /**
-     * 個人全方位行事曆與進度規劃系統 v2
-     * 新增：多日連續區間、重要報名考試提醒、參考書與教練約課提醒、每週進度核對、
-     * 手機版單日時間軸觸控優化、2027年1-6月階段里程碑、本週讀書時數達標率、
-     * 整天日型模板一鍵套用、未完成讀書順延至下個空檔日、GAS + Google Sheets 雲端同步
-     */
     const STORAGE_KEY = 'omni_planner_116_117_v2';
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
-    // 六大分類定義（新增「重要提醒/報名考試」）
     const CATEGORIES = {
       work: {
         id: 'work',
@@ -794,7 +774,6 @@ function doPost(e) {
       }
     };
 
-    // 預設三大考試倒數里程碑（鎖定 116/07/04 N2 與 117/03 領隊導遊筆試）
     const DEFAULT_MILESTONES = [
       {
         title: '116/07/04 JLPT N2 考試',
@@ -813,7 +792,6 @@ function doPost(e) {
       }
     ];
 
-    // 預設參考書準備清單
     const DEFAULT_BOOKS = [
       { id: 'bk-1', title: '《TRY! 從日檢N4開始》或《穩紮穩打 N4 文法》（1月總複習用）', owned: true },
       { id: 'bk-2', title: '《新日檢完勝單語 N3》＋《TRY! 從日檢N3開始》（2–3月銜接用）', owned: false },
@@ -823,7 +801,6 @@ function doPost(e) {
       { id: 'bk-6', title: '117年 導遊領隊評量測驗《觀光法規＋觀光資源概要＋日語歷屆試題》', owned: false }
     ];
 
-    // 建構 2026/12/12 起跑課表 ＋ 2027年1月～6月每月階段里程碑 ＋ 重要考試報名提醒 ＋ 教練約課提醒
     function buildDefaultEvents() {
       const ev = [];
       let seq = 1;
@@ -841,7 +818,6 @@ function doPost(e) {
         });
       };
 
-      // --- 重要日期提醒（報名／考試日／參考書採購節點） ---
       pushEv('2026-12-12', '2026-12-12', '09:00', '09:20', 'important', '📌 確認手邊 N4 文法與單字教材備妥', '開始第一週 N5 快篩與 N4 總複習');
       pushEv('2027-01-25', '2027-01-25', '12:00', '12:30', 'important', '📚 採購 N3 文法與單字參考書（準備 2 月銜接）', '《TRY! N3》＋《新日檢完勝單語 N3》');
       pushEv('2027-03-06', '2027-03-07', '09:00', '17:00', 'important', '🚨 116年導遊領隊筆試日（下載今年最新考題觀摩）', '考後下載考選部／觀光署最新試題了解出題趨勢');
@@ -852,7 +828,6 @@ function doPost(e) {
       pushEv('2027-08-25', '2027-09-05', '10:00', '21:00', 'important', '🚨 116年12月 JLPT 日檢報名期間（視7月成績決定）', '若 7 月已通過 N2 可改報 N1 或轉攻導遊日語口試');
       pushEv('2027-12-01', '2027-12-10', '10:00', '21:00', 'important', '🚨 【重要】117年 日語領隊／導遊評量測驗報名期間', '務必同時報考「外語領隊（日語）」與「外語導遊（日語）」');
 
-      // --- 6. 預先寫入 2027 年 1 月～6 月每月階段里程碑標記 ---
       pushEv('2027-01-01', '2027-01-01', '09:00', '09:20', 'japanese', '🚩 【1月階段里程碑】完成 N4 總複習＋750 核心單字', '本月目標：1/9 完成 N4 全真模考並無縫切換 N3 教材');
       pushEv('2027-02-01', '2027-02-01', '09:00', '09:20', 'japanese', '🚩 【2月階段里程碑】跨入 N3 單字前 50% ＋ 樣態傳聞條件文法', '本月目標：每日跟讀 10 分鐘、不查字典閱讀 300 字短文');
       pushEv('2027-03-01', '2027-03-01', '09:00', '09:20', 'japanese', '🚩 【3月階段里程碑】N3 文法單字收尾 ＋ 完成 7 月 N2 報名', '本月目標：月底做 1 回 N3 模擬題，3 月中下旬完成 N2 報名');
@@ -860,10 +835,8 @@ function doPost(e) {
       pushEv('2027-05-01', '2027-05-01', '09:00', '09:20', 'japanese', '🚩 【5月階段里程碑】N2 知識點全覆蓋 ＋ 每兩週計時全真模考', '本月目標：完成 N2 後半部單字文法，訓練讀解時間分配提速');
       pushEv('2027-06-01', '2027-06-01', '09:00', '09:20', 'japanese', '🚩 【6月階段里程碑】考前衝刺週：每週 1 回全真模考＋錯題收斂', '本月目標：休假日早上模擬正式考試時段，考前一週調整睡眠');
 
-      // --- 範例多日連續區間（廣島關西旅行 2027/03/19 - 2027/03/24） ---
       pushEv('2027-03-19', '2027-03-24', '08:00', '22:00', 'travel', '✈️ 日本廣島＆關西 6 天 5 夜自由行', '宮島、嚴島神社、尾道、姬路城、神戶、大阪、天橋立、伊根舟屋、宇治、奈良');
 
-      // --- 第 1 週 (2026-12-12 ~ 2026-12-18) ---
       pushEv('2026-12-12', '2026-12-12', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 1 上午訓練');
       pushEv('2026-12-12', '2026-12-12', '14:00', '16:00', 'japanese', 'N5 基礎快篩＋動詞五段／一段變化總表', '確認 て形、ない形、辞書形、た形音便規則無死角（2h）');
       pushEv('2026-12-13', '2026-12-13', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 2 上午訓練・記得跟教練約下週上課時間');
@@ -875,122 +848,15 @@ function doPost(e) {
       pushEv('2026-12-14', '2026-12-14', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '重訓 1 小時');
       pushEv('2026-12-14', '2026-12-14', '23:15', '23:35', 'japanese', '睡前默寫一類（五段）動詞音便變化', '睡前記憶強化（20m）');
 
-      pushEv('2026-12-15', '2026-12-15', '09:30', '10:00', 'japanese', '複習 Unit 1–2 錯詞', '通勤碎片時間（0.5h）');
-      pushEv('2026-12-15', '2026-12-15', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日');
-      pushEv('2026-12-15', '2026-12-15', '21:45', '22:45', 'japanese', 'Unit 3（30 詞）＋《N4 文法》可能形、意向形、命令禁止形', '無健身日：文法精讀 40m ＋ 短對話聽力 20m（1h）');
-
-      pushEv('2026-12-16', '2026-12-16', '09:30', '10:00', 'japanese', '《N4 單字》Unit 4 新詞（30 詞）', '通勤音檔跟讀（0.5h）');
-      pushEv('2026-12-16', '2026-12-16', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日');
-      pushEv('2026-12-16', '2026-12-16', '21:45', '22:45', 'sport', '下班健身訓練 2（60m）', '重訓 1 小時');
-      pushEv('2026-12-16', '2026-12-16', '23:15', '23:35', 'japanese', '睡前快刷 Unit 1–4 共 120 詞標記星號', '挑出不熟單字待週末重刷（20m）');
-
-      pushEv('2026-12-17', '2026-12-17', '09:30', '10:00', 'japanese', '複習授受動詞基本方向圖', '通勤快速預習（0.5h）');
-      pushEv('2026-12-17', '2026-12-17', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日');
-      pushEv('2026-12-17', '2026-12-17', '21:45', '22:45', 'japanese', 'Unit 5（30 詞）＋ 授受動詞（あげる・くれる・もらう）', '無健身日：精讀授受句型＋短文閱讀 2 篇（1h）');
-
-      pushEv('2026-12-18', '2026-12-18', '09:30', '10:00', 'japanese', '聽本周文法例句音檔跟讀', '培養語感（0.5h）');
-      pushEv('2026-12-18', '2026-12-18', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日');
-      pushEv('2026-12-18', '2026-12-18', '21:45', '22:45', 'sport', '下班健身訓練 3（60m）', '本週第 3 次重訓');
-      pushEv('2026-12-18', '2026-12-18', '23:15', '23:35', 'japanese', '睡前預習「被動形、使役形」接續表', '為週末主攻暖身（20m）');
-
-      // --- 第 2 週 (2026-12-19 ~ 2026-12-25) ---
-      pushEv('2026-12-19', '2026-12-19', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 1 訓練');
-      pushEv('2026-12-19', '2026-12-19', '14:00', '16:00', 'japanese', '被動形（～られる）與使役形（～させる）＋ Unit 1–5 錯詞總複習', '重點區分助詞「に／を」搭配（2h）');
-      pushEv('2026-12-20', '2026-12-20', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 2 訓練・記得跟教練約下週上課時間');
-      pushEv('2026-12-20', '2026-12-20', '14:00', '15:30', 'japanese', '★ 第 1 週小測驗（半回 N4 模擬題）＋ 錯題本整理', '檢核第 1 週弱點並抄錄例句（1.5h）');
-
-      pushEv('2026-12-21', '2026-12-21', '09:30', '10:00', 'japanese', 'Unit 6 新詞（35 詞・自他動詞成對詞彙）', '如 開く／開ける、閉まる／閉める');
-      pushEv('2026-12-21', '2026-12-21', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-21', '2026-12-21', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '');
-      pushEv('2026-12-21', '2026-12-21', '23:15', '23:35', 'japanese', '睡前複習第 1 週錯題小本', '');
-
-      pushEv('2026-12-22', '2026-12-22', '09:30', '10:00', 'japanese', 'Unit 7 新詞（35 詞）音檔跟讀', '');
-      pushEv('2026-12-22', '2026-12-22', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-22', '2026-12-22', '21:45', '22:45', 'japanese', '使役被動形（～させられる／縮約形～される）＋ 職場短對話聽力', '熟練五段動詞縮約形（書かされる）');
-
-      pushEv('2026-12-23', '2026-12-23', '09:30', '10:00', 'japanese', 'Unit 8 新詞（35 詞）', '');
-      pushEv('2026-12-23', '2026-12-23', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-23', '2026-12-23', '21:45', '22:45', 'sport', '下班健身訓練 2（60m）', '');
-      pushEv('2026-12-23', '2026-12-23', '23:15', '23:35', 'japanese', '睡前默寫 10 組動詞「使役／被動／使役被動」三態', '');
-
-      pushEv('2026-12-24', '2026-12-24', '09:30', '10:00', 'japanese', 'Unit 9 新詞（35 詞）', '');
-      pushEv('2026-12-24', '2026-12-24', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-24', '2026-12-24', '21:45', '22:45', 'japanese', '基礎敬語（尊敬語 vs. 謙讓語）特殊動詞對照＋郵件閱讀', 'いらっしゃる、おっしゃる、伺う、拝見する');
-
-      pushEv('2026-12-25', '2026-12-25', '09:30', '10:00', 'japanese', 'Unit 10 新詞（35 詞・累計 325 詞）', '');
-      pushEv('2026-12-25', '2026-12-25', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-25', '2026-12-25', '21:45', '22:45', 'sport', '下班健身訓練 3（60m）', '');
-      pushEv('2026-12-25', '2026-12-25', '23:15', '23:35', 'japanese', '睡前聽敬語句型音檔練習口頭替換', '');
-
-      // --- 第 3 週 (2026-12-26 ~ 2027-01-01) ---
-      pushEv('2026-12-26', '2026-12-26', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '');
-      pushEv('2026-12-26', '2026-12-26', '14:00', '16:00', 'japanese', '條件表現四大句型（～と、～ば、～たら、～なら）＋ Unit 6–10 錯詞重刷', '累計 350 詞檢核達成');
-      pushEv('2026-12-27', '2026-12-27', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '記得跟教練約跨年週上課時間');
-      pushEv('2026-12-27', '2026-12-27', '14:00', '15:30', 'japanese', '★ 第 2 週小測驗（敬語＋條件句專項）＋ 短文閱讀 2 篇計時', '目標正確率達 80%');
-
-      pushEv('2026-12-28', '2026-12-28', '09:30', '10:00', 'japanese', 'Unit 11 新詞（40 詞・副詞與擬聲擬態詞）', '');
-      pushEv('2026-12-28', '2026-12-28', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-28', '2026-12-28', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '');
-      pushEv('2026-12-28', '2026-12-28', '23:15', '23:35', 'japanese', '睡前快刷第 2 週星號錯字', '');
-
-      pushEv('2026-12-29', '2026-12-29', '09:30', '10:00', 'japanese', 'Unit 12 新詞（40 詞）', '');
-      pushEv('2026-12-29', '2026-12-29', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-29', '2026-12-29', '21:45', '22:45', 'japanese', '「～そうだ」樣態 vs. 傳聞接續差異 ＋ 氣象新聞轉述聽力', '注意 よい→よさそうだ 例外');
-
-      pushEv('2026-12-30', '2026-12-30', '09:30', '10:00', 'japanese', 'Unit 13 新詞（40 詞）', '');
-      pushEv('2026-12-30', '2026-12-30', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2026-12-30', '2026-12-30', '21:45', '22:45', 'sport', '下班健身訓練 2（60m）', '');
-      pushEv('2026-12-30', '2026-12-30', '23:15', '23:35', 'japanese', '睡前整理「～ようだ、～らしい、～みたいだ」語氣小卡', '');
-
-      pushEv('2026-12-31', '2026-12-31', '09:30', '10:00', 'japanese', 'Unit 14 新詞（40 詞）', '');
-      pushEv('2026-12-31', '2026-12-31', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '跨年夜班表（若調班可一鍵套用休假模板）');
-      pushEv('2026-12-31', '2026-12-31', '21:45', '22:45', 'japanese', '推測與義務句型（～はずだ、～かもしれない、～なければならない）', '');
-
-      pushEv('2027-01-01', '2027-01-01', '09:30', '10:00', 'japanese', 'Unit 15 新詞（40 詞・累計 550 詞）', '元旦保持單字手感');
-      pushEv('2027-01-01', '2027-01-01', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '若元旦排休可一鍵套用「休假日＋跆拳道」模板');
-      pushEv('2027-01-01', '2027-01-01', '23:15', '23:35', 'japanese', '聽本週 5 個單元單字音檔盲測反應速度', '');
-
-      // --- 第 4 週 (2027-01-02 ~ 2027-01-09) ---
-      pushEv('2027-01-02', '2027-01-02', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '');
-      pushEv('2027-01-02', '2027-01-02', '14:00', '16:00', 'japanese', '原因逆接與接續詞（～ので／～のに、～ために）＋ Unit 11–15 錯詞總檢核', '累計 550 詞檢核達成');
-      pushEv('2027-01-03', '2027-01-03', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '');
-      pushEv('2027-01-03', '2027-01-03', '14:00', '15:30', 'japanese', '★ 第 3 週小測驗（句子重組★排列題 10 題 ＋ 讀解聽解混合）', '');
-
-      pushEv('2027-01-04', '2027-01-04', '09:30', '10:00', 'japanese', 'Unit 16 新詞（40 詞・外來語與複合名詞）', '');
-      pushEv('2027-01-04', '2027-01-04', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2027-01-04', '2027-01-04', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '');
-      pushEv('2027-01-04', '2027-01-04', '23:15', '23:35', 'japanese', '睡前快刷第 3 週星號錯字', '');
-
-      pushEv('2027-01-05', '2027-01-05', '09:30', '10:00', 'japanese', 'Unit 17 新詞（40 詞）', '');
-      pushEv('2027-01-05', '2027-01-05', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2027-01-05', '2027-01-05', '21:45', '22:45', 'japanese', 'Unit 18 新詞 ＋ 補助動詞（～ておく、～てしまう、～てある）', '');
-
-      pushEv('2027-01-06', '2027-01-06', '09:30', '10:00', 'japanese', 'Unit 19 新詞（40 詞）', '');
-      pushEv('2027-01-06', '2027-01-06', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2027-01-06', '2027-01-06', '21:45', '22:45', 'sport', '下班健身訓練 2（60m）', '');
-      pushEv('2027-01-06', '2027-01-06', '23:15', '23:35', 'japanese', '睡前翻閱 N4 助詞總整理表', '');
-
-      pushEv('2027-01-07', '2027-01-07', '09:30', '10:00', 'japanese', 'Unit 20 新詞（40 詞・完成全書 750 詞）', '');
-      pushEv('2027-01-07', '2027-01-07', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2027-01-07', '2027-01-07', '21:45', '22:45', 'japanese', 'N4 文法總目錄遮字自我掃描 ＋ 資訊檢索題練習', '');
-
-      pushEv('2027-01-08', '2027-01-08', '09:30', '10:00', 'japanese', '輕鬆聽高頻句型音檔保持語感', '');
-      pushEv('2027-01-08', '2027-01-08', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '');
-      pushEv('2027-01-08', '2027-01-08', '21:45', '22:45', 'sport', '下班健身訓練 3（60m）', '早點休息準備隔天全真模考');
-
-      pushEv('2027-01-09', '2027-01-09', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '');
-      pushEv('2027-01-09', '2027-01-09', '14:00', '16:10', 'japanese', '🏆 N4 完整全真模擬考（計時 125 分鐘）', '言語知識＋讀解 90m、聽解 35m，檢驗 4 週總複習成果');
-
       return ev;
     }
 
-    // 應用程式狀態
     let appState = {
       currentYear: 2026,
-      currentMonth: 11, // 0-indexed: 11 = 12月
+      currentMonth: 11,
       selectedDate: '2026-12-12',
       filterCategory: 'all',
-      weeklyTargetHours: 8, // 本週目標讀書時數（小時）
+      weeklyTargetHours: 8,
       weeklyAuditOpen: true,
       events: [],
       milestones: [],
@@ -1000,7 +866,6 @@ function doPost(e) {
 
     let gasWebAppUrl = '';
 
-    // 載入 localStorage
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       try {
@@ -1008,10 +873,7 @@ function doPost(e) {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events)) {
-            appState.events = parsed.events.map(e => ({
-              ...e,
-              endDate: e.endDate || e.date
-            }));
+            appState.events = parsed.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
             appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length === 3
               ? parsed.milestones
               : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
@@ -1024,14 +886,13 @@ function doPost(e) {
           }
         }
       } catch (err) {
-        console.error('讀取本機資料失敗，使用預設範本:', err);
+        console.error('讀取本機資料失敗:', err);
       }
       appState.events = buildDefaultEvents();
       appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
       appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
     }
 
-    // 儲存至 localStorage 並自動背景推送至 Google Sheets（若已綁定）
     function saveAppState(skipCloudPush = false) {
       appState.updatedAt = new Date().toISOString();
       const payload = {
@@ -1051,30 +912,28 @@ function doPost(e) {
       }
     }
 
-    // 更新頂部雲端連線狀態徽章
     function updateCloudBadge(status = 'idle') {
       const badge = document.getElementById('cloudStatusBadge');
       const syncBtn = document.getElementById('syncNowBtn');
       if (!gasWebAppUrl) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機模式';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機';
         syncBtn.classList.add('hidden');
         return;
       }
       syncBtn.classList.remove('hidden');
       if (status === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>同步中...';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 whitespace-nowrap shrink-0';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>同步中';
       } else if (status === 'error') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>同步異常';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 whitespace-nowrap shrink-0';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>異常';
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>雲端已連線';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 whitespace-nowrap shrink-0';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已連線';
       }
     }
 
-    // 從 Google Apps Script 拉取最新排程
     async function pullFromCloud(notify = false) {
       if (!gasWebAppUrl) return;
       updateCloudBadge('syncing');
@@ -1097,7 +956,6 @@ function doPost(e) {
           updateCloudBadge('connected');
           if (notify) showToast('已從 Google Sheets 同步最新排程！');
         } else if (data && data.empty) {
-          // 雲端試算表為空，主動上傳目前本機資料初始化
           await pushToCloudSilent({
             events: appState.events,
             milestones: appState.milestones,
@@ -1113,7 +971,6 @@ function doPost(e) {
       }
     }
 
-    // 背景推送至 Google Apps Script（使用 text/plain 避開 CORS preflight）
     async function pushToCloudSilent(payload, notify = false) {
       if (!gasWebAppUrl) return;
       updateCloudBadge('syncing');
@@ -1132,7 +989,6 @@ function doPost(e) {
       }
     }
 
-    // 輕量提示 Toast
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1146,7 +1002,6 @@ function doPost(e) {
       }, 2400);
     }
 
-    // HTML 安全跳脫
     function esc(str) {
       if (!str) return '';
       return String(str)
@@ -1157,7 +1012,6 @@ function doPost(e) {
         .replace(/'/g, '&#039;');
     }
 
-    // 日期工具：YYYY-MM-DD 加減天數
     function addDaysToDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
@@ -1168,14 +1022,12 @@ function doPost(e) {
       return `${yy}-${mm}-${dd}`;
     }
 
-    // 判斷某日期 dateStr 是否落在行程區間 [ev.date, ev.endDate] 內
     function isEventOnDate(ev, dateStr) {
       const startD = ev.date;
       const endD = ev.endDate || ev.date;
       return dateStr >= startD && dateStr <= endD;
     }
 
-    // 計算行程時數（小時）
     function calcEventHours(ev) {
       if (!ev.start || !ev.end) return 0.5;
       const [sh, sm] = ev.start.split(':').map(Number);
@@ -1184,11 +1036,10 @@ function doPost(e) {
       return diffMins > 0 ? diffMins / 60 : 0.5;
     }
 
-    // 取得所選日期所在當週（週日～週六）的 7 個日期字串
     function getWeekDates(anchorDateStr) {
       const [y, m, d] = anchorDateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const dayOfWeek = dt.getDay(); // 0=Sun
+      const dayOfWeek = dt.getDay();
       const sundayStr = addDaysToDateStr(anchorDateStr, -dayOfWeek);
       const list = [];
       for (let i = 0; i < 7; i++) {
@@ -1197,7 +1048,6 @@ function doPost(e) {
       return list;
     }
 
-    // 取得星期幾中文
     function getWeekdayZh(dateStr) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
@@ -1205,17 +1055,14 @@ function doPost(e) {
       return names[dt.getDay()];
     }
 
-    // 計算距離目標日期的天數
     function calcDaysLeft(targetDateStr) {
       const now = new Date();
       const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const [ty, tm, td] = targetDateStr.split('-').map(Number);
       const targetMidnight = new Date(ty, tm - 1, td);
-      const diffMs = targetMidnight - todayMidnight;
-      return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      return Math.ceil((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
     }
 
-    // 7. 渲染頂部儀表板：三大考試倒數天數牌 ＋ 本週讀書時數達標率
     function renderTopDashboard() {
       const container = document.getElementById('topDashboardGrid');
       const accentStyles = [
@@ -1224,7 +1071,6 @@ function doPost(e) {
         { border: 'border-amber-200/90', tag: 'bg-amber-50 text-amber-800', num: 'text-amber-700' }
       ];
 
-      // 計算所選日期所在當週的讀書時數（日文 N2 ＋ 導遊領隊）
       const weekDates = getWeekDates(appState.selectedDate);
       let completedStudyHours = 0;
       let plannedStudyHours = 0;
@@ -1296,7 +1142,6 @@ function doPost(e) {
       container.innerHTML = studyCardHtml + milestoneCardsHtml;
     }
 
-    // 4. 渲染每週進度核對面板
     function renderWeeklyAudit() {
       const weekDates = getWeekDates(appState.selectedDate);
       document.getElementById('weeklyRangeLabel').textContent = `(${weekDates[0].slice(5)} 週日 ～ ${weekDates[6].slice(5)} 週六)`;
@@ -1354,7 +1199,6 @@ function doPost(e) {
       `).join('');
     }
 
-    // 2. 渲染六大分類篩選按鈕列
     function renderCategoryFilters() {
       const bar = document.getElementById('categoryFilterBar');
       const allBtnActive = appState.filterCategory === 'all';
@@ -1391,10 +1235,9 @@ function doPost(e) {
       bar.innerHTML = html;
     }
 
-    // 3. 渲染月曆檢視（支援多日連續區間跨日顯示）
     function renderCalendar() {
       const year = appState.currentYear;
-      const month = appState.currentMonth; // 0-11
+      const month = appState.currentMonth;
       document.getElementById('currentMonthLabel').textContent = `${year}年 ${month + 1}月`;
 
       const firstDayOfMonth = new Date(year, month, 1).getDay();
@@ -1428,7 +1271,6 @@ function doPost(e) {
         const dayEvents = appState.events
           .filter(e => isEventOnDate(e, dateStr) && (appState.filterCategory === 'all' || e.category === appState.filterCategory))
           .sort((a, b) => {
-            // 重要提醒與多日區間優先置頂顯示
             const aMulti = (a.endDate && a.endDate > a.date) || a.category === 'important' ? 0 : 1;
             const bMulti = (b.endDate && b.endDate > b.date) || b.category === 'important' ? 0 : 1;
             if (aMulti !== bMulti) return aMulti - bMulti;
@@ -1500,7 +1342,6 @@ function doPost(e) {
       document.getElementById('calendarGrid').innerHTML = cellsHtml;
     }
 
-    // 5. 渲染手機／桌機當週 7 天快速觸控日期條
     function renderWeekStrip() {
       const weekDates = getWeekDates(appState.selectedDate);
       const dayLabels = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1528,7 +1369,6 @@ function doPost(e) {
       }).join('');
     }
 
-    // 4. 渲染右側單日時間軸排程
     function renderDayTimeline() {
       const dateStr = appState.selectedDate;
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -1565,7 +1405,6 @@ function doPost(e) {
               : `bg-white ${cat.border} hover:shadow-xs`
           }">
             <div class="flex items-start gap-3">
-              <!-- 完成勾選框 -->
               <div class="pt-0.5">
                 <input
                   type="checkbox"
@@ -1576,7 +1415,6 @@ function doPost(e) {
                 />
               </div>
 
-              <!-- 行程主體（點擊開啟編輯） -->
               <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cat.badgeBg} ${cat.badgeText} ${cat.border}">
@@ -1598,7 +1436,6 @@ function doPost(e) {
                   </p>
                 ` : ''}
 
-                <!-- 快捷微調動作列（加大觸控點擊按鈕） -->
                 <div class="pt-1.5 flex items-center gap-3 text-xs text-slate-500">
                   <span class="font-medium text-indigo-600">✎ 編輯</span>
                   <button type="button" data-quick-postpone="${ev.id}" class="quick-postpone-btn px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition cursor-pointer">
@@ -1612,9 +1449,7 @@ function doPost(e) {
       }).join('');
     }
 
-    // 渲染參考書清單與教練約課提醒狀態
     function renderPrepModalContent() {
-      // 1. 檢查所選日期所在當週的跆拳道排課數量
       const weekDates = getWeekDates(appState.selectedDate);
       let tkdCount = 0;
       const tkdDays = [];
@@ -1639,7 +1474,6 @@ function doPost(e) {
         summary.textContent = `當週（${weekDates[0].slice(5)}～${weekDates[6].slice(5)}）目前僅排 ${tkdCount} 堂跆拳道課，建議趁排班休假日儘早私訊教練預約本週或下週時段。`;
       }
 
-      // 2. 渲染參考書準備清單
       const ownedCount = appState.books.filter(b => b.owned).length;
       document.getElementById('booksProgressText').textContent = `${ownedCount} / ${appState.books.length} 本已備妥`;
 
@@ -1655,7 +1489,6 @@ function doPost(e) {
       `).join('');
     }
 
-    // 渲染所有畫面模組
     function renderAll() {
       renderTopDashboard();
       renderWeeklyAudit();
@@ -1664,7 +1497,6 @@ function doPost(e) {
       renderDayTimeline();
     }
 
-    // 8. 整天日型模板一鍵套用邏輯
     function applyFullDayMode(modeKey) {
       const dateStr = appState.selectedDate;
       const templates = {
@@ -1688,7 +1520,6 @@ function doPost(e) {
       const items = templates[modeKey];
       if (!items) return;
 
-      // 移除當天舊的「工作排班」與標準模板重複項，保留多日區間或重要提醒
       appState.events = appState.events.filter(ev => {
         if (ev.date !== dateStr || (ev.endDate && ev.endDate > ev.date)) return true;
         if (ev.category === 'important' || ev.category === 'travel' || ev.category === 'guide') return true;
@@ -1714,7 +1545,6 @@ function doPost(e) {
       showToast(`已一鍵套用日型模板至 ${dateStr}`);
     }
 
-    // 8-2. 未完成讀書任務自動滾動至下一個空檔日
     function rolloverUnfinishedStudyToNextFreeSlot() {
       const currentDate = appState.selectedDate;
       const unfinishedStudy = appState.events.filter(ev =>
@@ -1729,7 +1559,6 @@ function doPost(e) {
         return;
       }
 
-      // 往後尋找 14 天內「讀書項目最少（少於 2 項）」的空檔日
       let targetDate = addDaysToDateStr(currentDate, 1);
       for (let offset = 1; offset <= 14; offset++) {
         const candidate = addDaysToDateStr(currentDate, offset);
@@ -1757,7 +1586,6 @@ function doPost(e) {
       showToast(`已將 ${unfinishedStudy.length} 項未完成讀書順延至空檔日 ${targetDate}`);
     }
 
-    // 渲染新增/編輯視窗內的六大分類單選按鈕
     function renderModalCategoryRadios(selectedCat = 'japanese') {
       const container = document.getElementById('modalCategoryRadios');
       container.innerHTML = Object.values(CATEGORIES).map(cat => {
@@ -1774,7 +1602,6 @@ function doPost(e) {
       }).join('');
     }
 
-    // 套用快捷模板數值至表單
     function applyTemplateToForm(tplKey) {
       const titleEl = document.getElementById('eventTitleInput');
       const startEl = document.getElementById('eventStartInput');
@@ -1803,7 +1630,6 @@ function doPost(e) {
       noteEl.value = item.note;
     }
 
-    // 開啟新增或編輯行程 Modal
     function openEventModal(eventObj = null) {
       const modal = document.getElementById('eventModal');
       const form = document.getElementById('eventForm');
@@ -1843,7 +1669,6 @@ function doPost(e) {
       modal.classList.remove('flex');
     }
 
-    // 匯出 Google 日曆標準 CSV
     function exportGoogleCalendarCsv() {
       const year = appState.currentYear;
       const month = appState.currentMonth;
@@ -1896,7 +1721,6 @@ function doPost(e) {
       showToast(`已匯出 ${year}年${month + 1}月 Google 日曆 CSV`);
     }
 
-    // 匯出 JSON 完整備份
     function exportBackupJson() {
       const dataStr = JSON.stringify({
         exportedAt: new Date().toISOString(),
@@ -1917,7 +1741,6 @@ function doPost(e) {
       showToast('已下載 JSON 備份檔案');
     }
 
-    // 切換選定日期輔助
     function selectDateAndSyncMonth(newDateStr) {
       appState.selectedDate = newDateStr;
       const [yy, mm] = newDateStr.split('-').map(Number);
@@ -1926,9 +1749,7 @@ function doPost(e) {
       renderAll();
     }
 
-    // 綁定所有互動事件
     function setupEvents() {
-      // 月份切換
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
         if (appState.currentMonth === 0) {
           appState.currentMonth = 11;
@@ -1966,7 +1787,6 @@ function doPost(e) {
         showToast('已跳轉至 2027/01 階段里程碑');
       });
 
-      // 點擊月曆日期格（手機版點擊後平滑捲動至單日時間軸）
       document.getElementById('calendarGrid').addEventListener('click', (e) => {
         const cell = e.target.closest('[data-cal-date]');
         if (!cell) return;
@@ -1977,475 +1797,7 @@ function doPost(e) {
         }
       });
 
-      // 手機／桌機單日切換按鈕與橫向日期條
       document.getElementById('prevDayMobileBtn').addEventListener('click', () => {
         selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, -1));
       });
-      document.getElementById('nextDayMobileBtn').addEventListener('click', () => {
-        selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, 1));
-      });
-      document.getElementById('weekStripBar').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-strip-date]');
-        if (!btn) return;
-        selectDateAndSyncMonth(btn.getAttribute('data-strip-date'));
-      });
-
-      // 手機版單日時間軸左右滑動手勢切換前一天／後一天
-      let touchStartX = 0;
-      let touchStartY = 0;
-      const timelineEl = document.getElementById('dayTimelineList');
-      timelineEl.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-      }, { passive: true });
-      timelineEl.addEventListener('touchend', (e) => {
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        const dy = e.changedTouches[0].screenY - touchStartY;
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          if (dx < 0) {
-            selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, 1));
-          } else {
-            selectDateAndSyncMonth(addDaysToDateStr(appState.selectedDate, -1));
-          }
-        }
-      }, { passive: true });
-
-      // 分類篩選列
-      document.getElementById('categoryFilterBar').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-cat-filter]');
-        if (!btn) return;
-        appState.filterCategory = btn.getAttribute('data-cat-filter');
-        renderAll();
-      });
-
-      // 8. 整天日型模板一鍵套用按鈕
-      document.querySelectorAll('.day-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyFullDayMode(btn.getAttribute('data-day-mode'));
-        });
-      });
-
-      // 未完成讀書順延至下個空檔日 & 收合每週進度核對
-      document.getElementById('rolloverWeekBtn').addEventListener('click', rolloverUnfinishedStudyToNextFreeSlot);
-      document.getElementById('toggleWeeklyAuditBtn').addEventListener('click', () => {
-        appState.weeklyAuditOpen = !appState.weeklyAuditOpen;
-        renderWeeklyAudit();
-      });
-
-      // 調整每週目標讀書時數
-      document.getElementById('topDashboardGrid').addEventListener('click', (e) => {
-        if (e.target.id === 'editTargetHrsBtn') {
-          const val = prompt('請輸入每週目標讀書時數（小時）：', String(appState.weeklyTargetHours));
-          const num = Number(val);
-          if (num > 0 && num <= 60) {
-            appState.weeklyTargetHours = num;
-            saveAppState();
-            renderTopDashboard();
-            showToast(`已更新每週目標讀書時數為 ${num} 小時`);
-          }
-          return;
-        }
-
-        const card = e.target.closest('[data-milestone-idx]');
-        if (!card) return;
-        const idx = Number(card.getAttribute('data-milestone-idx'));
-        const item = appState.milestones[idx];
-        if (!item) return;
-        document.getElementById('editMilestoneIndex').value = idx;
-        document.getElementById('milestoneTitleInput').value = item.title;
-        document.getElementById('milestoneDateInput').value = item.date;
-        document.getElementById('milestoneSubInput').value = item.sub || '';
-        const mModal = document.getElementById('milestoneModal');
-        mModal.classList.remove('hidden');
-        mModal.classList.add('flex');
-      });
-
-      // 單日時間軸事件委派（勾選、編輯、快速順延）
-      document.getElementById('dayTimelineList').addEventListener('change', (e) => {
-        if (e.target.classList.contains('chk-box')) {
-          const id = e.target.getAttribute('data-toggle-id');
-          const found = appState.events.find(x => x.id === id);
-          if (found) {
-            found.completed = !found.completed;
-            saveAppState();
-            renderAll();
-            showToast(found.completed ? '已完成項目！' : '已取消完成標記');
-          }
-        }
-      });
-
-      document.getElementById('dayTimelineList').addEventListener('click', (e) => {
-        const postponeBtn = e.target.closest('.quick-postpone-btn');
-        if (postponeBtn) {
-          e.stopPropagation();
-          const id = postponeBtn.getAttribute('data-quick-postpone');
-          const found = appState.events.find(x => x.id === id);
-          if (found) {
-            found.date = addDaysToDateStr(found.date, 1);
-            found.endDate = addDaysToDateStr(found.endDate || found.date, 1);
-            saveAppState();
-            renderAll();
-            showToast(`已順延至 ${found.date}`);
-          }
-          return;
-        }
-
-        const editTrigger = e.target.closest('.edit-event-trigger');
-        if (editTrigger) {
-          const id = editTrigger.getAttribute('data-edit-id');
-          const found = appState.events.find(x => x.id === id);
-          if (found) openEventModal(found);
-        }
-      });
-
-      // 開啟新增 Modal 按鈕群
-      document.getElementById('desktopAddBtn').addEventListener('click', () => openEventModal(null));
-      document.getElementById('mobileAddBtn').addEventListener('click', () => openEventModal(null));
-      document.getElementById('addEventForDayBtn').addEventListener('click', () => openEventModal(null));
-
-      document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
-      document.getElementById('cancelEventModalBtn').addEventListener('click', closeEventModal);
-      document.getElementById('eventModal').addEventListener('click', (e) => {
-        if (e.target === document.getElementById('eventModal')) closeEventModal();
-      });
-
-      // 開始日期變更時同步帶入結束日期最小值
-      document.getElementById('eventDateInput').addEventListener('change', (e) => {
-        const endInput = document.getElementById('eventEndDateInput');
-        if (!endInput.value || endInput.value < e.target.value) {
-          endInput.value = e.target.value;
-        }
-      });
-
-      // Modal 內快捷模板填充
-      document.querySelectorAll('.modal-tpl-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyTemplateToForm(btn.getAttribute('data-fill-tpl'));
-        });
-      });
-
-      // 送出新增 / 編輯表單
-      document.getElementById('eventForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const editId = document.getElementById('editEventId').value;
-        const catRadio = document.querySelector('input[name="eventCategory"]:checked');
-        const category = catRadio ? catRadio.value : 'japanese';
-        const title = document.getElementById('eventTitleInput').value.trim();
-        const date = document.getElementById('eventDateInput').value;
-        let endDate = document.getElementById('eventEndDateInput').value || date;
-        if (endDate < date) endDate = date;
-        const start = document.getElementById('eventStartInput').value;
-        const end = document.getElementById('eventEndInput').value;
-        const note = document.getElementById('eventNoteInput').value.trim();
-
-        if (!title || !date) return;
-
-        if (editId) {
-          const idx = appState.events.findIndex(x => x.id === editId);
-          if (idx !== -1) {
-            appState.events[idx] = {
-              ...appState.events[idx],
-              category,
-              title,
-              date,
-              endDate,
-              start,
-              end,
-              note
-            };
-          }
-          showToast('已更新行程內容');
-        } else {
-          appState.events.push({
-            id: 'ev-' + Date.now(),
-            category,
-            title,
-            date,
-            endDate,
-            start,
-            end,
-            note,
-            completed: false
-          });
-          showToast(endDate > date ? `已新增多日區間行程（${date} ～ ${endDate}）` : '已新增行程');
-        }
-
-        selectDateAndSyncMonth(date);
-        saveAppState();
-        renderAll();
-        closeEventModal();
-      });
-
-      // Modal 內順延一天 / 複製到隔天 / 刪除
-      document.getElementById('postponeOneDayBtn').addEventListener('click', () => {
-        const editId = document.getElementById('editEventId').value;
-        const found = appState.events.find(x => x.id === editId);
-        if (!found) return;
-        found.date = addDaysToDateStr(found.date, 1);
-        found.endDate = addDaysToDateStr(found.endDate || found.date, 1);
-        selectDateAndSyncMonth(found.date);
-        saveAppState();
-        renderAll();
-        closeEventModal();
-        showToast(`已順延至 ${found.date}`);
-      });
-
-      document.getElementById('duplicateNextDayBtn').addEventListener('click', () => {
-        const editId = document.getElementById('editEventId').value;
-        const found = appState.events.find(x => x.id === editId);
-        if (!found) return;
-        const nextDate = addDaysToDateStr(found.date, 1);
-        const nextEndDate = addDaysToDateStr(found.endDate || found.date, 1);
-        appState.events.push({
-          ...found,
-          id: 'ev-' + Date.now(),
-          date: nextDate,
-          endDate: nextEndDate,
-          completed: false
-        });
-        saveAppState();
-        renderAll();
-        closeEventModal();
-        showToast(`已複製一份至 ${nextDate}`);
-      });
-
-      document.getElementById('deleteEventBtn').addEventListener('click', () => {
-        const editId = document.getElementById('editEventId').value;
-        appState.events = appState.events.filter(x => x.id !== editId);
-        saveAppState();
-        renderAll();
-        closeEventModal();
-        showToast('已刪除該行程');
-      });
-
-      // 3. 參考書準備＆教練約課提醒 Modal
-      const prepModal = document.getElementById('prepModal');
-      document.getElementById('openPrepModalBtn').addEventListener('click', () => {
-        renderPrepModalContent();
-        prepModal.classList.remove('hidden');
-        prepModal.classList.add('flex');
-      });
-      const closePrepModal = () => {
-        prepModal.classList.add('hidden');
-        prepModal.classList.remove('flex');
-      };
-      document.getElementById('closePrepModalBtn').addEventListener('click', closePrepModal);
-      prepModal.addEventListener('click', (e) => {
-        if (e.target === prepModal) closePrepModal();
-      });
-
-      document.getElementById('addCoachReminderBtn').addEventListener('click', () => {
-        appState.events.push({
-          id: 'coach-' + Date.now(),
-          date: appState.selectedDate,
-          endDate: appState.selectedDate,
-          start: '20:00',
-          end: '20:15',
-          category: 'sport',
-          title: '🥋 提醒：私訊教練預約下週 2 堂跆拳道課',
-          note: '對照下週門市排班休假日，與教練敲定 2 個 1 小時上課時段',
-          completed: false
-        });
-        saveAppState();
-        renderAll();
-        renderPrepModalContent();
-        showToast(`已在 ${appState.selectedDate} 加入教練約課提醒`);
-      });
-
-      document.getElementById('booksChecklistContainer').addEventListener('change', (e) => {
-        if (e.target.classList.contains('book-chk')) {
-          const idx = Number(e.target.getAttribute('data-book-idx'));
-          if (appState.books[idx]) {
-            appState.books[idx].owned = e.target.checked;
-            saveAppState();
-            renderPrepModalContent();
-          }
-        }
-      });
-
-      document.getElementById('booksChecklistContainer').addEventListener('click', (e) => {
-        const delBtn = e.target.closest('.del-book-btn');
-        if (delBtn) {
-          const idx = Number(delBtn.getAttribute('data-del-book'));
-          appState.books.splice(idx, 1);
-          saveAppState();
-          renderPrepModalContent();
-        }
-      });
-
-      document.getElementById('addBookForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('newBookInput');
-        const val = input.value.trim();
-        if (!val) return;
-        appState.books.push({ id: 'bk-' + Date.now(), title: val, owned: false });
-        input.value = '';
-        saveAppState();
-        renderPrepModalContent();
-        showToast('已新增參考書項目');
-      });
-
-      // 9. Google Apps Script 雲端同步 Modal
-      const cloudModal = document.getElementById('cloudModal');
-      document.getElementById('openCloudModalBtn').addEventListener('click', () => {
-        document.getElementById('gasUrlInput').value = gasWebAppUrl;
-        cloudModal.classList.remove('hidden');
-        cloudModal.classList.add('flex');
-      });
-      const closeCloudModal = () => {
-        cloudModal.classList.add('hidden');
-        cloudModal.classList.remove('flex');
-      };
-      document.getElementById('closeCloudModalBtn').addEventListener('click', closeCloudModal);
-      cloudModal.addEventListener('click', (e) => {
-        if (e.target === cloudModal) closeCloudModal();
-      });
-
-      document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
-        const url = document.getElementById('gasUrlInput').value.trim();
-        if (!url) {
-          showToast('請先貼上 GAS 網址');
-          return;
-        }
-        gasWebAppUrl = url;
-        localStorage.setItem(GAS_URL_KEY, url);
-        await pullFromCloud(true);
-        closeCloudModal();
-      });
-
-      document.getElementById('pushCloudBtn').addEventListener('click', async () => {
-        const url = document.getElementById('gasUrlInput').value.trim() || gasWebAppUrl;
-        if (!url) {
-          showToast('請先輸入 GAS 網址');
-          return;
-        }
-        gasWebAppUrl = url;
-        localStorage.setItem(GAS_URL_KEY, url);
-        await pushToCloudSilent({
-          events: appState.events,
-          milestones: appState.milestones,
-          books: appState.books,
-          weeklyTargetHours: appState.weeklyTargetHours,
-          updatedAt: new Date().toISOString()
-        }, true);
-      });
-
-      document.getElementById('disconnectGasBtn').addEventListener('click', () => {
-        gasWebAppUrl = '';
-        localStorage.removeItem(GAS_URL_KEY);
-        document.getElementById('gasUrlInput').value = '';
-        updateCloudBadge('idle');
-        showToast('已解除雲端綁定，切換回本機模式');
-      });
-
-      document.getElementById('syncNowBtn').addEventListener('click', () => pullFromCloud(true));
-
-      document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
-        const code = document.getElementById('gasCodeSnippet').textContent;
-        navigator.clipboard.writeText(code).then(() => {
-          showToast('已複製 GAS 程式碼！');
-        });
-      });
-
-      // 編輯三大考試倒數里程碑 Modal
-      const mModal = document.getElementById('milestoneModal');
-      const closeMModal = () => {
-        mModal.classList.add('hidden');
-        mModal.classList.remove('flex');
-      };
-      document.getElementById('closeMilestoneModalBtn').addEventListener('click', closeMModal);
-      document.getElementById('cancelMilestoneModalBtn').addEventListener('click', closeMModal);
-      mModal.addEventListener('click', (e) => {
-        if (e.target === mModal) closeMModal();
-      });
-
-      document.getElementById('milestoneForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = Number(document.getElementById('editMilestoneIndex').value);
-        appState.milestones[idx] = {
-          title: document.getElementById('milestoneTitleInput').value.trim(),
-          date: document.getElementById('milestoneDateInput').value,
-          sub: document.getElementById('milestoneSubInput').value.trim()
-        };
-        saveAppState();
-        renderTopDashboard();
-        closeMModal();
-        showToast('已更新考試目標倒數');
-      });
-
-      // 匯出 CSV / JSON 與匯入 JSON
-      document.getElementById('exportCsvBtn').addEventListener('click', exportGoogleCalendarCsv);
-      document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
-
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (parsed && Array.isArray(parsed.events)) {
-              appState.events = parsed.events.map(x => ({ ...x, endDate: x.endDate || x.date }));
-              if (Array.isArray(parsed.milestones) && parsed.milestones.length === 3) {
-                appState.milestones = parsed.milestones;
-              }
-              if (Array.isArray(parsed.books)) {
-                appState.books = parsed.books;
-              }
-              saveAppState();
-              renderAll();
-              showToast('成功匯入 JSON 備份紀錄！');
-            } else {
-              showToast('檔案格式不符，請選擇正確的備份檔');
-            }
-          } catch (err) {
-            showToast('讀取 JSON 檔案失敗');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
-
-      // 重載預設範本 Modal
-      const resetModal = document.getElementById('resetModal');
-      document.getElementById('openResetModalBtn').addEventListener('click', () => {
-        resetModal.classList.remove('hidden');
-        resetModal.classList.add('flex');
-      });
-      const closeResetModal = () => {
-        resetModal.classList.add('hidden');
-        resetModal.classList.remove('flex');
-      };
-      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
-      resetModal.addEventListener('click', (e) => {
-        if (e.target === resetModal) closeResetModal();
-      });
-      document.getElementById('confirmResetBtn').addEventListener('click', () => {
-        appState.events = buildDefaultEvents();
-        appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
-        appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
-        appState.currentYear = 2026;
-        appState.currentMonth = 11;
-        appState.selectedDate = '2026-12-12';
-        saveAppState();
-        renderAll();
-        closeResetModal();
-        showToast('已重新載入完整範本（含 2027 1-6月里程碑）');
-      });
-    }
-
-    // 啟動應用程式（若有綁定 GAS 雲端網址，開啟時自動拉取最新進度）
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAppState();
-      renderAll();
-      setupEvents();
-      if (gasWebAppUrl) {
-        updateCloudBadge('connected');
-        pullFromCloud(false);
-      } else {
-        updateCloudBadge('idle');
-      }
-    });
-  </script>
-</body>
-</html>
+      document
