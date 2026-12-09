@@ -50,7 +50,6 @@
       touch-action: manipulation;
     }
 
-    /* 隱藏捲軸但保留滑動 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -59,7 +58,6 @@
       scrollbar-width: none;
     }
 
-    /* 核取方塊動效（加大手機觸控區域） */
     .chk-box {
       appearance: none;
       -webkit-appearance: none;
@@ -91,7 +89,6 @@
       transform: rotate(45deg) translate(-1px, -1px);
     }
 
-    /* 月曆格子最小高度 */
     .cal-cell {
       min-height: 82px;
     }
@@ -107,7 +104,6 @@
   <!-- 頂部導覽與資料管理列（無副標小字、單列不折行、工具列橫向滑動） -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 space-y-2">
-      <!-- 第一列：Logo + 主標題 + 雲端狀態 + 新增按鈕 -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
@@ -142,7 +138,6 @@
         </div>
       </div>
 
-      <!-- 第二列：工具列（手機可橫向滑動，全部單行不換行） -->
       <nav aria-label="資料與同步工具列" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button
           type="button"
@@ -202,12 +197,10 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
 
-    <!-- 1. 頂部儀表板：距離 116/07/04 N2、117/03 領隊導遊倒數天數牌 ＋ 本週讀書時數達標率 -->
-    <section aria-label="重要目標倒數與本週讀書時數達標率" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="topDashboardGrid">
-      <!-- 由 JS 動態渲染 -->
-    </section>
+    <!-- 1. 頂部儀表板 -->
+    <section aria-label="重要目標倒數與本週讀書時數達標率" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="topDashboardGrid"></section>
 
-    <!-- 2. 每週進度核對面板（可收合／展開） -->
+    <!-- 2. 每週進度核對面板 -->
     <section class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
       <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -219,7 +212,6 @@
             type="button"
             id="rolloverWeekBtn"
             class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition cursor-pointer"
-            title="將所選日期當天未勾選的讀書項目順延至下一個空檔日"
           >
             ⏩ 當日未完成讀書順延至下個空檔日
           </button>
@@ -232,27 +224,21 @@
           </button>
         </div>
       </div>
-      <div id="weeklyAuditBody" class="p-4 sm:px-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <!-- 由 JS 動態渲染本週各維度核對指標 -->
-      </div>
+      <div id="weeklyAuditBody" class="p-4 sm:px-5 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
 
     <!-- 3. 六大分類標籤篩選列 -->
     <section class="bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar">
-        <!-- 由 JS 動態渲染分類篩選按鈕 -->
-      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar"></div>
       <div class="flex items-center justify-between md:justify-end gap-3 text-xs text-slateSub shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
         <span id="monthSummaryText" class="font-medium text-slate-700">本月行程統計：0 項</span>
       </div>
     </section>
 
-    <!-- 4. 核心雙視圖：左側月曆檢視 ＋ 右側單日詳情時間軸 -->
+    <!-- 4. 核心雙視圖 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- 左側 7 欄：互動式月曆 -->
       <section class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <!-- 月份控制標頭 -->
         <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 sm:gap-3">
             <button
@@ -281,31 +267,18 @@
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              id="jumpTodayBtn"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/80 transition cursor-pointer whitespace-nowrap"
-            >
+            <button type="button" id="jumpTodayBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200/80 transition cursor-pointer whitespace-nowrap">
               今天
             </button>
-            <button
-              type="button"
-              id="jumpDec2026Btn"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer whitespace-nowrap"
-            >
+            <button type="button" id="jumpDec2026Btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer whitespace-nowrap">
               12/12 起跑
             </button>
-            <button
-              type="button"
-              id="jumpJan2027Btn"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition cursor-pointer whitespace-nowrap"
-            >
+            <button type="button" id="jumpJan2027Btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 transition cursor-pointer whitespace-nowrap">
               2027/01 里程碑
             </button>
           </div>
         </div>
 
-        <!-- 星期標頭 -->
         <div class="grid grid-cols-7 bg-slate-50/80 border-b border-slate-200/70 text-center py-2 text-xs font-semibold text-slate-500">
           <div class="text-rose-500">日</div>
           <div>一</div>
@@ -316,24 +289,14 @@
           <div class="text-indigo-600">六</div>
         </div>
 
-        <!-- 月曆網格 -->
-        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white">
-          <!-- 由 JS 動態生成日期格子 -->
-        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white"></div>
       </section>
 
-      <!-- 右側 5 欄：單日詳情與時間軸排程編輯器 -->
       <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden lg:sticky lg:top-24">
-        <!-- 單日標頭 -->
         <div class="p-4 sm:p-5 bg-slate-900 text-white space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button
-                type="button"
-                id="prevDayMobileBtn"
-                class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer"
-                aria-label="前一天"
-              >
+              <button type="button" id="prevDayMobileBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer" aria-label="前一天">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                 </svg>
@@ -346,33 +309,20 @@
                   2026年12月12日
                 </h3>
               </div>
-              <button
-                type="button"
-                id="nextDayMobileBtn"
-                class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer"
-                aria-label="後一天"
-              >
+              <button type="button" id="nextDayMobileBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer" aria-label="後一天">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </button>
             </div>
 
-            <button
-              type="button"
-              id="addEventForDayBtn"
-              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
-            >
+            <button type="button" id="addEventForDayBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
               ＋ 排入行程
             </button>
           </div>
 
-          <!-- 一週橫向快速滑動日期條 -->
-          <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-1">
-            <!-- 由 JS 渲染當週 7 天觸控按鈕 -->
-          </div>
+          <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-1"></div>
 
-          <!-- 整天日型模板一鍵套用列 -->
           <div class="pt-2.5 border-t border-white/15 space-y-2">
             <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用：</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
@@ -392,10 +342,7 @@
           </div>
         </div>
 
-        <!-- 單日時間軸清單 -->
-        <div class="p-4 sm:p-5 lg:max-h-[60vh] lg:overflow-y-auto space-y-3" id="dayTimelineList">
-          <!-- 由 JS 動態渲染該日時間軸 -->
-        </div>
+        <div class="p-4 sm:p-5 lg:max-h-[60vh] lg:overflow-y-auto space-y-3" id="dayTimelineList"></div>
       </aside>
     </div>
   </main>
@@ -412,127 +359,69 @@
         </button>
       </div>
 
-      <!-- 快捷模板按鈕列 -->
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-2">
         <span class="block text-[11px] font-semibold text-slate-500">⚡ 點擊快速填入單項模板：</span>
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-fill-tpl="work" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            💼 上班 10:30-21:30
-          </button>
-          <button type="button" data-fill-tpl="off" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            🛋️ 排班休假日
-          </button>
-          <button type="button" data-fill-tpl="gym" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            🏋️ 健身 21:45-22:45
-          </button>
-          <button type="button" data-fill-tpl="tkd" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            🥋 跆拳道（記得約教練）
-          </button>
-          <button type="button" data-fill-tpl="exam_reg" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-rose-200 text-xs font-medium text-rose-700 transition cursor-pointer">
-            🚨 重要考試／報名日
-          </button>
-          <button type="button" data-fill-tpl="guide" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            🧭 導遊領隊考古題
-          </button>
-          <button type="button" data-fill-tpl="travel" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">
-            ✈️ 多日旅遊區間
-          </button>
+          <button type="button" data-fill-tpl="work" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">💼 上班 10:30-21:30</button>
+          <button type="button" data-fill-tpl="off" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">🛋️ 排班休假日</button>
+          <button type="button" data-fill-tpl="gym" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">🏋️ 健身 21:45-22:45</button>
+          <button type="button" data-fill-tpl="tkd" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">🥋 跆拳道（記得約教練）</button>
+          <button type="button" data-fill-tpl="exam_reg" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-rose-200 text-xs font-medium text-rose-700 transition cursor-pointer">🚨 重要考試／報名日</button>
+          <button type="button" data-fill-tpl="guide" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">🧭 導遊領隊考古題</button>
+          <button type="button" data-fill-tpl="travel" class="modal-tpl-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer">✈️ 多日旅遊區間</button>
         </div>
       </div>
 
       <form id="eventForm" class="space-y-3.5">
         <input type="hidden" id="editEventId" />
-
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">分類標籤</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modalCategoryRadios">
-            <!-- 由 JS 渲染六大類別選項 -->
-          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modalCategoryRadios"></div>
         </div>
 
         <div>
           <label for="eventTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">行程標題 <span class="text-rose-500">*</span></label>
-          <input
-            type="text"
-            id="eventTitleInput"
-            required
-            placeholder="例如：廣島關西 6 天 5 夜自由行 / Unit 2 新詞 30 詞"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800"
-          />
+          <input type="text" id="eventTitleInput" required placeholder="例如：廣島關西 6 天 5 夜自由行 / Unit 2 新詞 30 詞" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="eventDateInput" class="block text-xs font-semibold text-slate-600 mb-1">開始日期 <span class="text-rose-500">*</span></label>
-            <input
-              type="date"
-              id="eventDateInput"
-              required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800"
-            />
+            <input type="date" id="eventDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
           </div>
           <div>
             <label for="eventEndDateInput" class="block text-xs font-semibold text-slate-600 mb-1">結束日期（多日連續區間）</label>
-            <input
-              type="date"
-              id="eventEndDateInput"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800"
-            />
+            <input type="date" id="eventEndDateInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="eventStartInput" class="block text-xs font-semibold text-slate-600 mb-1">開始時間</label>
-            <input
-              type="time"
-              id="eventStartInput"
-              value="09:30"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800"
-            />
+            <input type="time" id="eventStartInput" value="09:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
           </div>
           <div>
             <label for="eventEndInput" class="block text-xs font-semibold text-slate-600 mb-1">結束時間</label>
-            <input
-              type="time"
-              id="eventEndInput"
-              value="10:00"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800"
-            />
+            <input type="time" id="eventEndInput" value="10:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
           </div>
         </div>
 
         <div>
           <label for="eventNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">詳細內容／檢核重點（選填）</label>
-          <textarea
-            id="eventNoteInput"
-            rows="2"
-            placeholder="可填寫讀書頁數、重訓部位、記得跟教練約課或旅遊住宿資訊..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800"
-          ></textarea>
+          <textarea id="eventNoteInput" rows="2" placeholder="可填寫讀書頁數、重訓部位、記得跟教練約課或旅遊住宿資訊..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800"></textarea>
         </div>
 
         <div id="editExtraActions" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <button type="button" id="postponeOneDayBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
-              順延一天 (+1日)
-            </button>
-            <button type="button" id="duplicateNextDayBtn" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition cursor-pointer">
-              複製到隔天
-            </button>
+            <button type="button" id="postponeOneDayBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">順延一天 (+1日)</button>
+            <button type="button" id="duplicateNextDayBtn" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition cursor-pointer">複製到隔天</button>
           </div>
-          <button type="button" id="deleteEventBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
-            刪除此行程
-          </button>
+          <button type="button" id="deleteEventBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">刪除此行程</button>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
-            取消
-          </button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs cursor-pointer">
-            儲存行程
-          </button>
+          <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs cursor-pointer">儲存行程</button>
         </div>
       </form>
     </div>
@@ -571,19 +460,10 @@
           <h4 class="text-sm font-bold text-ink">📖 JLPT N2 ＆ 117 導遊領隊參考書準備清單</h4>
           <span id="booksProgressText" class="text-xs font-semibold text-indigo-600">0/0 已備妥</span>
         </div>
-        <div id="booksChecklistContainer" class="space-y-2">
-          <!-- 由 JS 渲染參考書清單 -->
-        </div>
+        <div id="booksChecklistContainer" class="space-y-2"></div>
         <form id="addBookForm" class="flex gap-2 pt-2">
-          <input
-            type="text"
-            id="newBookInput"
-            placeholder="輸入新增參考書或題庫名稱..."
-            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-slate-800"
-          />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer shrink-0">
-            新增書目
-          </button>
+          <input type="text" id="newBookInput" placeholder="輸入新增參考書或題庫名稱..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer shrink-0">新增書目</button>
         </form>
       </div>
     </div>
@@ -607,33 +487,20 @@
       <div class="space-y-3">
         <div>
           <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL（以 /exec 結尾）</label>
-          <input
-            type="url"
-            id="gasUrlInput"
-            placeholder="https://script.google.com/macros/s/xxxxxxxxxxxx/exec"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-600"
-          />
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxx/exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-600" />
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
-            儲存並從雲端拉取資料
-          </button>
-          <button type="button" id="pushCloudBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
-            強制將目前資料上傳覆蓋雲端
-          </button>
-          <button type="button" id="disconnectGasBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">
-            解除雲端綁定
-          </button>
+          <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">儲存並從雲端拉取資料</button>
+          <button type="button" id="pushCloudBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">強制將目前資料上傳覆蓋雲端</button>
+          <button type="button" id="disconnectGasBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">解除雲端綁定</button>
         </div>
       </div>
 
       <div class="hidden md:block bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-800">📋 GAS 程式碼：</span>
-          <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer">
-            複製 GAS 程式碼
-          </button>
+          <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer">複製 GAS 程式碼</button>
         </div>
         <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed">var TARGET_CALENDAR_NAME = "2027生活規劃行事曆";
 
@@ -702,7 +569,6 @@ function doPost(e) {
     </div>
   </div>
 
-  <!-- Toast 提示 -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
     已更新
   </div>
@@ -712,84 +578,18 @@ function doPost(e) {
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
     const CATEGORIES = {
-      work: {
-        id: 'work',
-        label: '工作排班',
-        emoji: '💼',
-        badgeBg: 'bg-slate-100',
-        badgeText: 'text-slate-700',
-        border: 'border-slate-300',
-        dot: 'bg-slate-600',
-        pillBg: 'bg-slate-800 text-white'
-      },
-      japanese: {
-        id: 'japanese',
-        label: '日文 N2 進度',
-        emoji: '📚',
-        badgeBg: 'bg-indigo-50',
-        badgeText: 'text-indigo-700',
-        border: 'border-indigo-200',
-        dot: 'bg-indigo-600',
-        pillBg: 'bg-indigo-600 text-white'
-      },
-      sport: {
-        id: 'sport',
-        label: '運動與跆拳道',
-        emoji: '🥋',
-        badgeBg: 'bg-emerald-50',
-        badgeText: 'text-emerald-700',
-        border: 'border-emerald-200',
-        dot: 'bg-emerald-600',
-        pillBg: 'bg-emerald-600 text-white'
-      },
-      guide: {
-        id: 'guide',
-        label: '導遊領隊考試',
-        emoji: '🧭',
-        badgeBg: 'bg-amber-50',
-        badgeText: 'text-amber-800',
-        border: 'border-amber-200',
-        dot: 'bg-amber-600',
-        pillBg: 'bg-amber-600 text-white'
-      },
-      travel: {
-        id: 'travel',
-        label: '旅遊規劃',
-        emoji: '✈️',
-        badgeBg: 'bg-sky-50',
-        badgeText: 'text-sky-700',
-        border: 'border-sky-200',
-        dot: 'bg-sky-600',
-        pillBg: 'bg-sky-600 text-white'
-      },
-      important: {
-        id: 'important',
-        label: '重要提醒／考試報名',
-        emoji: '🚨',
-        badgeBg: 'bg-rose-50',
-        badgeText: 'text-rose-700',
-        border: 'border-rose-300',
-        dot: 'bg-rose-600',
-        pillBg: 'bg-rose-600 text-white'
-      }
+      work: { id: 'work', label: '工作排班', emoji: '💼', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
+      japanese: { id: 'japanese', label: '日文 N2 進度', emoji: '📚', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
+      sport: { id: 'sport', label: '運動與跆拳道', emoji: '🥋', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
+      guide: { id: 'guide', label: '導遊領隊考試', emoji: '🧭', badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
+      travel: { id: 'travel', label: '旅遊規劃', emoji: '✈️', badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', border: 'border-sky-200', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
+      important: { id: 'important', label: '重要提醒／考試報名', emoji: '🚨', badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', border: 'border-rose-300', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' }
     };
 
     const DEFAULT_MILESTONES = [
-      {
-        title: '116/07/04 JLPT N2 考試',
-        date: '2027-07-04',
-        sub: '2027/03 中下旬報名・目標一次過關'
-      },
-      {
-        title: '116/12/05 JLPT N2（備案）',
-        date: '2027-12-05',
-        sub: '2027/08 下旬報名・12月上旬領隊導遊報名'
-      },
-      {
-        title: '117/03 日語領隊導遊筆試',
-        date: '2028-03-04',
-        sub: '116/12 上旬報名・口試約 117/05 下旬'
-      }
+      { title: '116/07/04 JLPT N2 考試', date: '2027-07-04', sub: '2027/03 中下旬報名・目標一次過關' },
+      { title: '116/12/05 JLPT N2（備案）', date: '2027-12-05', sub: '2027/08 下旬報名・12月上旬領隊導遊報名' },
+      { title: '117/03 日語領隊導遊筆試', date: '2028-03-04', sub: '116/12 上旬報名・口試約 117/05 下旬' }
     ];
 
     const DEFAULT_BOOKS = [
@@ -837,16 +637,32 @@ function doPost(e) {
 
       pushEv('2027-03-19', '2027-03-24', '08:00', '22:00', 'travel', '✈️ 日本廣島＆關西 6 天 5 夜自由行', '宮島、嚴島神社、尾道、姬路城、神戶、大阪、天橋立、伊根舟屋、宇治、奈良');
 
-      pushEv('2026-12-12', '2026-12-12', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 1 上午訓練');
-      pushEv('2026-12-12', '2026-12-12', '14:00', '16:00', 'japanese', 'N5 基礎快篩＋動詞五段／一段變化總表', '確認 て形、ない形、辞書形、た形音便規則無死角（2h）');
-      pushEv('2026-12-13', '2026-12-13', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 2 上午訓練・記得跟教練約下週上課時間');
-      pushEv('2026-12-13', '2026-12-13', '14:00', '15:30', 'japanese', '《N4 單字》Unit 1（30 詞）＋ N5 漏洞整理', '邊聽音檔邊跟讀，標記不熟詞彙（1.5h）');
-      pushEv('2026-12-13', '2026-12-13', '16:00', '16:45', 'guide', '瀏覽 117 導遊領隊考試科目與歷屆題型架構', '熟悉觀光法規、觀光資源與日語科配分比重（0.75h）');
-
-      pushEv('2026-12-14', '2026-12-14', '09:30', '10:00', 'japanese', '《N4 單字》Unit 2 新詞（30 詞）音檔跟讀', '上班前／通勤時段（0.5h）');
-      pushEv('2026-12-14', '2026-12-14', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日');
-      pushEv('2026-12-14', '2026-12-14', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '重訓 1 小時');
-      pushEv('2026-12-14', '2026-12-14', '23:15', '23:35', 'japanese', '睡前默寫一類（五段）動詞音便變化', '睡前記憶強化（20m）');
+      const week1 = [
+        ['2026-12-12', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 1 上午訓練'],
+        ['2026-12-12', '14:00', '16:00', 'japanese', 'N5 基礎快篩＋動詞五段／一段變化總表', '確認 て形、ない形、辞書形、た形音便規則無死角（2h）'],
+        ['2026-12-13', '10:00', '11:00', 'sport', '🥋 跆拳道課（60m）', '休假日 2 上午訓練・記得跟教練約下週上課時間'],
+        ['2026-12-13', '14:00', '15:30', 'japanese', '《N4 單字》Unit 1（30 詞）＋ N5 漏洞整理', '邊聽音檔邊跟讀，標記不熟詞彙（1.5h）'],
+        ['2026-12-13', '16:00', '16:45', 'guide', '瀏覽 117 導遊領隊考試科目與歷屆題型架構', '熟悉觀光法規、觀光資源與日語科配分比重（0.75h）'],
+        ['2026-12-14', '09:30', '10:00', 'japanese', '《N4 單字》Unit 2 新詞（30 詞）音檔跟讀', '上班前／通勤時段（0.5h）'],
+        ['2026-12-14', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日'],
+        ['2026-12-14', '21:45', '22:45', 'sport', '下班健身訓練 1（60m）', '重訓 1 小時'],
+        ['2026-12-14', '23:15', '23:35', 'japanese', '睡前默寫一類（五段）動詞音便變化', '睡前記憶強化（20m）'],
+        ['2026-12-15', '09:30', '10:00', 'japanese', '複習 Unit 1–2 錯詞', '通勤碎片時間（0.5h）'],
+        ['2026-12-15', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日'],
+        ['2026-12-15', '21:45', '22:45', 'japanese', 'Unit 3（30 詞）＋《N4 文法》可能形、意向形、命令禁止形', '無健身日：文法精讀 40m ＋ 短對話聽力 20m（1h）'],
+        ['2026-12-16', '09:30', '10:00', 'japanese', '《N4 單字》Unit 4 新詞（30 詞）', '通勤音檔跟讀（0.5h）'],
+        ['2026-12-16', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日'],
+        ['2026-12-16', '21:45', '22:45', 'sport', '下班健身訓練 2（60m）', '重訓 1 小時'],
+        ['2026-12-16', '23:15', '23:35', 'japanese', '睡前快刷 Unit 1–4 共 120 詞標記星號', '挑出不熟單字待週末重刷（20m）'],
+        ['2026-12-17', '09:30', '10:00', 'japanese', '複習授受動詞基本方向圖', '通勤快速預習（0.5h）'],
+        ['2026-12-17', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日'],
+        ['2026-12-17', '21:45', '22:45', 'japanese', 'Unit 5（30 詞）＋ 授受動詞（あげる・くれる・もらう）', '無健身日：精讀授受句型＋短文閱讀 2 篇（1h）'],
+        ['2026-12-18', '09:30', '10:00', 'japanese', '聽本周文法例句音檔跟讀', '培養語感（0.5h）'],
+        ['2026-12-18', '10:30', '21:30', 'work', '早晚全班（10:30-21:30）', '排班工作日'],
+        ['2026-12-18', '21:45', '22:45', 'sport', '下班健身訓練 3（60m）', '本週第 3 次重訓'],
+        ['2026-12-18', '23:15', '23:35', 'japanese', '睡前預習「被動形、使役形」接續表', '為週末主攻暖身（20m）']
+      ];
+      week1.forEach(([d, s, e, c, t, n]) => pushEv(d, d, s, e, c, t, n));
 
       return ev;
     }
@@ -872,7 +688,7 @@ function doPost(e) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.events)) {
+          if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
             appState.events = parsed.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
             appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length === 3
               ? parsed.milestones
@@ -915,6 +731,7 @@ function doPost(e) {
     function updateCloudBadge(status = 'idle') {
       const badge = document.getElementById('cloudStatusBadge');
       const syncBtn = document.getElementById('syncNowBtn');
+      if (!badge || !syncBtn) return;
       if (!gasWebAppUrl) {
         badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機';
