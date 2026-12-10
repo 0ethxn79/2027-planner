@@ -350,14 +350,14 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="batchStartTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">開始時間（24時制）</label>
-            <input type="time" lang="en-GB" id="batchStartTimeInput" value="10:30" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <span class="block text-[11px] font-semibold text-slate-600 mb-1">開始時間（24時制 00–23）</span>
+            <div id="batchStartTimeBox" class="flex items-center gap-1"></div>
           </div>
           <div>
-            <label for="batchEndTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">結束時間（24時制）</label>
-            <input type="time" lang="en-GB" id="batchEndTimeInput" value="21:30" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <span class="block text-[11px] font-semibold text-slate-600 mb-1">結束時間（24時制 00–23）</span>
+            <div id="batchEndTimeBox" class="flex items-center gap-1"></div>
           </div>
         </div>
 
@@ -496,7 +496,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-700">包含的行程時段（24時制）</span>
+            <span class="text-[11px] font-bold text-slate-700">包含的行程時段（24時制 00–23）</span>
             <button type="button" id="addDayModeSlotBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
               ＋ 加入時段
             </button>
@@ -597,10 +597,10 @@
             <input type="text" id="newSingleTplLabel" placeholder="按鈕名稱（如：🥋 陪練／對打）" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
             <input type="text" id="newSingleTplTitle" placeholder="填入的行程標題" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <input type="time" lang="en-GB" id="newSingleTplStart" value="20:00" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
-            <input type="time" lang="en-GB" id="newSingleTplEnd" value="21:00" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
-            <button type="button" id="saveNewSingleTplBtn" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">加入快捷列</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+            <div id="newSingleTplStartBox" class="flex items-center gap-1"></div>
+            <div id="newSingleTplEndBox" class="flex items-center gap-1"></div>
+            <button type="button" id="saveNewSingleTplBtn" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-2 text-xs font-semibold cursor-pointer">加入快捷列</button>
           </div>
         </div>
       </div>
@@ -650,14 +650,14 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="eventStartInput" class="block text-xs font-semibold text-slate-600 mb-1">開始時間（24時制）</label>
-            <input type="time" lang="en-GB" id="eventStartInput" value="09:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-indigo-600" />
+            <span class="block text-xs font-semibold text-slate-600 mb-1">開始時間（24時制 00–23）</span>
+            <div id="eventStartTimeBox" class="flex items-center gap-1.5"></div>
           </div>
           <div>
-            <label for="eventEndInput" class="block text-xs font-semibold text-slate-600 mb-1">結束時間（24時制）</label>
-            <input type="time" lang="en-GB" id="eventEndInput" value="10:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-indigo-600" />
+            <span class="block text-xs font-semibold text-slate-600 mb-1">結束時間（24時制 00–23）</span>
+            <div id="eventEndTimeBox" class="flex items-center gap-1.5"></div>
           </div>
         </div>
 
@@ -1030,6 +1030,58 @@ function doPost(e) {
     };
 
     let gasWebAppUrl = '';
+
+    // 24 小時制（HH:MM）控制項輔助函式
+    function build24hSelectHtml(prefix) {
+      const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+      const mins = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+      const hOpts = hours.map(h => `<option value="${h}">${h}</option>`).join('');
+      const mOpts = mins.map(m => `<option value="${m}">${m}</option>`).join('');
+      return `
+        <select id="${prefix}Hour" aria-label="24小時制小時" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-indigo-600">
+          ${hOpts}
+        </select>
+        <span class="text-xs font-bold text-slate-500">:</span>
+        <select id="${prefix}Min" aria-label="分鐘" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-indigo-600">
+          ${mOpts}
+        </select>
+      `;
+    }
+
+    function set24hTimeValue(prefix, hhmm) {
+      const [hRaw, mRaw] = String(hhmm || '09:30').split(':');
+      const h = String(Math.min(23, Math.max(0, Number(hRaw) || 0))).padStart(2, '0');
+      const m = String(Math.min(59, Math.max(0, Number(mRaw) || 0))).padStart(2, '0');
+      const hSel = document.getElementById(`${prefix}Hour`);
+      const mSel = document.getElementById(`${prefix}Min`);
+      if (hSel) hSel.value = h;
+      if (mSel) mSel.value = m;
+    }
+
+    function get24hTimeValue(prefix, fallback = '09:30') {
+      const hSel = document.getElementById(`${prefix}Hour`);
+      const mSel = document.getElementById(`${prefix}Min`);
+      if (!hSel || !mSel) return fallback;
+      return `${hSel.value}:${mSel.value}`;
+    }
+
+    function initAll24hTimePickers() {
+      const boxes = [
+        ['eventStartTimeBox', 'eventStart', '09:30'],
+        ['eventEndTimeBox', 'eventEnd', '10:00'],
+        ['batchStartTimeBox', 'batchStart', '10:30'],
+        ['batchEndTimeBox', 'batchEnd', '21:30'],
+        ['newSingleTplStartBox', 'newSingleTplStart', '20:00'],
+        ['newSingleTplEndBox', 'newSingleTplEnd', '21:00']
+      ];
+      boxes.forEach(([boxId, prefix, defVal]) => {
+        const box = document.getElementById(boxId);
+        if (box) {
+          box.innerHTML = build24hSelectHtml(prefix);
+          set24hTimeValue(prefix, defVal);
+        }
+      });
+    }
 
     function getCategoryMap() {
       const map = {};
@@ -1856,16 +1908,28 @@ function doPost(e) {
       const catOptionsHtml = appState.categories.map(c =>
         `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.label)}</option>`
       ).join('');
+      const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+      const mins = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+      const hOpts = hours.map(h => `<option value="${h}">${h}</option>`).join('');
+      const mOpts = mins.map(m => `<option value="${m}">${m}</option>`).join('');
 
       editor.innerHTML = slots.map((s, i) => `
         <div class="mode-slot-row p-2.5 rounded-xl bg-white border border-slate-200 space-y-2" data-slot-i="${i}">
-          <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
-            <input type="time" lang="en-GB" class="slot-start sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.start || '09:30')}" />
-            <input type="time" lang="en-GB" class="slot-end sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.end || '10:30')}" />
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-3 flex items-center gap-1">
+              <select class="slot-start-h rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs font-mono font-bold">${hOpts}</select>
+              <span class="text-xs font-bold">:</span>
+              <select class="slot-start-m rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs font-mono font-bold">${mOpts}</select>
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-1">
+              <select class="slot-end-h rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs font-mono font-bold">${hOpts}</select>
+              <span class="text-xs font-bold">:</span>
+              <select class="slot-end-m rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs font-mono font-bold">${mOpts}</select>
+            </div>
             <select class="slot-cat sm:col-span-4 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold">
               ${catOptionsHtml}
             </select>
-            <div class="col-span-2 flex justify-end">
+            <div class="sm:col-span-2 flex justify-end">
               <button type="button" data-remove-slot="${i}" class="remove-slot-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">移除</button>
             </div>
           </div>
@@ -1877,22 +1941,33 @@ function doPost(e) {
       `).join('');
 
       editor.querySelectorAll('.mode-slot-row').forEach((row, i) => {
+        const slot = slots[i] || {};
+        const [sh, sm] = String(slot.start || '09:30').split(':');
+        const [eh, em] = String(slot.end || '10:30').split(':');
+        row.querySelector('.slot-start-h').value = String(Math.min(23, Math.max(0, Number(sh) || 0))).padStart(2, '0');
+        row.querySelector('.slot-start-m').value = String(Math.min(59, Math.max(0, Number(sm) || 0))).padStart(2, '0');
+        row.querySelector('.slot-end-h').value = String(Math.min(23, Math.max(0, Number(eh) || 0))).padStart(2, '0');
+        row.querySelector('.slot-end-m').value = String(Math.min(59, Math.max(0, Number(em) || 0))).padStart(2, '0');
         const sel = row.querySelector('.slot-cat');
-        if (sel && slots[i]?.category) {
-          sel.value = slots[i].category;
+        if (sel && slot.category) {
+          sel.value = slot.category;
         }
       });
     }
 
     function collectDayModeSlotsFromEditor() {
       const rows = Array.from(document.querySelectorAll('#dayModeSlotsEditor .mode-slot-row'));
-      return rows.map(row => ({
-        start: row.querySelector('.slot-start').value || '09:30',
-        end: row.querySelector('.slot-end').value || '10:30',
-        category: row.querySelector('.slot-cat').value || (appState.categories[0]?.id || 'work'),
-        title: row.querySelector('.slot-title').value.trim() || '未命名時段',
-        note: row.querySelector('.slot-note').value.trim()
-      }));
+      return rows.map(row => {
+        const start = `${row.querySelector('.slot-start-h').value}:${row.querySelector('.slot-start-m').value}`;
+        const end = `${row.querySelector('.slot-end-h').value}:${row.querySelector('.slot-end-m').value}`;
+        return {
+          start,
+          end,
+          category: row.querySelector('.slot-cat').value || (appState.categories[0]?.id || 'work'),
+          title: row.querySelector('.slot-title').value.trim() || '未命名時段',
+          note: row.querySelector('.slot-note').value.trim()
+        };
+      });
     }
 
     function loadDayModeIntoEditor(idx, isNew = false) {
@@ -2077,9 +2152,10 @@ function doPost(e) {
       }
 
       const listContainer = document.getElementById('dayTimelineList');
-      // 當日行程一律依時間先後由上往下排序
+      // 嚴格由上往下依開始時間先後排序
       const dayEvents = allDayEvents
         .filter(matchesActiveFilters)
+        .slice()
         .sort(compareEventsByTimePoint);
 
       if (dayEvents.length === 0) {
@@ -2126,12 +2202,12 @@ function doPost(e) {
 
               <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-indigo-700 tabular-nums">
+                    ${esc(timeRange)}
+                  </span>
                   <span ${badgeCustomStyle} class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${hasCustom ? '' : `${cat.badgeBg} ${cat.badgeText} ${cat.border}`}">
                     <span>${esc(cat.emoji)}</span>
                     <span>${esc(cat.label)}</span>
-                  </span>
-                  <span class="text-xs font-bold text-slate-600 tabular-nums">
-                    ${esc(timeRange)}
                   </span>
                 </div>
 
@@ -2388,8 +2464,6 @@ function doPost(e) {
 
     function applyTemplateToForm(tplIdxOrKey) {
       const titleEl = document.getElementById('eventTitleInput');
-      const startEl = document.getElementById('eventStartInput');
-      const endEl = document.getElementById('eventEndInput');
       const noteEl = document.getElementById('eventNoteInput');
       const endDateEl = document.getElementById('eventEndDateInput');
       const startDateVal = document.getElementById('eventDateInput').value || appState.selectedDate;
@@ -2404,8 +2478,8 @@ function doPost(e) {
 
       renderModalCategoryRadios(item.cat);
       titleEl.value = item.title;
-      startEl.value = item.start || '09:30';
-      endEl.value = item.end || '10:30';
+      set24hTimeValue('eventStart', item.start || '09:30');
+      set24hTimeValue('eventEnd', item.end || '10:30');
       const span = Math.max(1, Number(item.spanDays) || 1);
       endDateEl.value = span > 1 ? addDaysToDateStr(startDateVal, span - 1) : startDateVal;
       noteEl.value = item.note || '';
@@ -2426,8 +2500,8 @@ function doPost(e) {
         document.getElementById('eventTitleInput').value = eventObj.title;
         document.getElementById('eventDateInput').value = eventObj.date;
         document.getElementById('eventEndDateInput').value = eventObj.endDate || eventObj.date;
-        document.getElementById('eventStartInput').value = eventObj.start || '09:30';
-        document.getElementById('eventEndInput').value = eventObj.end || '10:00';
+        set24hTimeValue('eventStart', eventObj.start || '09:30');
+        set24hTimeValue('eventEnd', eventObj.end || '10:00');
         document.getElementById('eventNoteInput').value = eventObj.note || '';
         document.getElementById('editExtraActions').classList.remove('hidden');
         document.getElementById('editExtraActions').classList.add('flex');
@@ -2439,8 +2513,8 @@ function doPost(e) {
         updateCustomColorUI(false, '#4f46e5');
         document.getElementById('eventDateInput').value = appState.selectedDate;
         document.getElementById('eventEndDateInput').value = appState.selectedDate;
-        document.getElementById('eventStartInput').value = '09:30';
-        document.getElementById('eventEndInput').value = '10:00';
+        set24hTimeValue('eventStart', '09:30');
+        set24hTimeValue('eventEnd', '10:00');
         document.getElementById('editExtraActions').classList.add('hidden');
         document.getElementById('editExtraActions').classList.remove('flex');
         if (forceTplKey) {
@@ -2528,6 +2602,8 @@ function doPost(e) {
     }
 
     function setupEvents() {
+      initAll24hTimePickers();
+
       let lastEffectiveMode = getEffectiveLayoutMode();
       window.addEventListener('resize', () => {
         const currentEffectiveMode = getEffectiveLayoutMode();
@@ -2580,8 +2656,8 @@ function doPost(e) {
       document.getElementById('saveNewSingleTplBtn')?.addEventListener('click', () => {
         const label = document.getElementById('newSingleTplLabel').value.trim();
         const title = document.getElementById('newSingleTplTitle').value.trim();
-        const start = document.getElementById('newSingleTplStart').value || '20:00';
-        const end = document.getElementById('newSingleTplEnd').value || '21:00';
+        const start = get24hTimeValue('newSingleTplStart', '20:00');
+        const end = get24hTimeValue('newSingleTplEnd', '21:00');
         const checkedCat = document.querySelector('input[name="eventCategory"]:checked')?.value || (appState.categories[0]?.id || 'work');
         if (!label || !title) {
           showToast('請輸入按鈕名稱與行程標題');
@@ -2616,6 +2692,8 @@ function doPost(e) {
         document.getElementById('copyTargetWeekStartInput').value = addDaysToDateStr(srcWeek[0], 7);
         document.getElementById('batchStartDateInput').value = appState.selectedDate;
         document.getElementById('batchEndDateInput').value = addDaysToDateStr(appState.selectedDate, 6);
+        set24hTimeValue('batchStart', '10:30');
+        set24hTimeValue('batchEnd', '21:30');
 
         const batchCatSel = document.getElementById('batchCategorySelect');
         batchCatSel.innerHTML = appState.categories.map(c =>
@@ -2691,8 +2769,8 @@ function doPost(e) {
         const endD = document.getElementById('batchEndDateInput').value;
         const category = document.getElementById('batchCategorySelect').value;
         const title = document.getElementById('batchTitleInput').value.trim();
-        const start = document.getElementById('batchStartTimeInput').value;
-        const end = document.getElementById('batchEndTimeInput').value;
+        const start = get24hTimeValue('batchStart', '10:30');
+        const end = get24hTimeValue('batchEnd', '21:30');
         const useColor = document.getElementById('batchUseCustomColorChk').checked;
         const customColor = useColor ? document.getElementById('batchCustomColorInput').value : '';
         const selectedWeekdays = Array.from(document.querySelectorAll('.batch-wd-chk:checked')).map(cb => Number(cb.value));
@@ -3214,8 +3292,8 @@ function doPost(e) {
         const date = document.getElementById('eventDateInput').value;
         let endDate = document.getElementById('eventEndDateInput').value || date;
         if (endDate < date) endDate = date;
-        const start = document.getElementById('eventStartInput').value || '09:30';
-        const end = document.getElementById('eventEndInput').value || '10:00';
+        const start = get24hTimeValue('eventStart', '09:30');
+        const end = get24hTimeValue('eventEnd', '10:00');
         const note = document.getElementById('eventNoteInput').value.trim();
 
         if (!title || !date) return;
@@ -3346,7 +3424,7 @@ function doPost(e) {
         prepModal.classList.add('hidden');
         prepModal.classList.remove('flex');
       };
-      document.getElementById('openPrepModalBtn').addEventListener('click', () => {
+      document.getElementById('openPrepModalBtn')?.addEventListener('click', () => {
         renderPrepModalContent();
         prepModal.classList.remove('hidden');
         prepModal.classList.add('flex');
@@ -3552,6 +3630,3 @@ function doPost(e) {
   </script>
 </body>
 </html>
-```[cite: 13]
-
-若你希望連**月曆格子內顯示的行程小條**也都嚴格只依時間由早到晚排（目前多日區間／重要提醒會排在最上方），也可以跟我說，我幫你一併調整[cite: 13]。
