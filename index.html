@@ -1292,6 +1292,7 @@ function doPost(e) {
       return h * 60 + m;
     }
 
+    // 由上往下依時間先後排序（開始時間 -> 結束時間 -> 標題）
     function compareEventsByTimePoint(a, b) {
       const aStart = timeToMinutes(a.start);
       const bStart = timeToMinutes(b.start);
@@ -2076,6 +2077,7 @@ function doPost(e) {
       }
 
       const listContainer = document.getElementById('dayTimelineList');
+      // 當日行程一律依時間先後由上往下排序
       const dayEvents = allDayEvents
         .filter(matchesActiveFilters)
         .sort(compareEventsByTimePoint);
@@ -3550,3 +3552,6 @@ function doPost(e) {
   </script>
 </body>
 </html>
+```[cite: 13]
+
+若你希望連**月曆格子內顯示的行程小條**也都嚴格只依時間由早到晚排（目前多日區間／重要提醒會排在最上方），也可以跟我說，我幫你一併調整[cite: 13]。
