@@ -3,863 +3,1088 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v10</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='48' rx='10' fill='%230f172a'/%3E%3Crect x='6' y='10' width='52' height='16' rx='10' fill='%234f46e5'/%3E%3Ccircle cx='20' cy='10' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='10' r='3.5' fill='%23ffffff'/%3E%3Crect x='15' y='33' width='11' height='8' rx='2' fill='%23ffffff'/%3E%3Crect x='30' y='33' width='19' height='8' rx='2' fill='%23a5b4fc'/%3E%3Crect x='15' y='45' width='19' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E"
-  />
+  <title>全方位作息與雙證照行事曆（116–117）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
+            surface: '#f8fafc',
             ink: '#0f172a',
-            slateSub: '#64748b'
+            slateSub: '#475569'
           }
         }
       }
     };
   </script>
   <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
     .cal-cell {
-      min-height: 76px;
+      min-height: 86px;
     }
     @media (min-width: 768px) {
       .cal-cell {
-        min-height: 98px;
+        min-height: 112px;
       }
     }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
     .chk-box {
-      width: 16px;
-      height: 16px;
-      accent-color: #0f172a;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #94a3b8;
+      border-radius: 5px;
+      background-color: #ffffff;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
       flex-shrink: 0;
+    }
+    .chk-box:checked {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .chk-box:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translateY(-0.5px);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-ink min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col">
 
   <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/90">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-          2027
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0">
+          曆
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-extrabold text-ink truncate">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">v10</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-ink truncate">
+              全方位作息與雙證照行事曆
+            </h1>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機
+            </span>
+            <button
+              type="button"
+              id="syncNowBtn"
+              class="hidden px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+              title="立即從 Google Sheets 同步最新資料"
+            >
+              ↻ 同步
+            </button>
+            <span id="syncTimeMiniText" class="text-[11px] text-slate-400 hidden xl:inline whitespace-nowrap shrink-0"></span>
           </div>
-          <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
+          <p class="text-[11px] text-slateSub hidden sm:block truncate">
+            排班作息・JLPT N2・導遊領隊・重訓與跆拳道・旅遊與重要提醒
+          </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0 cursor-pointer" title="點擊設定 Google Sheets 雲端同步">
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button
+          type="button"
+          id="toggleLayoutModeBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+          title="切換自動／鎖定精簡版／鎖定展開版"
+        >
+          📱 自動版面
         </button>
-        <button type="button" id="syncNowBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
-          立即同步
+
+        <button
+          type="button"
+          id="jumpDashboardBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          倒數與達標
         </button>
-        <button type="button" id="openNewEventBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition cursor-pointer whitespace-nowrap">
+
+        <button
+          type="button"
+          id="jumpWeeklyAuditBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          本週檢核
+        </button>
+
+        <button
+          type="button"
+          id="openTravelModalBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          ✈️ 旅遊專區
+        </button>
+
+        <button
+          type="button"
+          id="openExamAlertModalBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          🚨 考程提醒
+        </button>
+
+        <button
+          type="button"
+          id="openPrepModalBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          書單＆約課
+        </button>
+
+        <button
+          type="button"
+          id="openCloudModalBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          ☁️ 雲端／備份
+        </button>
+
+        <button
+          type="button"
+          id="openNewEventBtn"
+          class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition cursor-pointer whitespace-nowrap shrink-0"
+        >
           ＋ 新增行程
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 功能工具列 -->
-  <div class="bg-white border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
-      <button type="button" id="jumpDashboardBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        🎯 目標與時數
-      </button>
-      <button type="button" id="jumpWeeklyAuditBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        📊 本週核對
-      </button>
-      <button type="button" id="openBatchShiftModalBtn" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        🗓️ 整週複製／批次排班
-      </button>
-      <button type="button" id="openTravelModalBtn" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        ✈️ 旅遊行前
-      </button>
-      <button type="button" id="openExamAlertModalBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        🚨 報名／考試提醒
-      </button>
-      <button type="button" id="toggleLayoutModeBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        🖥️ 自動(展開版)
-      </button>
-      <button type="button" id="openCloudModalBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        ☁️ 雲端設定
-      </button>
-      <button type="button" id="openPrepModalBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        📚 參考書 ＆ 約課
-      </button>
-      <button type="button" id="exportCsvBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        匯出 CSV
-      </button>
-      <button type="button" id="exportJsonBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        備份 JSON
-      </button>
-      <button type="button" id="importJsonBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        匯入 JSON
-      </button>
-      <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-      <button type="button" id="openResetModalBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        重載範本
-      </button>
-    </div>
-  </div>
-
   <!-- 主內容區 -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 sm:gap-4 flex-1">
 
-    <!-- 重要報名與考試提前預警橫幅 -->
-    <div id="urgentExamBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div id="urgentExamBannerContent" class="flex flex-wrap items-center gap-1.5 text-rose-900"></div>
-      <button type="button" id="bannerManageAlertBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer shrink-0">
-        管理預警
+    <!-- 重要考試／報名提前預警橫幅 -->
+    <div id="urgentExamBanner" class="hidden rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-rose-900">
+      <div id="urgentExamBannerContent" class="flex items-center gap-2 flex-wrap"></div>
+      <button type="button" id="bannerManageAlertBtn" class="text-[11px] font-bold text-rose-700 underline shrink-0 cursor-pointer">
+        設定預警
       </button>
     </div>
 
-    <!-- 精簡版快覽列（手機／精簡版顯示） -->
-    <div id="slimPaceBanner" class="hidden rounded-2xl bg-white border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer hover:bg-slate-50 transition">
-      <div id="slimPaceContent" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
-      <span class="text-[11px] font-semibold text-indigo-600 shrink-0">展開儀表板 ▾</span>
+    <!-- 精簡版專用：單行節奏摘要條 -->
+    <div id="slimPaceBanner" class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer hover:border-indigo-300 transition">
+      <div id="slimPaceContent" class="flex items-center gap-2 flex-wrap min-w-0"></div>
+      <span class="text-[11px] font-semibold text-indigo-600 shrink-0">查看詳情 ↓</span>
     </div>
 
-    <!-- 目標里程碑與讀書時數儀表板 -->
-    <section id="dashboardSection" class="order-1 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
-          <span>🎯 核心目標倒數 ＆ 本週讀書時數</span>
-        </h2>
-        <button type="button" id="toggleDashboardBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+    <!-- 1. 頂部四格總覽卡片：本週讀書時數達標率 + 三大考試里程碑倒數 -->
+    <section id="dashboardSection" class="space-y-2">
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-xs font-semibold text-slateSub">目標倒數與本週讀書時數達標率（點擊里程碑可新增／編輯／刪除）</span>
+        <button type="button" id="toggleDashboardBtn" class="text-xs font-medium text-slateSub hover:text-ink cursor-pointer">
           收合
         </button>
       </div>
-      <div id="topDashboardGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      <div id="topDashboardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
     </section>
 
-    <!-- 本週進度核對與運動檢核 -->
-    <section id="weeklyAuditSection" class="order-2 bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs space-y-3">
+    <!-- 2. 本週四大進度檢核列 -->
+    <section id="weeklyAuditSection" class="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-xs sm:text-sm font-extrabold text-ink">📊 本週進度核對與運動檢核</h2>
-          <span id="weeklyRangeLabel" class="text-[11px] font-medium text-slateSub"></span>
+          <h2 class="text-xs sm:text-sm font-bold text-ink">本週四大進度檢核</h2>
+          <span id="weeklyRangeLabel" class="text-xs text-slateSub font-medium"></span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="rolloverStudyBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
-            ⏭️ 當日未完成讀書順延至下個空檔日
+          <button
+            type="button"
+            id="rolloverStudyBtn"
+            class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer"
+            title="將當日尚未完成的日文／導遊讀書項目自動順延至近期空檔日"
+          >
+            ↻ 未完成讀書順延
           </button>
-          <button type="button" id="toggleWeeklyAuditBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+          <button type="button" id="toggleWeeklyAuditBtn" class="text-xs font-medium text-slateSub hover:text-ink cursor-pointer">
             收合
           </button>
         </div>
       </div>
-      <div id="weeklyAuditBody" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+      <div id="weeklyAuditBody" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
     </section>
 
-    <!-- 分類篩選列（已移除搜尋關鍵字輸入框） -->
-    <section id="categoryFilterSection" class="order-3 bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs space-y-2">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0"></div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="openCategoryManagerBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
-            ⚙ 類別管理
+    <!-- 3. 分類篩選列 + 批次排班／整週複製 + 分類自訂 -->
+    <section id="categoryFilterSection" class="bg-white rounded-2xl border border-slate-200/90 px-3 py-2.5 shadow-2xs space-y-2">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5 lg:pb-0"></div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            id="openBatchShiftModalBtn"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          >
+            🗓️ 批次排班／複製整週
           </button>
-          <span id="monthSummaryText" class="text-xs font-medium text-slateSub whitespace-nowrap"></span>
+          <button
+            type="button"
+            id="openCategoryManagerBtn"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+          >
+            ⚙️ 管理分類
+          </button>
         </div>
       </div>
-      <div id="searchStatusBar" class="hidden pt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-        <span id="searchStatusText" class="font-semibold text-indigo-700"></span>
-        <button type="button" id="resetFilterAndSearchBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
-          清除篩選
+
+      <div id="searchStatusBar" class="hidden items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+        <span id="searchStatusText" class="text-indigo-700 font-semibold"></span>
+        <button type="button" id="resetFilterAndSearchBtn" class="text-slate-500 hover:text-slate-900 font-semibold cursor-pointer">
+          清除篩選 ✕
         </button>
       </div>
     </section>
 
-    <!-- 核心雙欄區：左側月曆 + 右側當日行程 -->
-    <div id="coreDualViewSection" class="order-4 grid grid-cols-12 gap-4 items-start">
+    <!-- 4. 核心雙欄區：左側月曆總覽 + 右側當日時間軸與整天日型模板 -->
+    <section id="coreDualViewSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- 左側月曆 -->
-      <section class="col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+      <!-- 左側：月曆總覽 -->
+      <section class="lg:col-span-7 xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div class="px-3.5 sm:px-5 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold cursor-pointer" aria-label="上個月">
-              &lt;
-            </button>
-            <h2 id="currentMonthLabel" class="text-sm sm:text-base font-extrabold text-ink min-w-[96px] text-center">2026年 12月</h2>
-            <button type="button" id="nextMonthBtn" class="w-8 h-8 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold cursor-pointer" aria-label="下個月">
-              &gt;
+            <h2 id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-ink tracking-tight">
+              2026年 12月
+            </h2>
+            <button
+              type="button"
+              id="jumpTodayBtn"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+            >
+              今天
             </button>
           </div>
-          <button type="button" id="jumpTodayBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-            今天
-          </button>
+
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              id="prevMonthBtn"
+              class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold transition cursor-pointer"
+              aria-label="上個月"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              id="nextMonthBtn"
+              class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold transition cursor-pointer"
+              aria-label="下個月"
+            >
+              ›
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200/80 text-center py-2 text-[11px] font-bold text-slate-500">
-          <div>日</div>
+        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200/80 text-center py-1.5 text-[11px] sm:text-xs font-bold text-slateSub">
+          <div class="text-rose-600">日</div>
           <div>一</div>
           <div>二</div>
           <div>三</div>
           <div>四</div>
           <div>五</div>
-          <div>六</div>
+          <div class="text-indigo-600">六</div>
         </div>
 
-        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-200/70 border-b border-slate-200/70"></div>
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-200/70 bg-white"></div>
+
+        <div class="px-4 py-2.5 bg-slate-50/80 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slateSub">
+          <span>點擊任一日期查看右側當日時間軸與一鍵套用日型模板</span>
+          <span id="monthSummaryText" class="font-semibold text-slate-600"></span>
+        </div>
       </section>
 
-      <!-- 右側當日行程與整天日型模板 -->
-      <aside id="dayDetailPanel" class="col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div class="bg-slate-900 text-white p-3.5 sm:p-4 space-y-3">
+      <!-- 右側：當日行程時間軸＋整天日型模板列 -->
+      <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-900 text-white space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="prevDayMobileBtn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold cursor-pointer" aria-label="前一天">
-                &lt;
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button
+                type="button"
+                id="prevDayMobileBtn"
+                class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold transition cursor-pointer shrink-0"
+                title="前一天"
+              >
+                ‹
               </button>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 id="selectedDateTitle" class="text-sm sm:text-base font-extrabold">2026年12月12日</h3>
-                  <span id="selectedDayBadge" class="px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-bold">週六</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 id="selectedDateTitle" class="text-sm sm:text-base font-bold tracking-tight truncate">
+                    2026年12月12日
+                  </h3>
+                  <span id="selectedDayBadge" class="px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-semibold shrink-0">
+                    週六
+                  </span>
                 </div>
               </div>
-              <button type="button" id="nextDayMobileBtn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold cursor-pointer" aria-label="後一天">
-                &gt;
+              <button
+                type="button"
+                id="nextDayMobileBtn"
+                class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold transition cursor-pointer shrink-0"
+                title="後一天"
+              >
+                ›
               </button>
             </div>
-            <button type="button" id="addEventForSelectedDayBtn" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition cursor-pointer shrink-0">
+
+            <button
+              type="button"
+              id="addEventForSelectedDayBtn"
+              class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+            >
               ＋ 排入行程
             </button>
           </div>
 
-          <!-- 當週日期快速列 -->
-          <div id="weekStripBar" class="grid grid-cols-7 gap-1"></div>
+          <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-0.5"></div>
 
-          <!-- 整天日型模板一鍵套用 -->
-          <div class="pt-1 border-t border-white/10 space-y-2">
+          <div class="pt-1.5 border-t border-white/10 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <button type="button" id="toggleDayModeBarBtn" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-200 hover:text-white cursor-pointer">
+              <button type="button" id="toggleDayModeBarBtn" class="text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer">
+                <span>整天日型模板（一鍵套用當日）</span>
                 <span id="dayModeToggleIcon">▾</span>
-                <span>⚡ 整天日型模板一鍵套用</span>
               </button>
-              <button type="button" id="openDayModeManagerBtn" class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 cursor-pointer">
-                ✎ 新增／編輯
+              <button type="button" id="openDayModeManagerBtn" class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 underline cursor-pointer">
+                ✎ 編輯／新增模板
               </button>
             </div>
-            <div id="dayModeButtonsList" class="grid grid-cols-3 gap-1.5"></div>
+            <div id="dayModeButtonsList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-1.5"></div>
           </div>
         </div>
 
-        <div class="p-3.5 sm:p-4 space-y-2.5">
-          <div id="dayConflictAlertBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-800 space-y-1"></div>
-          <div id="dragPreviewStatus" class="text-[11px] text-slate-400">
-            💡 按住卡片左側「⇅」上下拖曳可調整時段（每格 15 分鐘）
-          </div>
-          <div id="dayTimelineList" class="space-y-2.5"></div>
-        </div>
+        <div id="dayConflictAlertBox" class="hidden mx-4 mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1"></div>
+
+        <div id="dayTimelineList" class="p-3.5 sm:p-4 space-y-2.5 max-h-[560px] overflow-y-auto custom-scroll"></div>
       </aside>
 
-    </div>
+    </section>
+
   </main>
 
-  <!-- 整週複製／批次排班 Modal -->
-  <div id="batchShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">🗓️ 整週班表一鍵複製 ＆ 批次排班</h3>
-          <p class="text-xs text-slateSub">快速複製整週排班，或指定日期區間與星期批次產生班表</p>
-        </div>
-        <button type="button" id="closeBatchShiftModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+  <!-- 底部工具列：CSV 匯出 / JSON 備份匯入 / 重設預設 -->
+  <footer class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 mt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slateSub">
+    <div>
+      資料優先保存在本機瀏覽器（<code class="text-slate-700">localStorage</code>），可綁定 Google Sheets 雲端同步或匯出 Google 日曆 CSV。
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
+        匯出 Google 日曆 CSV
+      </button>
+      <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
+        匯出 JSON 備份
+      </button>
+      <button type="button" id="importJsonBtn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold transition cursor-pointer">
+        匯入 JSON
+      </button>
+      <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+      <button type="button" id="openResetModalBtn" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold transition cursor-pointer">
+        重設預設範本
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal 1：新增 / 編輯行程 -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h3 id="eventModalTitle" class="text-base font-bold text-ink">新增行程</h3>
+        <button type="button" id="closeEventModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <!-- 整週複製 -->
-      <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-xs font-bold text-indigo-950">📋 整週排程一鍵複製</span>
-          <span id="copySourceWeekBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200"></span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="copyTargetWeekStartInput" class="block text-[11px] font-semibold text-slate-700 mb-1">複製到目標週（含該日期所在週）</label>
-            <input type="date" id="copyTargetWeekStartInput" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-          </div>
-          <div>
-            <label for="copyWeekScopeSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">複製範圍</label>
-            <select id="copyWeekScopeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold">
-              <option value="work">僅「工作排班」</option>
-              <option value="work_sport">「工作排班 ＋ 運動與跆拳道」</option>
-              <option value="all">整週全部單日行程</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-            <input type="checkbox" id="copyClearTargetFirstChk" class="rounded border-slate-300" />
-            <span>先清除目標週同範圍行程再貼上</span>
-          </label>
-          <button type="button" id="executeCopyWeekBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
-            一鍵複製整週
-          </button>
-        </div>
-      </div>
+      <form id="eventForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="editEventId" />
 
-      <!-- 批次排班 -->
-      <form id="batchCreateForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-        <div class="text-xs font-bold text-slate-800">⚡ 區間＋星期批次產生行程</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="batchStartDateInput" class="block text-[11px] font-semibold text-slate-600 mb-1">開始日期</label>
-            <input type="date" id="batchStartDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-500">單項快捷模板（點一下自動帶入下方欄位）：</span>
+            <button type="button" id="openSingleTplManagerBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
+              ＋ 新增快捷模板
+            </button>
           </div>
-          <div>
-            <label for="batchEndDateInput" class="block text-[11px] font-semibold text-slate-600 mb-1">結束日期</label>
-            <input type="date" id="batchEndDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+          <div id="singleTplButtonsBar" class="flex flex-wrap gap-1.5"></div>
+          <div id="newSingleTplBox" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="newSingleTplLabel" placeholder="按鈕名稱（如：🍜 晚餐）" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+              <input type="text" id="newSingleTplTitle" placeholder="行程標題（如：晚餐＋休息）" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs">
+                <input type="time" id="newSingleTplStart" lang="zh-TW" step="60" value="20:00" class="rounded-lg border border-slate-300 px-2 py-1 text-xs tabular-nums" />
+                <span>～</span>
+                <input type="time" id="newSingleTplEnd" lang="zh-TW" step="60" value="21:00" class="rounded-lg border border-slate-300 px-2 py-1 text-xs tabular-nums" />
+              </div>
+              <button type="button" id="saveNewSingleTplBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
+                儲存模板
+              </button>
+            </div>
           </div>
         </div>
 
         <div>
-          <span class="block text-[11px] font-semibold text-slate-600 mb-1">套用星期</span>
-          <div class="flex flex-wrap gap-2 text-xs">
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="1" checked class="batch-wd-chk" />一</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="2" checked class="batch-wd-chk" />二</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="3" checked class="batch-wd-chk" />三</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="4" checked class="batch-wd-chk" />四</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="5" checked class="batch-wd-chk" />五</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="6" checked class="batch-wd-chk" />六</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" value="0" class="batch-wd-chk" />日</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">行程分類</label>
+          <div id="modalCategoryRadios" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="useCustomEventColorChk" class="chk-box" />
+            <span>自訂單筆行程顏色</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-preset-hex="#e11d48" class="preset-color-btn w-5 h-5 rounded-full bg-rose-600 border border-white shadow-2xs cursor-pointer" title="玫紅"></button>
+            <button type="button" data-preset-hex="#d97706" class="preset-color-btn w-5 h-5 rounded-full bg-amber-600 border border-white shadow-2xs cursor-pointer" title="琥珀"></button>
+            <button type="button" data-preset-hex="#059669" class="preset-color-btn w-5 h-5 rounded-full bg-emerald-600 border border-white shadow-2xs cursor-pointer" title="翠綠"></button>
+            <button type="button" data-preset-hex="#0284c7" class="preset-color-btn w-5 h-5 rounded-full bg-sky-600 border border-white shadow-2xs cursor-pointer" title="天藍"></button>
+            <button type="button" data-preset-hex="#4f46e5" class="preset-color-btn w-5 h-5 rounded-full bg-indigo-600 border border-white shadow-2xs cursor-pointer" title="靛藍"></button>
+            <button type="button" data-preset-hex="#7c3aed" class="preset-color-btn w-5 h-5 rounded-full bg-violet-600 border border-white shadow-2xs cursor-pointer" title="紫羅蘭"></button>
+            <input type="color" id="eventCustomColorInput" value="#4f46e5" class="w-7 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
+            <span id="customColorHexLabel" class="text-[11px] font-mono text-slate-500">預設分類色</span>
           </div>
+        </div>
+
+        <div>
+          <label for="eventTitleInput" class="block text-xs font-bold text-slate-700 mb-1">行程標題 *</label>
+          <input
+            type="text"
+            id="eventTitleInput"
+            required
+            placeholder="例如：N4 文法複習 / 早晚全班 / 跆拳道課"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="batchCategorySelect" class="block text-[11px] font-semibold text-slate-600 mb-1">分類</label>
-            <select id="batchCategorySelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold"></select>
+            <label for="eventDateInput" class="block text-xs font-bold text-slate-700 mb-1">開始日期 *</label>
+            <input
+              type="date"
+              id="eventDateInput"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
           </div>
           <div>
-            <label for="batchTitleInput" class="block text-[11px] font-semibold text-slate-600 mb-1">行程標題</label>
-            <input type="text" id="batchTitleInput" required placeholder="例如：早晚全班（10:30-21:30）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <label for="eventEndDateInput" class="block text-xs font-bold text-slate-700 mb-1">結束日期（多日區間用）</label>
+            <input
+              type="date"
+              id="eventEndDateInput"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="batchStartTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">開始時間</label>
-            <input type="time" id="batchStartTimeInput" value="10:30" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <label for="eventStartInput" class="block text-xs font-bold text-slate-700 mb-1">開始時間（24h）</label>
+            <input
+              type="time"
+              id="eventStartInput"
+              lang="zh-TW"
+              step="60"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
           </div>
           <div>
-            <label for="batchEndTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">結束時間</label>
-            <input type="time" id="batchEndTimeInput" value="21:30" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <label for="eventEndInput" class="block text-xs font-bold text-slate-700 mb-1">結束時間（24h）</label>
+            <input
+              type="time"
+              id="eventEndInput"
+              lang="zh-TW"
+              step="60"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-            <input type="checkbox" id="batchUseCustomColorChk" class="rounded border-slate-300" />
-            <span>自訂顏色</span>
-            <input type="color" id="batchCustomColorInput" value="#0284c7" class="w-6 h-5 rounded border border-slate-300 bg-white cursor-pointer" />
-          </label>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
-            批次產生
+        <div>
+          <label for="eventNoteInput" class="block text-xs font-bold text-slate-700 mb-1">備註／學習重點</label>
+          <textarea
+            id="eventNoteInput"
+            rows="2"
+            placeholder="可記錄頁數、文法重點、教練約課提醒或旅遊備註..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          ></textarea>
+        </div>
+
+        <div id="editExtraActions" class="hidden items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
+          <div class="flex items-center gap-2">
+            <button type="button" id="postponeOneDayBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer">
+              順延 +1 天
+            </button>
+            <button type="button" id="duplicateNextDayBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              複製到隔天
+            </button>
+          </div>
+          <button type="button" id="deleteEventBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
+            刪除行程
+          </button>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+            取消
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white cursor-pointer">
+            儲存行程
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 旅遊行前倒數與待辦 Modal -->
-  <div id="travelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <!-- Modal 2：批次排班／一鍵複製整週排程 -->
+  <div id="batchShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">✈️ 旅遊出發倒數 ＆ 行前檢查清單</h3>
-          <p class="text-xs text-slateSub">追蹤旅遊區間出發倒數，並勾選行前準備事項</p>
+          <h3 class="text-base font-bold text-ink">批次排班與整週一鍵複製</h3>
+          <p class="text-[11px] text-slateSub">快速複製整週排班，或指定日期區間＋星期批次產生排班</p>
         </div>
-        <button type="button" id="closeTravelModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button type="button" id="closeBatchShiftModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-sky-900">🧳 排定旅遊行程倒數</span>
-          <button type="button" id="quickAddTripEventBtn" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold cursor-pointer">
-            ＋ 新增旅遊行程
-          </button>
+      <div class="p-5 space-y-5 overflow-y-auto custom-scroll">
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-indigo-900">① 一鍵複製整週排程至另一週</span>
+            <span id="copySourceWeekBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-indigo-700 border border-indigo-200"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">目標週起始日（自動對齊該週日～六）</label>
+              <input type="date" id="copyTargetWeekStartInput" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">複製範圍</label>
+              <select id="copyWeekScopeSelect" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                <option value="work">僅複製「工作排班」</option>
+                <option value="work_sport">複製「工作排班 ＋ 運動／跆拳道」</option>
+                <option value="all">複製「當週所有單日行程」</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="copyClearTargetFirstChk" class="chk-box" />
+              <span>複製前先清除目標週同範圍行程</span>
+            </label>
+            <button type="button" id="executeCopyWeekBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+              立即複製整週
+            </button>
+          </div>
         </div>
-        <div id="travelTripsListContainer" class="space-y-2"></div>
-      </div>
 
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-bold text-ink">✅ 行前準備檢查表</h4>
-          <span id="travelTodoProgressText" class="text-xs font-semibold text-sky-700">0 / 0 完成</span>
-        </div>
-        <div id="travelTodosChecklistContainer" class="space-y-2"></div>
-        <form id="addTravelTodoForm" class="flex gap-2 pt-1">
-          <input type="text" id="newTravelTodoInput" placeholder="新增行前待辦（例如：確認飯店預訂、換日幣）..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0">新增待辦</button>
+        <form id="batchCreateForm" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-xs font-bold text-slate-800">② 指定日期區間與星期，批次產生排班</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">開始日期</label>
+              <input type="date" id="batchStartDateInput" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">結束日期</label>
+              <input type="date" id="batchEndDateInput" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">套用星期</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="1" checked class="batch-wd-chk chk-box" /><span>一</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="2" checked class="batch-wd-chk chk-box" /><span>二</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="3" checked class="batch-wd-chk chk-box" /><span>三</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="4" checked class="batch-wd-chk chk-box" /><span>四</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="5" checked class="batch-wd-chk chk-box" /><span>五</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="6" class="batch-wd-chk chk-box" /><span>六</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                <input type="checkbox" value="0" class="batch-wd-chk chk-box" /><span>日</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">分類</label>
+              <select id="batchCategorySelect" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">排班標題</label>
+              <input type="text" id="batchTitleInput" required value="早晚全班（10:30-21:30）" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">開始時間（24h）</label>
+              <input type="time" id="batchStartTimeInput" lang="zh-TW" step="60" value="10:30" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">結束時間（24h）</label>
+              <input type="time" id="batchEndTimeInput" lang="zh-TW" step="60" value="21:30" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="batchUseCustomColorChk" class="chk-box" />
+              <span>自訂顏色</span>
+              <input type="color" id="batchCustomColorInput" value="#0284c7" class="w-6 h-5 rounded cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+              批次產生行程
+            </button>
+          </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 重要報名與考試提前提醒 Modal -->
-  <div id="examAlertModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <!-- Modal 3：旅遊專區（出發倒數＋行前待辦＋快速排旅遊區間） -->
+  <div id="travelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">🚨 重要報名與考試提前提醒</h3>
-          <p class="text-xs text-slateSub">設定提前提醒天數，進入提醒視窗時自動在頂部橫幅亮燈警示</p>
+          <h3 class="text-base font-bold text-ink">✈️ 旅遊規劃與行前準備專區</h3>
+          <p class="text-[11px] text-slateSub">追蹤自由行出發倒數、管理多日旅遊區間與行前清單</p>
         </div>
-        <button type="button" id="closeExamAlertModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button type="button" id="closeTravelModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-rose-900">⏰ 提前預警天數門檻：</span>
-        <div class="flex items-center gap-2">
-          <select id="examAlertLeadDaysSelect" class="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-900">
-            <option value="3">提前 3 天提醒</option>
-            <option value="7">提前 7 天提醒</option>
-            <option value="14">提前 14 天提醒</option>
-            <option value="30">提前 30 天提醒</option>
-            <option value="60">提前 60 天提醒</option>
-          </select>
-          <button type="button" id="quickAddImportantEventBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
-            ＋ 新增重要提醒
-          </button>
-        </div>
-      </div>
-
-      <div id="importantAlertsListContainer" class="space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- 整天日型模板管理 Modal -->
-  <div id="dayModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">⚡ 管理整天日型模板（新增／編輯）</h3>
-          <p class="text-xs text-slateSub">自訂一鍵套用時要寫入的時段、分類與行程內容</p>
-        </div>
-        <button type="button" id="closeDayModeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-700">現有日型模板（點「編輯」修改，或點「＋ 新增日型模板」）</span>
-          <button type="button" id="newDayModeBtn" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">
-            ＋ 新增日型模板
-          </button>
-        </div>
-        <div id="dayModeListContainer" class="space-y-2"></div>
-      </div>
-
-      <form id="dayModeForm" class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3.5">
-        <div class="flex items-center justify-between border-b border-slate-200/70 pb-2">
-          <span id="dayModeFormTitle" class="text-xs font-bold text-slate-900">編輯日型模板</span>
-          <button type="button" id="deleteCurrentDayModeBtn" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
-            刪除此模板
-          </button>
-        </div>
-        <input type="hidden" id="editingDayModeIndex" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="dayModeLabelInput" class="block text-[11px] font-semibold text-slate-600 mb-1">模板按鈕名稱 <span class="text-rose-500">*</span></label>
-            <input type="text" id="dayModeLabelInput" required placeholder="例如：💼🏋️ 早晚全班＋健身日" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">已排定的旅遊區間</span>
+            <button type="button" id="quickAddTripEventBtn" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">
+              ＋ 新增旅遊行程
+            </button>
           </div>
-          <div>
-            <label for="dayModeHintInput" class="block text-[11px] font-semibold text-slate-600 mb-1">簡短提示</label>
-            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
-          </div>
+          <div id="travelTripsListContainer" class="space-y-2"></div>
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-700">包含的行程時段</span>
-            <button type="button" id="addDayModeSlotBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
-              ＋ 加入時段
+            <span class="text-xs font-bold text-slate-800">行前準備清單</span>
+            <span id="travelTodoProgressText" class="text-xs font-bold text-sky-700"></span>
+          </div>
+          <div id="travelTodosChecklistContainer" class="space-y-1.5"></div>
+          <form id="addTravelTodoForm" class="flex items-center gap-2 pt-1">
+            <input type="text" id="newTravelTodoInput" placeholder="新增行前待辦（如：預約廣島／關西車票）" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer shrink-0">
+              ＋ 加入
             </button>
-          </div>
-          <div id="dayModeSlotsEditor" class="space-y-2"></div>
+          </form>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200/70">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
-            儲存日型模板
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
-  <!-- 類別管理 Modal -->
-  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <!-- Modal 4：重要報名與考程提醒 -->
+  <div id="examAlertModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">⚙ 類別管理（新增／編輯／移動）</h3>
-          <p class="text-xs text-slateSub">調整篩選列排序、新增自訂分類或修改分類名稱與圖示</p>
+          <h3 class="text-base font-bold text-ink">🚨 重要報名與考程提醒</h3>
+          <p class="text-[11px] text-slateSub">自動預警即將到期的報名截止日與考試日（點擊項目可跳轉日期）</p>
         </div>
-        <button type="button" id="closeCategoryModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button type="button" id="closeExamAlertModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <form id="categoryForm" class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
-        <div class="flex items-center justify-between">
-          <span id="categoryFormTitle" class="text-xs font-bold text-slate-800">＋ 新增分類</span>
-          <button type="button" id="resetCategoryFormBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
-            切回新增模式
-          </button>
-        </div>
-        <input type="hidden" id="editingCategoryId" />
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div class="sm:col-span-3">
-            <label for="catEmojiInput" class="block text-[11px] font-semibold text-slate-600 mb-1">圖示 (Emoji)</label>
-            <input type="text" id="catEmojiInput" value="📌" maxlength="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-center focus:outline-none focus:border-slate-800" />
-          </div>
-          <div class="sm:col-span-5">
-            <label for="catLabelInput" class="block text-[11px] font-semibold text-slate-600 mb-1">分類名稱 <span class="text-rose-500">*</span></label>
-            <input type="text" id="catLabelInput" required placeholder="例如：日文口說 / 副業備案" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
-          </div>
-          <div class="sm:col-span-4">
-            <label for="catThemeSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">色彩主題</label>
-            <select id="catThemeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold focus:outline-none focus:border-slate-800">
-              <option value="slate">石板灰</option>
-              <option value="indigo">靛青藍</option>
-              <option value="emerald">翡翠綠</option>
-              <option value="amber">琥珀橘</option>
-              <option value="sky">天空藍</option>
-              <option value="rose">玫瑰紅</option>
-              <option value="violet">紫羅蘭</option>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-2 flex-wrap">
+          <label class="text-xs font-bold text-rose-900">
+            橫幅提前預警天數：
+            <select id="examAlertLeadDaysSelect" class="ml-1 rounded-lg border border-rose-300 bg-white px-2 py-1 text-xs font-bold text-rose-800">
+              <option value="7">提前 7 天</option>
+              <option value="14">提前 14 天</option>
+              <option value="21">提前 21 天</option>
+              <option value="30">提前 30 天</option>
             </select>
-          </div>
-        </div>
-        <div class="flex justify-end">
-          <button type="submit" id="saveCategoryBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
-            儲存分類
+          </label>
+          <button type="button" id="quickAddImportantEventBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+            ＋ 新增重要提醒
           </button>
         </div>
-      </form>
 
-      <div class="space-y-2">
-        <div class="text-xs font-bold text-slate-700">現有分類順序（使用 ↑ / ↓ 移動位置）</div>
-        <div id="categoryManageList" class="space-y-2"></div>
+        <div id="importantAlertsListContainer" class="space-y-2"></div>
       </div>
     </div>
   </div>
 
-  <!-- 新增 / 編輯行程 Modal -->
-  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="eventModalTitle" class="text-base sm:text-lg font-bold text-ink">新增行程</h3>
-        <button type="button" id="closeEventModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+  <!-- Modal 5：參考書單＆跆拳道約課提醒 -->
+  <div id="prepModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-ink">參考書單＆跆拳道約課提醒</h3>
+          <p class="text-[11px] text-slateSub">追蹤 N4／N3／N2 與導遊領隊書單備妥進度，並檢查本週跆拳道約課</p>
+        </div>
+        <button type="button" id="closePrepModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold text-slate-500">⚡ 點擊快速填入單項模板：</span>
-          <button type="button" id="openSingleTplManagerBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
-            ＋ 新增單項模板
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-amber-900">🥋 本週跆拳道約課檢查</span>
+              <span id="coachBookingBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-600 text-white"></span>
+            </div>
+            <p id="coachBookingSummary" class="text-[11px] text-amber-800"></p>
+          </div>
+          <button type="button" id="addCoachReminderBtn" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0 cursor-pointer">
+            ＋ 加入約課提醒
           </button>
         </div>
-        <div id="singleTplButtonsBar" class="flex flex-wrap gap-1.5"></div>
-        <div id="newSingleTplBox" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" id="newSingleTplLabel" placeholder="按鈕名稱（如：🥋 陪練／對打）" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-            <input type="text" id="newSingleTplTitle" placeholder="填入的行程標題" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <input type="time" id="newSingleTplStart" value="20:00" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
-            <input type="time" id="newSingleTplEnd" value="21:00" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
-            <button type="button" id="saveNewSingleTplBtn" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">加入快捷列</button>
-          </div>
-        </div>
-      </div>
 
-      <form id="eventForm" class="space-y-3.5">
-        <input type="hidden" id="editEventId" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">分類標籤</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modalCategoryRadios"></div>
-        </div>
-
-        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+        <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-              <input type="checkbox" id="useCustomEventColorChk" class="rounded border-slate-300" />
-              <span>🎨 啟用單筆行程自定義顏色（覆蓋分類預設色）</span>
-            </label>
-            <input type="color" id="eventCustomColorInput" value="#4f46e5" class="w-8 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
+            <span class="text-xs font-bold text-slate-800">日檢與導遊領隊參考書清單</span>
+            <span id="booksProgressText" class="text-xs font-bold text-indigo-700"></span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-preset-hex="#4f46e5" class="preset-color-btn w-5 h-5 rounded-full bg-indigo-600 ring-1 ring-black/10 cursor-pointer" title="靛青藍"></button>
-            <button type="button" data-preset-hex="#0284c7" class="preset-color-btn w-5 h-5 rounded-full bg-sky-600 ring-1 ring-black/10 cursor-pointer" title="天空藍"></button>
-            <button type="button" data-preset-hex="#059669" class="preset-color-btn w-5 h-5 rounded-full bg-emerald-600 ring-1 ring-black/10 cursor-pointer" title="翡翠綠"></button>
-            <button type="button" data-preset-hex="#d97706" class="preset-color-btn w-5 h-5 rounded-full bg-amber-600 ring-1 ring-black/10 cursor-pointer" title="琥珀橘"></button>
-            <button type="button" data-preset-hex="#e11d48" class="preset-color-btn w-5 h-5 rounded-full bg-rose-600 ring-1 ring-black/10 cursor-pointer" title="玫瑰紅"></button>
-            <button type="button" data-preset-hex="#7c3aed" class="preset-color-btn w-5 h-5 rounded-full bg-violet-600 ring-1 ring-black/10 cursor-pointer" title="紫羅蘭"></button>
-            <button type="button" data-preset-hex="#db2777" class="preset-color-btn w-5 h-5 rounded-full bg-pink-600 ring-1 ring-black/10 cursor-pointer" title="桃紅"></button>
-            <button type="button" data-preset-hex="#0d9488" class="preset-color-btn w-5 h-5 rounded-full bg-teal-600 ring-1 ring-black/10 cursor-pointer" title="藍綠"></button>
-            <button type="button" data-preset-hex="#334155" class="preset-color-btn w-5 h-5 rounded-full bg-slate-700 ring-1 ring-black/10 cursor-pointer" title="深石板灰"></button>
-            <span id="customColorHexLabel" class="ml-auto text-[11px] font-mono text-slate-500">預設分類色</span>
-          </div>
+          <div id="booksChecklistContainer" class="space-y-1.5"></div>
         </div>
 
-        <div>
-          <label for="eventTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">行程標題 <span class="text-rose-500">*</span></label>
-          <input type="text" id="eventTitleInput" required placeholder="例如：廣島關西 6 天 5 夜自由行 / Unit 2 新詞 30 詞" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="eventDateInput" class="block text-xs font-semibold text-slate-600 mb-1">開始日期 <span class="text-rose-500">*</span></label>
-            <input type="date" id="eventDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
-          </div>
-          <div>
-            <label for="eventEndDateInput" class="block text-xs font-semibold text-slate-600 mb-1">結束日期（多日連續區間）</label>
-            <input type="date" id="eventEndDateInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="eventStartInput" class="block text-xs font-semibold text-slate-600 mb-1">開始時間</label>
-            <input type="time" id="eventStartInput" value="09:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
-          </div>
-          <div>
-            <label for="eventEndInput" class="block text-xs font-semibold text-slate-600 mb-1">結束時間</label>
-            <input type="time" id="eventEndInput" value="10:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-slate-800" />
-          </div>
-        </div>
-
-        <div>
-          <label for="eventNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">詳細內容／檢核重點（選填）</label>
-          <textarea id="eventNoteInput" rows="2" placeholder="可填寫讀書頁數、重訓部位、記得跟教練約課或旅遊住宿資訊..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800"></textarea>
-        </div>
-
-        <div id="editExtraActions" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button type="button" id="postponeOneDayBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">順延一天 (+1日)</button>
-            <button type="button" id="duplicateNextDayBtn" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition cursor-pointer">複製到隔天</button>
-          </div>
-          <button type="button" id="deleteEventBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">刪除此行程</button>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs cursor-pointer">儲存行程</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 參考書準備＆提醒教練上課日管理 Modal -->
-  <div id="prepModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">📚 參考書準備清單 ＆ 🥋 教練約課提醒</h3>
-          <p class="text-xs text-slateSub">勾選已購入／備妥教材，並確認本週跆拳道約課狀態</p>
-        </div>
-        <button type="button" id="closePrepModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-bold text-emerald-900">🥋 跆拳道教練約課提醒（每週 2 堂 × 1 小時）</h4>
-          <span id="coachBookingBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600 text-white">檢查中</span>
-        </div>
-        <p id="coachBookingSummary" class="text-xs text-emerald-800 leading-relaxed"></p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" id="addCoachReminderBtn" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
-            ＋ 在所選日期加入「提醒跟教練約下週跆拳道課」
+        <form id="addBookForm" class="flex items-center gap-2 pt-1">
+          <input type="text" id="newBookInput" placeholder="新增參考書目（例如：新完全掌握 N2 聽解）" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0">
+            ＋ 加入書單
           </button>
-        </div>
-      </div>
-
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-bold text-ink">📖 JLPT N2 ＆ 117 導遊領隊參考書準備清單</h4>
-          <span id="booksProgressText" class="text-xs font-semibold text-indigo-600">0/0 已備妥</span>
-        </div>
-        <div id="booksChecklistContainer" class="space-y-2"></div>
-        <form id="addBookForm" class="flex gap-2 pt-2">
-          <input type="text" id="newBookInput" placeholder="輸入新增參考書或題庫名稱..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer shrink-0">新增書目</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Google Apps Script + Google Sheets 雲端同步設定 Modal -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">☁️ Google Apps Script + Sheets 雲端同步</h3>
-          <p class="text-xs text-slateSub">貼上你的 GAS 網頁應用程式網址，手機與電腦打開即自動雙向同步</p>
-        </div>
-        <button type="button" id="closeCloudModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+  <!-- Modal 6：編輯目標里程碑倒數 -->
+  <div id="milestoneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="milestoneModalTitle" class="text-base font-bold text-ink">編輯目標里程碑倒數</h3>
+        <button type="button" id="closeMilestoneModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
         </button>
       </div>
-
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div>
-          <span class="text-slate-400 block text-[11px]">💾 本機最後儲存時間</span>
-          <span id="localSyncTimestampDisplay" class="font-bold text-slate-800">尚未紀錄</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block text-[11px]">☁️ 雲端最後同步時間</span>
-          <span id="cloudSyncTimestampDisplay" class="font-bold text-indigo-700">尚未連線同步</span>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL（以 /exec 結尾）</label>
-          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxx/exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-600" />
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">儲存並從雲端拉取資料</button>
-          <button type="button" id="pushCloudBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">強制將目前資料上傳覆蓋雲端</button>
-          <button type="button" id="disconnectGasBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">解除雲端綁定</button>
-        </div>
-      </div>
-
-      <div class="hidden md:block bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800">📋 GAS 程式碼：</span>
-          <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer">複製 GAS 程式碼</button>
-        </div>
-        <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed">var TARGET_CALENDAR_NAME = "2027生活規劃行事曆";
-
-function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var val = sheet.getRange("A1").getValue();
-  var out = val ? val : JSON.stringify({ empty: true });
-  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var body = e.postData.contents;
-  sheet.getRange("A1").setValue(body);
-  sheet.getRange("A2").setValue("最後同步時間：" + new Date().toLocaleString("zh-TW"));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-      </div>
-    </div>
-  </div>
-
-  <!-- 新增 / 編輯 / 刪除目標里程碑倒數 Modal -->
-  <div id="milestoneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="milestoneModalTitle" class="text-base font-bold text-ink">編輯目標里程碑倒數</h3>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="createNewMilestoneBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+      <form id="milestoneForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editMilestoneIndex" value="0" />
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">可修改現有卡片，或新增自訂目標倒數</span>
+          <button type="button" id="createNewMilestoneBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">
             ＋ 新增里程碑
           </button>
-          <button type="button" id="closeMilestoneModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <form id="milestoneForm" class="space-y-3.5">
-        <input type="hidden" id="editMilestoneIndex" />
-        <div>
-          <label for="milestoneTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">目標名稱 <span class="text-rose-500">*</span></label>
-          <input type="text" id="milestoneTitleInput" required placeholder="例如：116/07/04 JLPT N2 考試" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
         </div>
         <div>
-          <label for="milestoneDateInput" class="block text-xs font-semibold text-slate-600 mb-1">目標日期 <span class="text-rose-500">*</span></label>
-          <input type="date" id="milestoneDateInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">里程碑名稱</label>
+          <input type="text" id="milestoneTitleInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label for="milestoneSubInput" class="block text-xs font-semibold text-slate-600 mb-1">補充說明</label>
-          <input type="text" id="milestoneSubInput" placeholder="例如：報名時程或重點提醒" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-slate-800" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">目標日期</label>
+          <input type="date" id="milestoneDateInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="deleteMilestoneBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">補充說明</label>
+          <input type="text" id="milestoneSubInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button type="button" id="deleteMilestoneBtn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
             刪除此里程碑
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" id="cancelMilestoneModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
-            <button type="submit" id="saveMilestoneBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">更新倒數</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="cancelMilestoneModalBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">
+              取消
+            </button>
+            <button type="submit" id="saveMilestoneBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+              更新倒數
+            </button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 重載預設範本確認 Modal -->
-  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <h3 class="text-base font-bold text-ink">確定要重新載入完整範本嗎？</h3>
-      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        這將會恢復 2026/12/12 起跑的四週 N4 總複習進度、2027 年 1 月～6 月每月階段里程碑、重要考試報名提醒、預設上班班表、健身與跆拳道排程。
-      </p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelResetBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">取消</button>
-        <button type="button" id="confirmResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">確定重載</button>
+  <!-- Modal 7：分類管理 -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-ink">管理行程分類</h3>
+          <p class="text-[11px] text-slateSub">新增、重新命名、更換顏色或調整分類排序</p>
+        </div>
+        <button type="button" id="closeCategoryModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <form id="categoryForm" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
+          <input type="hidden" id="editingCategoryId" />
+          <div class="flex items-center justify-between">
+            <span id="categoryFormTitle" class="text-xs font-bold text-slate-800">＋ 新增分類</span>
+            <button type="button" id="resetCategoryFormBtn" class="text-[11px] text-slate-500 hover:text-slate-800 cursor-pointer">
+              清空表單
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">圖示 Emoji</label>
+              <input type="text" id="catEmojiInput" value="📌" maxlength="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-center" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">分類名稱 *</label>
+              <input type="text" id="catLabelInput" required placeholder="例如：理財／副業" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">色系主題</label>
+              <select id="catThemeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold">
+                <option value="slate">石板灰（Slate）</option>
+                <option value="indigo">靛藍（Indigo）</option>
+                <option value="emerald">翠綠（Emerald）</option>
+                <option value="amber">琥珀黃（Amber）</option>
+                <option value="sky">天藍（Sky）</option>
+                <option value="rose">玫紅（Rose）</option>
+                <option value="violet">紫羅蘭（Violet）</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" id="saveCategoryBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              新增分類
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">現有分類（上下箭頭調整順序）</div>
+          <div id="categoryManageList" class="space-y-2"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
-    已更新
+  <!-- Modal 8：整天日型模板編輯器 -->
+  <div id="dayModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-ink">整天日型模板管理</h3>
+          <p class="text-[11px] text-slateSub">自訂一鍵套用整天的時段組合（例如：早晚全班＋健身日、休假日＋跆拳道）</p>
+        </div>
+        <button type="button" id="closeDayModeModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">已建立的日型模板</span>
+            <button type="button" id="newDayModeBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">
+              ＋ 新增日型模板
+            </button>
+          </div>
+          <div id="dayModeListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <form id="dayModeForm" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <input type="hidden" id="editingDayModeIndex" value="0" />
+          <div class="flex items-center justify-between">
+            <span id="dayModeFormTitle" class="text-xs font-bold text-slate-800">編輯模板</span>
+            <button type="button" id="deleteCurrentDayModeBtn" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+              刪除此模板
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">模板按鈕名稱 *</label>
+              <input type="text" id="dayModeLabelInput" required placeholder="例如：💼🏋️ 早晚全班＋健身日" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">時段提示（選填）</label>
+              <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-700">包含的時段明細</span>
+              <button type="button" id="addDayModeSlotBtn" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">
+                ＋ 新增一個時段
+              </button>
+            </div>
+            <div id="dayModeSlotsEditor" class="space-y-2"></div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              儲存此日型模板
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
+  <!-- Modal 9：Google Sheets 雲端同步設定 -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-ink">☁️ Google Sheets 雲端同步設定</h3>
+          <p class="text-[11px] text-slateSub">手機、電腦跨裝置同步同一份行程、分類、模板與勾選進度</p>
+        </div>
+        <button type="button" id="closeCloudModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="text-slate-500">本機最後儲存時間：</span>
+            <strong id="localSyncTimestampDisplay" class="text-slate-800">尚未紀錄</strong>
+          </div>
+          <div>
+            <span class="text-slate-500">雲端最後同步時間：</span>
+            <strong id="cloudSyncTimestampDisplay" class="text-emerald-700">未綁定雲端</strong>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="gasUrlInput" class="block font-bold text-slate-700">
+            Google Apps Script Web App 網址（<code class="text-indigo-600">https://script.google.com/macros/s/.../exec</code>）
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="url"
+              id="gasUrlInput"
+              placeholder="貼上你的 Apps Script 部署網址..."
+              class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            />
+            <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer shrink-0">
+              儲存並拉取雲端
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
+            <button type="button" id="pushCloudBtn" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold cursor-pointer">
+              ↑ 強制將目前本機資料覆蓋上傳至雲端
+            </button>
+            <button type="button" id="disconnectGasBtn" class="text-rose-600 hover:underline font-semibold cursor-pointer">
+              解除雲端綁定（改回純本機）
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">初次設定 3 步驟：</span>
+            <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 cursor-pointer">
+              複製 GAS 程式碼
+            </button>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600 leading-relaxed">
+            <li>建立一份新的 Google 試算表，上方選單點「<strong>擴充功能</strong>」→「<strong>Apps Script</strong>」。</li>
+            <li>將下方程式碼完整貼上取代原本內容，按儲存（💾），接著點右上角「<strong>部署</strong>」→「<strong>新增部署作業</strong>」，類型選「<strong>網頁應用程式</strong>」，「<strong>誰可以存取</strong>」選「<strong>所有人</strong>」，完成後複製網址貼到上方。</li>
+            <li>在手機與電腦瀏覽器都貼上同一個網址，即可跨裝置同步！</li>
+          </ol>
+          <pre id="gasCodeSnippet" class="p-3 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto custom-scroll leading-relaxed">const SHEET_NAME = 'PlannerData';
+
+function getOrCreateSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.getRange('A1:B1').setValues([['updated_at', 'payload_json']]);
+  }
+  return sh;
+}
+
+function doGet() {
+  const sh = getOrCreateSheet_();
+  const raw = sh.getRange('B2').getValue();
+  const output = raw ? String(raw) : JSON.stringify({ empty: true });
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sh = getOrCreateSheet_();
+  const body = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+  const now = new Date().toISOString();
+  sh.getRange('A2:B2').setValues([[now, body]]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: now }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10：重設確認 -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-2xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-bold text-ink">確定重設為預設範本？</h3>
+      <p class="text-xs text-slateSub leading-relaxed">
+        這會將目前本機的行程、分類、模板、書單與完成勾選恢復為初始預設內容。建議先匯出 JSON 備份再操作。
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelResetBtn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">
+          取消
+        </button>
+        <button type="button" id="confirmResetBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer">
+          確定重設
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
   <script>
-    const STORAGE_KEY = 'omni_planner_116_117_v8';
-    const GAS_URL_KEY = 'omni_planner_gas_url_v2';
+    const STORAGE_KEY = 'omni_planner_116_117_v5';
+    const GAS_URL_KEY = 'omni_planner_gas_url_v1';
 
     const THEME_STYLES = {
-      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
+      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-200', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
       indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-600 text-white', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
       emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-600 text-white', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
       amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', solidBar: 'bg-amber-600 text-white', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
@@ -1057,6 +1282,32 @@ function doPost(e) {
       return typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
     }
 
+    function normalizeTime24h(tStr, fallback = '00:00') {
+      if (!tStr) return fallback;
+      const clean = String(tStr).trim();
+      const match = clean.match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return fallback;
+      const h = Math.min(23, Math.max(0, Number(match[1])));
+      const m = Math.min(59, Math.max(0, Number(match[2])));
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function getEventOrderRank(ev) {
+      const m = String(ev?.id || '').match(/(\d{10,})/);
+      if (m) return Number(m[1]);
+      return 0;
+    }
+
+    function compareEventsBySchedule(a, b) {
+      const aTime = normalizeTime24h(a.start || '00:00', '00:00');
+      const bTime = normalizeTime24h(b.start || '00:00', '00:00');
+      const timeCmp = aTime.localeCompare(bTime);
+      if (timeCmp !== 0) return timeCmp;
+      const rankDiff = getEventOrderRank(b) - getEventOrderRank(a);
+      if (rankDiff !== 0) return rankDiff;
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    }
+
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       try {
@@ -1071,6 +1322,8 @@ function doPost(e) {
             appState.events = parsed.events.map(e => ({
               ...e,
               endDate: e.endDate || e.date,
+              start: e.start ? normalizeTime24h(e.start, '00:00') : '',
+              end: e.end ? normalizeTime24h(e.end, '01:00') : '',
               customColor: isValidHexColor(e.customColor) ? e.customColor : ''
             }));
             appState.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
@@ -1202,32 +1455,18 @@ function doPost(e) {
           appState.events = data.events.map(e => ({
             ...e,
             endDate: e.endDate || e.date,
+            start: e.start ? normalizeTime24h(e.start, '00:00') : '',
+            end: e.end ? normalizeTime24h(e.end, '01:00') : '',
             customColor: isValidHexColor(e.customColor) ? e.customColor : ''
           }));
-          if (Array.isArray(data.categories) && data.categories.length > 0) {
-            appState.categories = data.categories;
-          }
-          if (Array.isArray(data.singleTemplates) && data.singleTemplates.length > 0) {
-            appState.singleTemplates = data.singleTemplates;
-          }
-          if (Array.isArray(data.dayModes) && data.dayModes.length > 0) {
-            appState.dayModes = data.dayModes;
-          }
-          if (Array.isArray(data.milestones) && data.milestones.length > 0) {
-            appState.milestones = data.milestones;
-          }
-          if (Array.isArray(data.books)) {
-            appState.books = data.books;
-          }
-          if (Array.isArray(data.travelTodos)) {
-            appState.travelTodos = data.travelTodos;
-          }
-          if (data.weeklyTargetHours) {
-            appState.weeklyTargetHours = Number(data.weeklyTargetHours);
-          }
-          if (data.examAlertLeadDays) {
-            appState.examAlertLeadDays = Number(data.examAlertLeadDays);
-          }
+          if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
+          if (Array.isArray(data.singleTemplates) && data.singleTemplates.length > 0) appState.singleTemplates = data.singleTemplates;
+          if (Array.isArray(data.dayModes) && data.dayModes.length > 0) appState.dayModes = data.dayModes;
+          if (Array.isArray(data.milestones) && data.milestones.length > 0) appState.milestones = data.milestones;
+          if (Array.isArray(data.books)) appState.books = data.books;
+          if (Array.isArray(data.travelTodos)) appState.travelTodos = data.travelTodos;
+          if (data.weeklyTargetHours) appState.weeklyTargetHours = Number(data.weeklyTargetHours);
+          if (data.examAlertLeadDays) appState.examAlertLeadDays = Number(data.examAlertLeadDays);
           appState.lastCloudSyncAt = new Date().toISOString();
           saveAppState(true);
           renderAll();
@@ -1295,13 +1534,6 @@ function doPost(e) {
       return h * 60 + m;
     }
 
-    function minutesToTime(totalMins) {
-      const clamped = Math.max(0, Math.min(23 * 60 + 59, totalMins));
-      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
-      const m = String(clamped % 60).padStart(2, '0');
-      return `${h}:${m}`;
-    }
-
     function addDaysToDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
@@ -1360,7 +1592,7 @@ function doPost(e) {
     function detectDayTimeConflicts(dayEvents) {
       const timed = dayEvents
         .filter(ev => ev.start && ev.end && ev.start < ev.end && !(ev.endDate && ev.endDate > ev.date))
-        .sort((a, b) => a.start.localeCompare(b.start));
+        .sort(compareEventsBySchedule);
 
       const conflicts = [];
       for (let i = 0; i < timed.length; i++) {
@@ -1853,8 +2085,8 @@ function doPost(e) {
       editor.innerHTML = slots.map((s, i) => `
         <div class="mode-slot-row p-2.5 rounded-xl bg-white border border-slate-200 space-y-2" data-slot-i="${i}">
           <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
-            <input type="time" class="slot-start sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.start || '09:30')}" />
-            <input type="time" class="slot-end sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" value="${esc(s.end || '10:30')}" />
+            <input type="time" lang="zh-TW" step="60" class="slot-start sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" value="${esc(normalizeTime24h(s.start || '09:30', '09:30'))}" />
+            <input type="time" lang="zh-TW" step="60" class="slot-end sm:col-span-3 rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" value="${esc(normalizeTime24h(s.end || '10:30', '10:30'))}" />
             <select class="slot-cat sm:col-span-4 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold">
               ${catOptionsHtml}
             </select>
@@ -1880,8 +2112,8 @@ function doPost(e) {
     function collectDayModeSlotsFromEditor() {
       const rows = Array.from(document.querySelectorAll('#dayModeSlotsEditor .mode-slot-row'));
       return rows.map(row => ({
-        start: row.querySelector('.slot-start').value || '09:30',
-        end: row.querySelector('.slot-end').value || '10:30',
+        start: normalizeTime24h(row.querySelector('.slot-start').value, '09:30'),
+        end: normalizeTime24h(row.querySelector('.slot-end').value, '10:30'),
         category: row.querySelector('.slot-cat').value || (appState.categories[0]?.id || 'work'),
         title: row.querySelector('.slot-title').value.trim() || '未命名時段',
         note: row.querySelector('.slot-note').value.trim()
@@ -1957,7 +2189,7 @@ function doPost(e) {
             const aMulti = (a.endDate && a.endDate > a.date) || a.category === 'important' ? 0 : 1;
             const bMulti = (b.endDate && b.endDate > b.date) || b.category === 'important' ? 0 : 1;
             if (aMulti !== bMulti) return aMulti - bMulti;
-            return (a.start || '').localeCompare(b.start || '');
+            return compareEventsBySchedule(a, b);
           });
 
         const visibleBadges = dayEvents.slice(0, maxVisible).map(ev => {
@@ -2072,7 +2304,7 @@ function doPost(e) {
       const listContainer = document.getElementById('dayTimelineList');
       const dayEvents = allDayEvents
         .filter(matchesActiveFilters)
-        .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+        .sort(compareEventsBySchedule);
 
       if (dayEvents.length === 0) {
         listContainer.innerHTML = `
@@ -2086,7 +2318,9 @@ function doPost(e) {
 
       listContainer.innerHTML = dayEvents.map(ev => {
         const cat = getCategoryById(ev.category);
-        const timeRange = ev.start && ev.end ? `${ev.start} – ${ev.end}` : ev.start || '全天';
+        const startFmt = ev.start ? normalizeTime24h(ev.start, '00:00') : '';
+        const endFmt = ev.end ? normalizeTime24h(ev.end, '01:00') : '';
+        const timeRange = startFmt && endFmt ? `${startFmt} – ${endFmt}` : startFmt || '全天';
         const isMulti = ev.endDate && ev.endDate > ev.date;
         const rangeBadge = isMulti ? `（區間：${ev.date.slice(5)} ～ ${ev.endDate.slice(5)}）` : '';
         const hasCustom = isValidHexColor(ev.customColor);
@@ -2096,7 +2330,6 @@ function doPost(e) {
         const badgeCustomStyle = hasCustom
           ? `style="background-color: ${ev.customColor}; color: #ffffff; border-color: ${ev.customColor};"`
           : '';
-        const canDragTime = !isMulti && timeToMinutes(ev.start) !== null && timeToMinutes(ev.end) !== null;
 
         return `
           <div data-timeline-card-id="${ev.id}" ${cardCustomStyle} class="group rounded-xl border transition p-3 ${
@@ -2106,8 +2339,8 @@ function doPost(e) {
                 ? 'hover:shadow-xs'
                 : `bg-white ${cat.border} hover:shadow-xs`
           }">
-            <div class="flex items-start gap-2">
-              <div class="pt-0.5 flex flex-col items-center gap-1.5">
+            <div class="flex items-start gap-2.5">
+              <div class="pt-0.5">
                 <input
                   type="checkbox"
                   data-toggle-id="${ev.id}"
@@ -2115,16 +2348,6 @@ function doPost(e) {
                   ${ev.completed ? 'checked' : ''}
                   aria-label="標記完成 ${esc(ev.title)}"
                 />
-                ${canDragTime ? `
-                  <button
-                    type="button"
-                    data-drag-time-id="${ev.id}"
-                    class="drag-time-handle px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[10px] font-bold leading-none cursor-ns-resize"
-                    title="按住上下拖曳調整時間（每 15 分鐘）"
-                  >
-                    ⇅
-                  </button>
-                ` : ''}
               </div>
 
               <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
@@ -2159,103 +2382,6 @@ function doPost(e) {
           </div>
         `;
       }).join('');
-    }
-
-    function setupTimelineDragAdjust() {
-      const listEl = document.getElementById('dayTimelineList');
-      const statusEl = document.getElementById('dragPreviewStatus');
-      if (!listEl) return;
-
-      let dragCtx = null;
-
-      listEl.addEventListener('pointerdown', (e) => {
-        const handle = e.target.closest('[data-drag-time-id]');
-        if (!handle) return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        const evId = handle.getAttribute('data-drag-time-id');
-        const ev = appState.events.find(x => x.id === evId);
-        if (!ev) return;
-
-        const origStart = timeToMinutes(ev.start);
-        const origEnd = timeToMinutes(ev.end);
-        if (origStart === null || origEnd === null) return;
-
-        const duration = Math.max(15, origEnd - origStart);
-        const cardEl = listEl.querySelector(`[data-timeline-card-id="${evId}"]`);
-        const badgeEl = listEl.querySelector(`[data-time-badge-id="${evId}"]`);
-
-        dragCtx = {
-          evId,
-          startY: e.clientY,
-          origStart,
-          duration,
-          nextStart: origStart,
-          nextEnd: origEnd,
-          cardEl,
-          badgeEl
-        };
-
-        handle.setPointerCapture(e.pointerId);
-        if (cardEl) cardEl.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/40');
-        if (statusEl) {
-          statusEl.textContent = `⏱️ 拖曳中：「${ev.title}」→ ${minutesToTime(origStart)} – ${minutesToTime(origEnd)}（放開即儲存）`;
-        }
-      });
-
-      listEl.addEventListener('pointermove', (e) => {
-        if (!dragCtx || dragCtx.evId !== e.target.closest('[data-drag-time-id]')?.getAttribute('data-drag-time-id')) return;
-        const dy = e.clientY - dragCtx.startY;
-        const stepQuarterHours = Math.round(dy / 18);
-        const deltaMins = stepQuarterHours * 15;
-
-        let newStart = dragCtx.origStart + deltaMins;
-        if (newStart < 0) newStart = 0;
-        if (newStart + dragCtx.duration > 23 * 60 + 45) {
-          newStart = 23 * 60 + 45 - dragCtx.duration;
-        }
-        const newEnd = newStart + dragCtx.duration;
-        dragCtx.nextStart = newStart;
-        dragCtx.nextEnd = newEnd;
-
-        if (dragCtx.cardEl) {
-          dragCtx.cardEl.style.transform = `translateY(${Math.max(-36, Math.min(36, dy * 0.35))}px)`;
-        }
-        if (dragCtx.badgeEl) {
-          dragCtx.badgeEl.textContent = `${minutesToTime(newStart)} – ${minutesToTime(newEnd)}`;
-        }
-        if (statusEl) {
-          statusEl.textContent = `⏱️ 新時段：${minutesToTime(newStart)} – ${minutesToTime(newEnd)}（放開即儲存）`;
-        }
-      });
-
-      const finishDrag = (e) => {
-        if (!dragCtx) return;
-        const { evId, nextStart, nextEnd, cardEl } = dragCtx;
-        if (cardEl) {
-          cardEl.style.transform = '';
-          cardEl.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/40');
-        }
-        if (statusEl) {
-          statusEl.textContent = '💡 按住卡片左側「⇅」上下拖曳可調整時段（每格 15 分鐘）';
-        }
-        dragCtx = null;
-
-        const found = appState.events.find(x => x.id === evId);
-        const startStr = minutesToTime(nextStart);
-        const endStr = minutesToTime(nextEnd);
-        if (found && (found.start !== startStr || found.end !== endStr)) {
-          found.start = startStr;
-          found.end = endStr;
-          saveAppState();
-          renderAll();
-          showToast(`已調整時段為 ${startStr} – ${endStr}`);
-        }
-      };
-
-      listEl.addEventListener('pointerup', finishDrag);
-      listEl.addEventListener('pointercancel', finishDrag);
     }
 
     function renderTravelModalContent() {
@@ -2400,13 +2526,14 @@ function doPost(e) {
         return false;
       });
 
+      const baseTs = Date.now();
       dm.slots.forEach((item, idx) => {
         appState.events.push({
-          id: `tpl-${Date.now()}-${idx}`,
+          id: `tpl-${baseTs + idx}-${idx}`,
           date: dateStr,
           endDate: dateStr,
-          start: item.start || '09:30',
-          end: item.end || '10:30',
+          start: normalizeTime24h(item.start || '09:30', '09:30'),
+          end: normalizeTime24h(item.end || '10:30', '10:30'),
           category: item.category || (appState.categories[0]?.id || 'work'),
           title: item.title,
           note: item.note || '',
@@ -2504,8 +2631,8 @@ function doPost(e) {
 
       renderModalCategoryRadios(item.cat);
       titleEl.value = item.title;
-      startEl.value = item.start || '09:30';
-      endEl.value = item.end || '10:30';
+      startEl.value = normalizeTime24h(item.start || '09:30', '09:30');
+      endEl.value = normalizeTime24h(item.end || '10:30', '10:30');
       const span = Math.max(1, Number(item.spanDays) || 1);
       endDateEl.value = span > 1 ? addDaysToDateStr(startDateVal, span - 1) : startDateVal;
       noteEl.value = item.note || '';
@@ -2526,8 +2653,8 @@ function doPost(e) {
         document.getElementById('eventTitleInput').value = eventObj.title;
         document.getElementById('eventDateInput').value = eventObj.date;
         document.getElementById('eventEndDateInput').value = eventObj.endDate || eventObj.date;
-        document.getElementById('eventStartInput').value = eventObj.start || '09:30';
-        document.getElementById('eventEndInput').value = eventObj.end || '10:30';
+        document.getElementById('eventStartInput').value = normalizeTime24h(eventObj.start || '09:30', '09:30');
+        document.getElementById('eventEndInput').value = normalizeTime24h(eventObj.end || '10:00', '10:00');
         document.getElementById('eventNoteInput').value = eventObj.note || '';
         document.getElementById('editExtraActions').classList.remove('hidden');
         document.getElementById('editExtraActions').classList.add('flex');
@@ -2628,8 +2755,6 @@ function doPost(e) {
     }
 
     function setupEvents() {
-      setupTimelineDragAdjust();
-
       let lastEffectiveMode = getEffectiveLayoutMode();
       window.addEventListener('resize', () => {
         const currentEffectiveMode = getEffectiveLayoutMode();
@@ -2682,8 +2807,8 @@ function doPost(e) {
       document.getElementById('saveNewSingleTplBtn')?.addEventListener('click', () => {
         const label = document.getElementById('newSingleTplLabel').value.trim();
         const title = document.getElementById('newSingleTplTitle').value.trim();
-        const start = document.getElementById('newSingleTplStart').value || '20:00';
-        const end = document.getElementById('newSingleTplEnd').value || '21:00';
+        const start = normalizeTime24h(document.getElementById('newSingleTplStart').value, '20:00');
+        const end = normalizeTime24h(document.getElementById('newSingleTplEnd').value, '21:00');
         const checkedCat = document.querySelector('input[name="eventCategory"]:checked')?.value || (appState.categories[0]?.id || 'work');
         if (!label || !title) {
           showToast('請輸入按鈕名稱與行程標題');
@@ -2765,12 +2890,13 @@ function doPost(e) {
           appState.events = appState.events.filter(ev => !(targetWeekDates.includes(ev.date) && matchScope(ev)));
         }
 
+        const baseTs = Date.now();
         srcEvents.forEach((ev, idx) => {
           const dayIdx = srcWeek.indexOf(ev.date);
           const newDate = addDaysToDateStr(targetWeekStart, dayIdx >= 0 ? dayIdx : 0);
           appState.events.push({
             ...ev,
-            id: `copywk-${Date.now()}-${idx}`,
+            id: `copywk-${baseTs + idx}-${idx}`,
             date: newDate,
             endDate: newDate,
             completed: false
@@ -2793,8 +2919,8 @@ function doPost(e) {
         const endD = document.getElementById('batchEndDateInput').value;
         const category = document.getElementById('batchCategorySelect').value;
         const title = document.getElementById('batchTitleInput').value.trim();
-        const start = document.getElementById('batchStartTimeInput').value;
-        const end = document.getElementById('batchEndTimeInput').value;
+        const start = normalizeTime24h(document.getElementById('batchStartTimeInput').value, '10:30');
+        const end = normalizeTime24h(document.getElementById('batchEndTimeInput').value, '21:30');
         const useColor = document.getElementById('batchUseCustomColorChk').checked;
         const customColor = useColor ? document.getElementById('batchCustomColorInput').value : '';
         const selectedWeekdays = Array.from(document.querySelectorAll('.batch-wd-chk:checked')).map(cb => Number(cb.value));
@@ -2810,12 +2936,13 @@ function doPost(e) {
 
         let created = 0;
         let cursor = startD;
+        const baseTs = Date.now();
         while (cursor <= endD) {
           const [y, m, d] = cursor.split('-').map(Number);
           const wd = new Date(y, m - 1, d).getDay();
           if (selectedWeekdays.includes(wd)) {
             appState.events.push({
-              id: `batch-${Date.now()}-${created}`,
+              id: `batch-${baseTs + created}-${created}`,
               date: cursor,
               endDate: cursor,
               start,
@@ -3003,12 +3130,10 @@ function doPost(e) {
       let touchStartY = 0;
       const timelineEl = document.getElementById('dayTimelineList');
       timelineEl.addEventListener('touchstart', (e) => {
-        if (e.target.closest('[data-drag-time-id]')) return;
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
       }, { passive: true });
       timelineEl.addEventListener('touchend', (e) => {
-        if (e.target.closest('[data-drag-time-id]')) return;
         const dx = e.changedTouches[0].screenX - touchStartX;
         const dy = e.changedTouches[0].screenY - touchStartY;
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
@@ -3318,8 +3443,8 @@ function doPost(e) {
         const date = document.getElementById('eventDateInput').value;
         let endDate = document.getElementById('eventEndDateInput').value || date;
         if (endDate < date) endDate = date;
-        const start = document.getElementById('eventStartInput').value || '09:30';
-        const end = document.getElementById('eventEndInput').value || '10:00';
+        const start = normalizeTime24h(document.getElementById('eventStartInput').value, '09:30');
+        const end = normalizeTime24h(document.getElementById('eventEndInput').value, '10:00');
         const note = document.getElementById('eventNoteInput').value.trim();
 
         if (!title || !date) return;
@@ -3421,7 +3546,7 @@ function doPost(e) {
       });
 
       timelineEl.addEventListener('click', (e) => {
-        if (e.target.closest('[data-toggle-id]') || e.target.closest('[data-drag-time-id]')) return;
+        if (e.target.closest('[data-toggle-id]')) return;
 
         const postponeBtn = e.target.closest('[data-quick-postpone]');
         if (postponeBtn) {
@@ -3592,6 +3717,8 @@ function doPost(e) {
             appState.events = parsed.events.map(item => ({
               ...item,
               endDate: item.endDate || item.date,
+              start: item.start ? normalizeTime24h(item.start, '00:00') : '',
+              end: item.end ? normalizeTime24h(item.end, '01:00') : '',
               customColor: isValidHexColor(item.customColor) ? item.customColor : ''
             }));
             if (Array.isArray(parsed.categories) && parsed.categories.length > 0) appState.categories = parsed.categories;
