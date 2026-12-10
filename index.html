@@ -208,7 +208,17 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4 space-y-3.5 sm:space-y-4">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
+
+    <!-- 輕量單行進度提示條：維持時間感但不佔高度，點一下可展開完整卡片 -->
+    <div
+      id="slimPaceBanner"
+      class="bg-white rounded-xl border border-slate-200/90 px-3.5 py-2 shadow-2xs flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar whitespace-nowrap cursor-pointer hover:border-indigo-300 transition"
+      title="點擊展開完整目標倒數與本週時數"
+    >
+      <div id="slimPaceContent" class="flex items-center gap-3 text-slate-700 font-medium"></div>
+      <span class="text-[11px] font-semibold text-indigo-600 shrink-0">查看詳情 ▾</span>
+    </div>
 
     <!-- 1. 分類標籤篩選列 + 類別管理 -->
     <section class="bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
@@ -333,7 +343,7 @@
       </aside>
     </div>
 
-    <!-- 3. 目標倒數與本週時數達標率（可由頂部按鈕一鍵跳轉展開） -->
+    <!-- 3. 目標倒數與本週時數達標率 -->
     <section id="dashboardSection" aria-label="重要目標倒數與本週讀書時數達標率" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden scroll-mt-24">
       <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2">
         <span class="text-sm font-bold text-ink">🎯 目標里程碑倒數與本週讀書時數</span>
@@ -348,7 +358,7 @@
       <div id="topDashboardGrid" class="hidden p-4 sm:px-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- 4. 每週進度核對面板（可由頂部按鈕一鍵跳轉展開） -->
+    <!-- 4. 每週進度核對面板 -->
     <section id="weeklyAuditSection" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden scroll-mt-24">
       <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -372,7 +382,7 @@
           </button>
         </div>
       </div>
-      <div id="weeklyAuditBody" class="hidden p-4 sm:px-5 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div id="weeklyAuditBody" class="hidden p-4 sm:px-5 grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
   </main>
 
@@ -1128,7 +1138,40 @@ function doPost(e) {
       return Math.ceil((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
     }
 
+    function renderSlimPaceBanner() {
+      const content = document.getElementById('slimPaceContent');
+      if (!content) return;
+
+      const weekDates = getWeekDates(appState.selectedDate);
+      let completedStudyHours = 0;
+      weekDates.forEach(dStr => {
+        appState.events.forEach(ev => {
+          if (isEventOnDate(ev, dStr) && (ev.category === 'japanese' || ev.category === 'guide') && ev.completed) {
+            completedStudyHours += calcEventHours(ev);
+          }
+        });
+      });
+
+      const targetHrs = Math.max(1, Number(appState.weeklyTargetHours) || 8);
+      const ratePct = Math.min(100, Math.round((completedStudyHours / targetHrs) * 100));
+
+      const topMilestones = appState.milestones.slice(0, 2).map(m => {
+        const d = calcDaysLeft(m.date);
+        const shortName = m.title.replace(/^116\/\d{2}\/\d{2}\s*/, '').replace(/^117\/\d{2}\s*/, '');
+        const label = d > 0 ? `剩 ${d} 天` : d === 0 ? '今天' : `已過 ${Math.abs(d)} 天`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">${esc(shortName)}：<strong>${label}</strong></span>`;
+      }).join('');
+
+      content.innerHTML = `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
+          本週讀書 <strong>${ratePct}%</strong> (${completedStudyHours.toFixed(1)}/${targetHrs}h)
+        </span>
+        ${topMilestones}
+      `;
+    }
+
     function renderTopDashboard() {
+      renderSlimPaceBanner();
       const container = document.getElementById('topDashboardGrid');
       const toggleBtn = document.getElementById('toggleDashboardBtn');
       if (!appState.dashboardOpen) {
@@ -1975,6 +2018,12 @@ function doPost(e) {
 
     function setupEvents() {
       window.addEventListener('resize', () => renderCalendar());
+
+      document.getElementById('slimPaceBanner').addEventListener('click', () => {
+        appState.dashboardOpen = true;
+        renderTopDashboard();
+        document.getElementById('dashboardSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       document.getElementById('jumpDashboardBtn').addEventListener('click', () => {
         appState.dashboardOpen = true;
