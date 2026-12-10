@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="2027行事曆" />
-  <title>2027 排班與備考行事曆</title>
+  <title>2027 排班與備考行事曆 v8</title>
 
   <link
     rel="icon"
@@ -109,10 +109,14 @@
           <h1 class="text-base sm:text-xl font-bold tracking-tight text-ink truncate">
             排班與備考行事曆
           </h1>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
+            v8
+          </span>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
+          <span id="syncTimeMiniText" class="hidden md:inline-block text-[11px] text-slate-500 mr-1"></span>
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0 cursor-pointer" title="點擊查看本機與雲端同步時間">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             本機
           </span>
@@ -150,6 +154,30 @@
           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0"
         >
           📊 本週核對
+        </button>
+
+        <button
+          type="button"
+          id="openBatchShiftModalBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          📅 整週複製/批次排班
+        </button>
+
+        <button
+          type="button"
+          id="openTravelModalBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          ✈️ 旅遊行前
+        </button>
+
+        <button
+          type="button"
+          id="openExamAlertModalBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          🚨 報名/考試提醒
         </button>
 
         <button
@@ -219,6 +247,14 @@
 
   <main id="mainLayoutContainer" class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 flex flex-col gap-3 sm:gap-4">
 
+    <!-- 重要報名與考試提前提醒橫幅（有即將到期項目時自動顯示） -->
+    <div id="urgentExamBanner" class="hidden order-0 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 shadow-2xs flex items-center justify-between gap-2 text-xs">
+      <div id="urgentExamBannerContent" class="flex items-center gap-2 flex-wrap text-rose-900 font-medium"></div>
+      <button type="button" id="bannerManageAlertBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer">
+        設定提醒
+      </button>
+    </div>
+
     <!-- 輕量單行進度提示條：維持時間感但不佔高度，點一下可展開完整卡片 -->
     <div
       id="slimPaceBanner"
@@ -229,18 +265,42 @@
       <span class="text-[11px] font-semibold text-indigo-600 shrink-0">查看詳情 ▾</span>
     </div>
 
-    <!-- 1. 分類標籤篩選列 + 類別管理 -->
-    <section id="categoryFilterSection" class="order-2 bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar"></div>
-      <div class="flex items-center justify-between md:justify-end gap-3 text-xs text-slateSub shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
-        <button
-          type="button"
-          id="openCategoryManagerBtn"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer shrink-0"
-        >
-          ⚙ 類別管理
+    <!-- 1. 分類標籤篩選列 + 關鍵字搜尋 + 類別管理 -->
+    <section id="categoryFilterSection" class="order-2 bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col gap-2.5 shadow-2xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar"></div>
+        <div class="flex items-center justify-between md:justify-end gap-2 text-xs text-slateSub shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+          <div class="relative flex-1 md:w-52">
+            <input
+              type="text"
+              id="eventSearchInput"
+              placeholder="🔍 搜尋行程關鍵字..."
+              class="w-full rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white pl-2.5 pr-7 py-1 text-xs text-ink focus:outline-none focus:border-slate-800 transition"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs px-1 cursor-pointer"
+              title="清除搜尋"
+            >
+              ✕
+            </button>
+          </div>
+          <button
+            type="button"
+            id="openCategoryManagerBtn"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer shrink-0"
+          >
+            ⚙ 類別管理
+          </button>
+          <span id="monthSummaryText" class="font-medium text-slate-700 hidden sm:inline">本月行程統計：0 項</span>
+        </div>
+      </div>
+      <div id="searchStatusBar" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 text-xs text-indigo-800">
+        <span id="searchStatusText" class="font-semibold"></span>
+        <button type="button" id="resetFilterAndSearchBtn" class="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer">
+          重設全部篩選
         </button>
-        <span id="monthSummaryText" class="font-medium text-slate-700">本月行程統計：0 項</span>
       </div>
     </section>
 
@@ -348,6 +408,9 @@
           </div>
         </div>
 
+        <!-- 當日時間衝突提示區塊 -->
+        <div id="dayConflictAlertBox" class="hidden mx-3.5 sm:mx-4 mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1"></div>
+
         <div class="p-3.5 sm:p-4 lg:max-h-[68vh] lg:overflow-y-auto space-y-2.5" id="dayTimelineList"></div>
       </aside>
     </div>
@@ -394,6 +457,193 @@
       <div id="weeklyAuditBody" class="hidden p-4 sm:px-5 grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
   </main>
+
+  <!-- 整週班表一鍵複製 ／ 批次排班 Modal -->
+  <div id="batchShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">📅 整週班表一鍵複製 ／ 批次排班</h3>
+          <p class="text-xs text-slateSub">快速複製整週排程，或一次批次產生多天班表與固定行程</p>
+        </div>
+        <button type="button" id="closeBatchShiftModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 區塊 A：整週班表一鍵複製 -->
+      <div class="rounded-xl bg-violet-50/70 border border-violet-200 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-sm font-bold text-violet-950">⚡ 整週班表一鍵複製</h4>
+          <span id="copySourceWeekBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-800"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label for="copyWeekScopeSelect" class="block font-semibold text-slate-700 mb-1">要複製的內容範圍</label>
+            <select id="copyWeekScopeSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+              <option value="all">整週全部單日行程</option>
+              <option value="work">僅複製「工作排班」</option>
+              <option value="work_sport">僅複製「工作排班 ＋ 運動」</option>
+            </select>
+          </div>
+          <div>
+            <label for="copyTargetWeekStartInput" class="block font-semibold text-slate-700 mb-1">目標週起始日（週日）</label>
+            <input type="date" id="copyTargetWeekStartInput" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="copyClearTargetFirstChk" class="rounded border-slate-300" />
+            <span>複製前先清空目標週同類行程</span>
+          </label>
+          <button type="button" id="executeCopyWeekBtn" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+            一鍵複製整週
+          </button>
+        </div>
+      </div>
+
+      <!-- 區塊 B：日期區間批次排班 -->
+      <form id="batchCreateForm" class="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-3">
+        <h4 class="text-sm font-bold text-ink">🗓️ 指定區間批次排班</h4>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="batchStartDateInput" class="block text-[11px] font-semibold text-slate-600 mb-1">開始日期</label>
+            <input type="date" id="batchStartDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="batchEndDateInput" class="block text-[11px] font-semibold text-slate-600 mb-1">結束日期</label>
+            <input type="date" id="batchEndDateInput" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-semibold text-slate-600 mb-1.5">套用星期（可複選）</span>
+          <div class="grid grid-cols-7 gap-1 text-center text-xs">
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="0" /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">日</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="1" checked /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">一</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="2" checked /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">二</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="3" checked /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">三</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="4" checked /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">四</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="5" checked /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">五</div></label>
+            <label class="cursor-pointer"><input type="checkbox" class="batch-wd-chk peer sr-only" value="6" /><div class="py-1.5 rounded-lg border border-slate-200 bg-white font-semibold peer-checked:bg-slate-900 peer-checked:text-white">六</div></label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label for="batchCategorySelect" class="block text-[11px] font-semibold text-slate-600 mb-1">分類</label>
+            <select id="batchCategorySelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"></select>
+          </div>
+          <div class="sm:col-span-7">
+            <label for="batchTitleInput" class="block text-[11px] font-semibold text-slate-600 mb-1">行程標題</label>
+            <input type="text" id="batchTitleInput" required value="早晚全班（10:30-21:30）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="batchStartTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">開始時間</label>
+            <input type="time" id="batchStartTimeInput" value="10:30" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="batchEndTimeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">結束時間</label>
+            <input type="time" id="batchEndTimeInput" value="21:30" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="batchCustomColorInput" class="block text-[11px] font-semibold text-slate-600 mb-1">自定義顏色</label>
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="batchCustomColorInput" value="#475569" class="h-8 w-10 rounded border border-slate-300 bg-white cursor-pointer" />
+              <label class="text-[11px] text-slate-500 flex items-center gap-1 cursor-pointer">
+                <input type="checkbox" id="batchUseCustomColorChk" /> 自訂
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+            批次產生排班
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 旅遊行前倒數與待辦清單 Modal -->
+  <div id="travelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">✈️ 旅遊行前倒數與待辦清單</h3>
+          <p class="text-xs text-slateSub">自動連動行事曆中的旅遊行程出發日，並管理行前打包與票券清單</p>
+        </div>
+        <button type="button" id="closeTravelModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">🗓️ 已排定旅程倒數</span>
+          <button type="button" id="quickAddTripEventBtn" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold cursor-pointer">
+            ＋ 新增旅遊行程
+          </button>
+        </div>
+        <div id="travelTripsListContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-ink">🧳 行前準備與打包待辦清單</h4>
+          <span id="travelTodoProgressText" class="text-xs font-semibold text-sky-600">0/0 完成</span>
+        </div>
+        <div id="travelTodosChecklistContainer" class="space-y-2"></div>
+        <form id="addTravelTodoForm" class="flex gap-2 pt-1">
+          <input type="text" id="newTravelTodoInput" placeholder="新增行前待辦（如：Visit Japan Web、換日幣、行動電源）..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer shrink-0">新增</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重要報名與考試提前提醒 Modal -->
+  <div id="examAlertModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">🚨 重要報名與考試提前提醒</h3>
+          <p class="text-xs text-slateSub">設定提前提醒天數，進入提醒視窗時自動在頂部橫幅亮燈警示</p>
+        </div>
+        <button type="button" id="closeExamAlertModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-rose-900">⏰ 提前預警天數門檻：</span>
+        <div class="flex items-center gap-2">
+          <select id="examAlertLeadDaysSelect" class="rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-900">
+            <option value="3">提前 3 天提醒</option>
+            <option value="7">提前 7 天提醒</option>
+            <option value="14">提前 14 天提醒</option>
+            <option value="30">提前 30 天提醒</option>
+            <option value="60">提前 60 天提醒</option>
+          </select>
+          <button type="button" id="quickAddImportantEventBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">
+            ＋ 新增重要提醒
+          </button>
+        </div>
+      </div>
+
+      <div id="importantAlertsListContainer" class="space-y-2"></div>
+    </div>
+  </div>
 
   <!-- 整天日型模板管理 Modal -->
   <div id="dayModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
@@ -518,7 +768,7 @@
     </div>
   </div>
 
-  <!-- 新增 / 編輯行程 Modal -->
+  <!-- 新增 / 編輯行程 Modal（支援行程自定義顏色） -->
   <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -548,6 +798,29 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">分類標籤</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modalCategoryRadios"></div>
+        </div>
+
+        <!-- 行程自定義顏色選擇器 -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="useCustomEventColorChk" class="rounded border-slate-300" />
+              <span>🎨 啟用單筆行程自定義顏色（覆蓋分類預設色）</span>
+            </label>
+            <input type="color" id="eventCustomColorInput" value="#4f46e5" class="w-8 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-preset-hex="#4f46e5" class="preset-color-btn w-5 h-5 rounded-full bg-indigo-600 ring-1 ring-black/10 cursor-pointer" title="靛青藍"></button>
+            <button type="button" data-preset-hex="#0284c7" class="preset-color-btn w-5 h-5 rounded-full bg-sky-600 ring-1 ring-black/10 cursor-pointer" title="天空藍"></button>
+            <button type="button" data-preset-hex="#059669" class="preset-color-btn w-5 h-5 rounded-full bg-emerald-600 ring-1 ring-black/10 cursor-pointer" title="翡翠綠"></button>
+            <button type="button" data-preset-hex="#d97706" class="preset-color-btn w-5 h-5 rounded-full bg-amber-600 ring-1 ring-black/10 cursor-pointer" title="琥珀橘"></button>
+            <button type="button" data-preset-hex="#e11d48" class="preset-color-btn w-5 h-5 rounded-full bg-rose-600 ring-1 ring-black/10 cursor-pointer" title="玫瑰紅"></button>
+            <button type="button" data-preset-hex="#7c3aed" class="preset-color-btn w-5 h-5 rounded-full bg-violet-600 ring-1 ring-black/10 cursor-pointer" title="紫羅蘭"></button>
+            <button type="button" data-preset-hex="#db2777" class="preset-color-btn w-5 h-5 rounded-full bg-pink-600 ring-1 ring-black/10 cursor-pointer" title="桃紅"></button>
+            <button type="button" data-preset-hex="#0d9488" class="preset-color-btn w-5 h-5 rounded-full bg-teal-600 ring-1 ring-black/10 cursor-pointer" title="藍綠"></button>
+            <button type="button" data-preset-hex="#334155" class="preset-color-btn w-5 h-5 rounded-full bg-slate-700 ring-1 ring-black/10 cursor-pointer" title="深石板灰"></button>
+            <span id="customColorHexLabel" class="ml-auto text-[11px] font-mono text-slate-500">預設分類色</span>
+          </div>
         </div>
 
         <div>
@@ -655,6 +928,18 @@
         </button>
       </div>
 
+      <!-- 本機與雲端同步時間明細 -->
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div>
+          <span class="text-slate-400 block text-[11px]">💾 本機最後儲存時間</span>
+          <span id="localSyncTimestampDisplay" class="font-bold text-slate-800">尚未紀錄</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px]">☁️ 雲端最後同步時間</span>
+          <span id="cloudSyncTimestampDisplay" class="font-bold text-indigo-700">尚未連線同步</span>
+        </div>
+      </div>
+
       <div class="space-y-3">
         <div>
           <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL（以 /exec 結尾）</label>
@@ -757,7 +1042,7 @@ function doPost(e) {
   </div>
 
   <script>
-    const STORAGE_KEY = 'omni_planner_116_117_v4';
+    const STORAGE_KEY = 'omni_planner_116_117_v8';
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
     const THEME_STYLES = {
@@ -827,10 +1112,18 @@ function doPost(e) {
       { id: 'bk-6', title: '117年 導遊領隊評量測驗《觀光法規＋觀光資源概要＋日語歷屆試題》', owned: false }
     ];
 
+    const DEFAULT_TRAVEL_TODOS = [
+      { id: 'tr-1', title: '確認護照效期超過 6 個月（出發前 2 個月檢查）', done: true },
+      { id: 'tr-2', title: '預訂廣島＆關西廣域周遊券 / 票券比價', done: false },
+      { id: 'tr-3', title: '填寫 Visit Japan Web 入境海關 QR Code', done: false },
+      { id: 'tr-4', title: '10kg 登機箱行李秤重與衣物壓縮打包', done: false },
+      { id: 'tr-5', title: '開通日本 eSIM 漫遊與 iPhone Suica / ICOCA 儲值', done: false }
+    ];
+
     function buildDefaultEvents() {
       const ev = [];
       let seq = 1;
-      const pushEv = (date, endDate, start, end, category, title, note = '') => {
+      const pushEv = (date, endDate, start, end, category, title, note = '', customColor = '') => {
         ev.push({
           id: `init-${seq++}`,
           date,
@@ -840,6 +1133,7 @@ function doPost(e) {
           category,
           title,
           note,
+          customColor,
           completed: false
         });
       };
@@ -898,7 +1192,9 @@ function doPost(e) {
       currentMonth: 11,
       selectedDate: '2026-12-12',
       filterCategory: 'all',
+      searchQuery: '',
       weeklyTargetHours: 8,
+      examAlertLeadDays: 14,
       layoutMode: 'auto', // 'auto' | 'desktop' | 'compact'
       dashboardOpen: window.innerWidth >= 1024,
       weeklyAuditOpen: window.innerWidth >= 1024,
@@ -908,7 +1204,9 @@ function doPost(e) {
       events: [],
       milestones: [],
       books: [],
-      updatedAt: ''
+      travelTodos: [],
+      updatedAt: '',
+      lastCloudSyncAt: ''
     };
 
     let gasWebAppUrl = '';
@@ -932,14 +1230,26 @@ function doPost(e) {
       return { id: 'work', label: '工作排班', emoji: '💼', ...THEME_STYLES.slate };
     }
 
+    function isValidHexColor(hex) {
+      return typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
+    }
+
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('omni_planner_116_117_v3') || localStorage.getItem('omni_planner_116_117_v2');
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('omni_planner_116_117_v4') ||
+          localStorage.getItem('omni_planner_116_117_v3') ||
+          localStorage.getItem('omni_planner_116_117_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
-            appState.events = parsed.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
+            appState.events = parsed.events.map(e => ({
+              ...e,
+              endDate: e.endDate || e.date,
+              customColor: isValidHexColor(e.customColor) ? e.customColor : ''
+            }));
             appState.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
               ? parsed.categories
               : JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
@@ -952,8 +1262,13 @@ function doPost(e) {
             appState.books = Array.isArray(parsed.books) && parsed.books.length > 0
               ? parsed.books
               : JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+            appState.travelTodos = Array.isArray(parsed.travelTodos) && parsed.travelTodos.length > 0
+              ? parsed.travelTodos
+              : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
+            appState.examAlertLeadDays = Number(parsed.examAlertLeadDays) || 14;
             appState.updatedAt = parsed.updatedAt || '';
+            appState.lastCloudSyncAt = parsed.lastCloudSyncAt || '';
             return;
           }
         }
@@ -965,6 +1280,35 @@ function doPost(e) {
       appState.events = buildDefaultEvents();
       appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
       appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+    }
+
+    function formatDisplayTimestamp(isoStr) {
+      if (!isoStr) return '尚未紀錄';
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return '尚未紀錄';
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mi = String(dt.getMinutes()).padStart(2, '0');
+      const ss = String(dt.getSeconds()).padStart(2, '0');
+      return `${mm}/${dd} ${hh}:${mi}:${ss}`;
+    }
+
+    function updateSyncTimestampDisplays() {
+      const localStr = formatDisplayTimestamp(appState.updatedAt);
+      const cloudStr = appState.lastCloudSyncAt ? formatDisplayTimestamp(appState.lastCloudSyncAt) : (gasWebAppUrl ? '待同步' : '未綁定雲端');
+
+      const miniEl = document.getElementById('syncTimeMiniText');
+      if (miniEl) {
+        miniEl.textContent = gasWebAppUrl
+          ? `本機 ${localStr.slice(6)} · 雲端 ${cloudStr.slice(6)}`
+          : `本機儲存 ${localStr.slice(6)}`;
+      }
+      const localDisplay = document.getElementById('localSyncTimestampDisplay');
+      if (localDisplay) localDisplay.textContent = localStr;
+      const cloudDisplay = document.getElementById('cloudSyncTimestampDisplay');
+      if (cloudDisplay) cloudDisplay.textContent = cloudStr;
     }
 
     function saveAppState(skipCloudPush = false) {
@@ -975,14 +1319,18 @@ function doPost(e) {
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
+        travelTodos: appState.travelTodos,
         weeklyTargetHours: appState.weeklyTargetHours,
-        updatedAt: appState.updatedAt
+        examAlertLeadDays: appState.examAlertLeadDays,
+        updatedAt: appState.updatedAt,
+        lastCloudSyncAt: appState.lastCloudSyncAt
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (err) {
         console.error('儲存失敗:', err);
       }
+      updateSyncTimestampDisplays();
       if (!skipCloudPush && gasWebAppUrl) {
         pushToCloudSilent(payload);
       }
@@ -991,22 +1339,23 @@ function doPost(e) {
     function updateCloudBadge(status = 'idle') {
       const badge = document.getElementById('cloudStatusBadge');
       const syncBtn = document.getElementById('syncNowBtn');
+      updateSyncTimestampDisplays();
       if (!badge || !syncBtn) return;
       if (!gasWebAppUrl) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0 cursor-pointer';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機';
         syncBtn.classList.add('hidden');
         return;
       }
       syncBtn.classList.remove('hidden');
       if (status === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 whitespace-nowrap shrink-0';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 whitespace-nowrap shrink-0 cursor-pointer';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>同步中';
       } else if (status === 'error') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 whitespace-nowrap shrink-0';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 whitespace-nowrap shrink-0 cursor-pointer';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>異常';
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 whitespace-nowrap shrink-0';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 whitespace-nowrap shrink-0 cursor-pointer';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已連線';
       }
     }
@@ -1018,7 +1367,11 @@ function doPost(e) {
         const res = await fetch(gasWebAppUrl, { method: 'GET' });
         const data = await res.json();
         if (data && Array.isArray(data.events)) {
-          appState.events = data.events.map(e => ({ ...e, endDate: e.endDate || e.date }));
+          appState.events = data.events.map(e => ({
+            ...e,
+            endDate: e.endDate || e.date,
+            customColor: isValidHexColor(e.customColor) ? e.customColor : ''
+          }));
           if (Array.isArray(data.categories) && data.categories.length > 0) {
             appState.categories = data.categories;
           }
@@ -1031,9 +1384,16 @@ function doPost(e) {
           if (Array.isArray(data.books)) {
             appState.books = data.books;
           }
+          if (Array.isArray(data.travelTodos)) {
+            appState.travelTodos = data.travelTodos;
+          }
           if (data.weeklyTargetHours) {
             appState.weeklyTargetHours = Number(data.weeklyTargetHours);
           }
+          if (data.examAlertLeadDays) {
+            appState.examAlertLeadDays = Number(data.examAlertLeadDays);
+          }
+          appState.lastCloudSyncAt = new Date().toISOString();
           saveAppState(true);
           renderAll();
           updateCloudBadge('connected');
@@ -1045,7 +1405,9 @@ function doPost(e) {
             events: appState.events,
             milestones: appState.milestones,
             books: appState.books,
+            travelTodos: appState.travelTodos,
             weeklyTargetHours: appState.weeklyTargetHours,
+            examAlertLeadDays: appState.examAlertLeadDays,
             updatedAt: new Date().toISOString()
           }, notify);
         }
@@ -1060,11 +1422,15 @@ function doPost(e) {
       if (!gasWebAppUrl) return;
       updateCloudBadge('syncing');
       try {
+        const nowIso = new Date().toISOString();
+        const bodyObj = { ...payload, lastCloudSyncAt: nowIso };
         await fetch(gasWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyObj)
         });
+        appState.lastCloudSyncAt = nowIso;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...bodyObj, updatedAt: appState.updatedAt }));
         updateCloudBadge('connected');
         if (notify) showToast('已上傳同步至 Google Sheets！');
       } catch (err) {
@@ -1113,6 +1479,16 @@ function doPost(e) {
       return dateStr >= startD && dateStr <= endD;
     }
 
+    function matchesActiveFilters(ev) {
+      const matchCat = appState.filterCategory === 'all' || ev.category === appState.filterCategory;
+      if (!matchCat) return false;
+      const q = (appState.searchQuery || '').trim().toLowerCase();
+      if (!q) return true;
+      const cat = getCategoryById(ev.category);
+      const haystack = `${ev.title} ${ev.note || ''} ${ev.date} ${ev.endDate || ''} ${cat.label}`.toLowerCase();
+      return haystack.includes(q);
+    }
+
     function calcEventHours(ev) {
       if (!ev.start || !ev.end) return 0.5;
       const [sh, sm] = ev.start.split(':').map(Number);
@@ -1146,6 +1522,51 @@ function doPost(e) {
       const [ty, tm, td] = targetDateStr.split('-').map(Number);
       const targetMidnight = new Date(ty, tm - 1, td);
       return Math.ceil((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+    }
+
+    function detectDayTimeConflicts(dayEvents) {
+      const timed = dayEvents
+        .filter(ev => ev.start && ev.end && ev.start < ev.end && !(ev.endDate && ev.endDate > ev.date))
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      const conflicts = [];
+      for (let i = 0; i < timed.length; i++) {
+        for (let j = i + 1; j < timed.length; j++) {
+          const a = timed[i];
+          const b = timed[j];
+          if (a.start < b.end && b.start < a.end) {
+            conflicts.push(`「${a.title}」(${a.start}–${a.end}) 與「${b.title}」(${b.start}–${b.end})`);
+          }
+        }
+      }
+      return conflicts;
+    }
+
+    function renderUrgentExamBanner() {
+      const banner = document.getElementById('urgentExamBanner');
+      const content = document.getElementById('urgentExamBannerContent');
+      if (!banner || !content) return;
+
+      const leadDays = Number(appState.examAlertLeadDays) || 14;
+      const upcoming = appState.events
+        .filter(ev => !ev.completed && (ev.category === 'important' || /報名|考試|准考證|檢定/.test(ev.title)))
+        .map(ev => ({ ev, daysLeft: calcDaysLeft(ev.date) }))
+        .filter(item => item.daysLeft >= 0 && item.daysLeft <= leadDays)
+        .sort((a, b) => a.daysLeft - b.daysLeft);
+
+      if (upcoming.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const itemsHtml = upcoming.slice(0, 2).map(({ ev, daysLeft }) => {
+        const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
+        const tag = daysLeft === 0 ? '今天到期！' : `剩 ${daysLeft} 天`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-800 font-semibold">🚨 ${esc(cleanTitle)}（${ev.date.slice(5)} · ${tag}）</span>`;
+      }).join('');
+
+      content.innerHTML = `<span class="font-bold text-rose-700">提前提醒（${leadDays}天內）：</span>${itemsHtml}`;
     }
 
     function renderSlimPaceBanner() {
@@ -1220,7 +1641,6 @@ function doPost(e) {
         coreSection?.classList.remove('order-3');
         coreSection?.classList.add('order-4');
 
-        // 強制展開版為橫向並排（4 欄卡片＋左右雙視圖）
         dashGrid?.classList.remove('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
         dashGrid?.classList.add('grid-cols-2', 'md:grid-cols-4');
         auditGrid?.classList.remove('grid-cols-2', 'sm:grid-cols-4');
@@ -1245,7 +1665,6 @@ function doPost(e) {
         auditSection?.classList.remove('order-2');
         auditSection?.classList.add('order-5');
 
-        // 精簡版依螢幕自適應直向堆疊
         dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
         dashGrid?.classList.add('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
         auditGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
@@ -1272,6 +1691,7 @@ function doPost(e) {
     }
 
     function renderTopDashboard() {
+      renderUrgentExamBanner();
       renderSlimPaceBanner();
       const container = document.getElementById('topDashboardGrid');
       const toggleBtn = document.getElementById('toggleDashboardBtn');
@@ -1489,6 +1909,29 @@ function doPost(e) {
       });
 
       bar.innerHTML = html;
+
+      // 搜尋狀態提示
+      const searchInput = document.getElementById('eventSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const statusBar = document.getElementById('searchStatusBar');
+      const statusText = document.getElementById('searchStatusText');
+      if (searchInput && searchInput.value !== appState.searchQuery) {
+        searchInput.value = appState.searchQuery;
+      }
+      if (appState.searchQuery.trim()) {
+        clearBtn?.classList.remove('hidden');
+      } else {
+        clearBtn?.classList.add('hidden');
+      }
+
+      if (appState.searchQuery.trim() || appState.filterCategory !== 'all') {
+        const matchedCount = appState.events.filter(matchesActiveFilters).length;
+        statusBar?.classList.remove('hidden');
+        const kwPart = appState.searchQuery.trim() ? `關鍵字「${appState.searchQuery.trim()}」` : '指定分類';
+        statusText.textContent = `🔎 篩選中（${kwPart}）：全行事曆共符合 ${matchedCount} 筆行程`;
+      } else {
+        statusBar?.classList.add('hidden');
+      }
     }
 
     function resetCategoryForm() {
@@ -1648,8 +2091,7 @@ function doPost(e) {
       const monthEvents = appState.events.filter(e => {
         const endD = e.endDate || e.date;
         const overlapsMonth = e.date.startsWith(monthPrefix) || endD.startsWith(monthPrefix) || (e.date < `${monthPrefix}-01` && endD > `${monthPrefix}-31`);
-        const matchCat = appState.filterCategory === 'all' || e.category === appState.filterCategory;
-        return overlapsMonth && matchCat;
+        return overlapsMonth && matchesActiveFilters(e);
       });
       const doneMonthEvents = monthEvents.filter(e => e.completed).length;
       document.getElementById('monthSummaryText').textContent =
@@ -1673,7 +2115,7 @@ function doPost(e) {
         const isToday = dateStr === todayStr;
 
         const dayEvents = appState.events
-          .filter(e => isEventOnDate(e, dateStr) && (appState.filterCategory === 'all' || e.category === appState.filterCategory))
+          .filter(e => isEventOnDate(e, dateStr) && matchesActiveFilters(e))
           .sort((a, b) => {
             const aMulti = (a.endDate && a.endDate > a.date) || a.category === 'important' ? 0 : 1;
             const bMulti = (b.endDate && b.endDate > b.date) || b.category === 'important' ? 0 : 1;
@@ -1684,8 +2126,11 @@ function doPost(e) {
         const visibleBadges = dayEvents.slice(0, maxVisible).map(ev => {
           const cat = getCategoryById(ev.category);
           const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
+          const hasCustom = isValidHexColor(ev.customColor);
+          const customStyle = hasCustom ? `style="background-color: ${ev.customColor}; color: #ffffff;"` : '';
+          const barClass = hasCustom ? 'text-white' : cat.solidBar;
           return `
-            <div class="px-1 py-[2px] rounded text-[10px] leading-tight truncate ${cat.solidBar} ${ev.completed ? 'opacity-45 line-through' : 'font-semibold'}">
+            <div ${customStyle} class="px-1 py-[2px] rounded text-[10px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'font-semibold'}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -1745,7 +2190,7 @@ function doPost(e) {
       strip.innerHTML = weekDates.map((dStr, idx) => {
         const isSel = dStr === appState.selectedDate;
         const dayNum = Number(dStr.split('-')[2]);
-        const hasEvents = appState.events.some(e => isEventOnDate(e, dStr));
+        const hasEvents = appState.events.some(e => isEventOnDate(e, dStr) && matchesActiveFilters(e));
         return `
           <button
             type="button"
@@ -1772,15 +2217,30 @@ function doPost(e) {
 
       renderWeekStrip();
 
+      const allDayEvents = appState.events.filter(e => isEventOnDate(e, dateStr));
+      const conflicts = detectDayTimeConflicts(allDayEvents);
+      const conflictBox = document.getElementById('dayConflictAlertBox');
+      if (conflictBox) {
+        if (conflicts.length > 0) {
+          conflictBox.classList.remove('hidden');
+          conflictBox.innerHTML = `
+            <div class="font-bold text-rose-700">⚠️ 當日時間衝突提示（${conflicts.length} 處重疊）：</div>
+            ${conflicts.map(c => `<div class="pl-2">• ${esc(c)}</div>`).join('')}
+          `;
+        } else {
+          conflictBox.classList.add('hidden');
+        }
+      }
+
       const listContainer = document.getElementById('dayTimelineList');
-      const dayEvents = appState.events
-        .filter(e => isEventOnDate(e, dateStr) && (appState.filterCategory === 'all' || e.category === appState.filterCategory))
+      const dayEvents = allDayEvents
+        .filter(matchesActiveFilters)
         .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
 
       if (dayEvents.length === 0) {
         listContainer.innerHTML = `
           <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 space-y-1.5">
-            <p class="text-xs sm:text-sm font-semibold text-slate-600">這一天目前沒有排定行程</p>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">這一天目前沒有符合的排定行程</p>
             <p class="text-[11px] text-slate-400">可點擊上方「整天日型模板」一鍵填入時段，或按「＋ 排入行程」</p>
           </div>
         `;
@@ -1792,12 +2252,21 @@ function doPost(e) {
         const timeRange = ev.start && ev.end ? `${ev.start} – ${ev.end}` : ev.start || '全天';
         const isMulti = ev.endDate && ev.endDate > ev.date;
         const rangeBadge = isMulti ? `（區間：${ev.date.slice(5)} ～ ${ev.endDate.slice(5)}）` : '';
+        const hasCustom = isValidHexColor(ev.customColor);
+        const cardCustomStyle = hasCustom && !ev.completed
+          ? `style="border-color: ${ev.customColor}; border-left-width: 4px; background-color: ${ev.customColor}0D;"`
+          : '';
+        const badgeCustomStyle = hasCustom
+          ? `style="background-color: ${ev.customColor}; color: #ffffff; border-color: ${ev.customColor};"`
+          : '';
 
         return `
-          <div class="group rounded-xl border transition p-3 ${
+          <div ${cardCustomStyle} class="group rounded-xl border transition p-3 ${
             ev.completed
               ? 'bg-slate-50/80 border-slate-200/70'
-              : `bg-white ${cat.border} hover:shadow-xs`
+              : hasCustom
+                ? 'hover:shadow-xs'
+                : `bg-white ${cat.border} hover:shadow-xs`
           }">
             <div class="flex items-start gap-2.5">
               <div class="pt-0.5">
@@ -1812,7 +2281,7 @@ function doPost(e) {
 
               <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${cat.badgeBg} ${cat.badgeText} ${cat.border}">
+                  <span ${badgeCustomStyle} class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${hasCustom ? '' : `${cat.badgeBg} ${cat.badgeText} ${cat.border}`}">
                     <span>${esc(cat.emoji)}</span>
                     <span>${esc(cat.label)}</span>
                   </span>
@@ -1839,6 +2308,87 @@ function doPost(e) {
                 </div>
               </div>
             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTravelModalContent() {
+      const tripsContainer = document.getElementById('travelTripsListContainer');
+      const travelEvents = appState.events
+        .filter(ev => ev.category === 'travel' || /旅遊|自由行|機票|廣島|關西|東京|首爾/.test(ev.title))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (travelEvents.length === 0) {
+        tripsContainer.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">尚無旅遊區間行程，可點擊右上角「＋ 新增旅遊行程」建立</div>`;
+      } else {
+        tripsContainer.innerHTML = travelEvents.map(ev => {
+          const daysLeft = calcDaysLeft(ev.date);
+          const badge = daysLeft > 0 ? `倒數 ${daysLeft} 天出發` : daysLeft === 0 ? '今天出發！' : `已出發 ${Math.abs(daysLeft)} 天`;
+          const rangeText = ev.endDate && ev.endDate > ev.date ? `${ev.date} ～ ${ev.endDate}` : ev.date;
+          return `
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-ink truncate">${esc(ev.title)}</div>
+                <div class="text-[11px] text-slate-600">${esc(rangeText)} ${ev.note ? '・' + esc(ev.note) : ''}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold shrink-0">${badge}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const doneCount = appState.travelTodos.filter(t => t.done).length;
+      document.getElementById('travelTodoProgressText').textContent = `${doneCount} / ${appState.travelTodos.length} 完成`;
+      const todoContainer = document.getElementById('travelTodosChecklistContainer');
+      todoContainer.innerHTML = appState.travelTodos.map((td, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${td.done ? 'bg-slate-50 border-slate-200/80' : 'bg-white border-slate-200'}">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" data-travel-todo-idx="${idx}" class="chk-box travel-todo-chk" ${td.done ? 'checked' : ''} />
+            <span class="text-xs font-medium leading-snug ${td.done ? 'line-through text-slate-400' : 'text-ink'}">${esc(td.title)}</span>
+          </label>
+          <button type="button" data-del-travel-todo="${idx}" class="del-travel-todo-btn text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1 cursor-pointer" title="移除項目">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderExamAlertModalContent() {
+      const sel = document.getElementById('examAlertLeadDaysSelect');
+      if (sel) sel.value = String(appState.examAlertLeadDays || 14);
+
+      const container = document.getElementById('importantAlertsListContainer');
+      const leadDays = Number(appState.examAlertLeadDays) || 14;
+      const list = appState.events
+        .filter(ev => ev.category === 'important' || /報名|考試|准考證|檢定/.test(ev.title))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">目前沒有重要報名或考試項目</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(ev => {
+        const daysLeft = calcDaysLeft(ev.date);
+        const isUrgent = !ev.completed && daysLeft >= 0 && daysLeft <= leadDays;
+        const statusLabel = ev.completed
+          ? '已完成'
+          : daysLeft < 0
+            ? `已過 ${Math.abs(daysLeft)} 天`
+            : daysLeft === 0
+              ? '今天到期！'
+              : `剩 ${daysLeft} 天`;
+
+        return `
+          <div data-jump-alert-date="${ev.date}" class="jump-alert-row p-3 rounded-xl border ${isUrgent ? 'bg-rose-50/80 border-rose-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2 cursor-pointer hover:shadow-xs transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold ${ev.completed ? 'line-through text-slate-400' : 'text-ink'} truncate">${esc(ev.title)}</div>
+              <div class="text-[11px] text-slate-500">${ev.date}${ev.endDate && ev.endDate > ev.date ? ' ～ ' + ev.endDate : ''} ${ev.note ? '・' + esc(ev.note) : ''}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
+              ev.completed ? 'bg-emerald-100 text-emerald-700' : isUrgent ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
+            }">
+              ${statusLabel}
+            </span>
           </div>
         `;
       }).join('');
@@ -1891,6 +2441,7 @@ function doPost(e) {
       renderDayModeButtons();
       renderCalendar();
       renderDayTimeline();
+      updateSyncTimestampDisplays();
     }
 
     function applyFullDayModeByIndex(modeIdx) {
@@ -1914,6 +2465,7 @@ function doPost(e) {
           category: item.category || (appState.categories[0]?.id || 'work'),
           title: item.title,
           note: item.note || '',
+          customColor: '',
           completed: false
         });
       });
@@ -1979,6 +2531,16 @@ function doPost(e) {
       }).join('');
     }
 
+    function updateCustomColorUI(enabled, hex) {
+      const chk = document.getElementById('useCustomEventColorChk');
+      const picker = document.getElementById('eventCustomColorInput');
+      const label = document.getElementById('customColorHexLabel');
+      const validHex = isValidHexColor(hex) ? hex : '#4f46e5';
+      chk.checked = Boolean(enabled);
+      picker.value = validHex;
+      label.textContent = enabled ? validHex.toUpperCase() : '預設分類色';
+    }
+
     function applyTemplateToForm(tplKey) {
       const titleEl = document.getElementById('eventTitleInput');
       const startEl = document.getElementById('eventStartInput');
@@ -2007,7 +2569,7 @@ function doPost(e) {
       noteEl.value = item.note;
     }
 
-    function openEventModal(eventObj = null) {
+    function openEventModal(eventObj = null, forceTplKey = null) {
       const modal = document.getElementById('eventModal');
       const form = document.getElementById('eventForm');
       form.reset();
@@ -2016,6 +2578,7 @@ function doPost(e) {
         document.getElementById('eventModalTitle').textContent = '編輯行程內容';
         document.getElementById('editEventId').value = eventObj.id;
         renderModalCategoryRadios(eventObj.category);
+        updateCustomColorUI(isValidHexColor(eventObj.customColor), eventObj.customColor || '#4f46e5');
         document.getElementById('eventTitleInput').value = eventObj.title;
         document.getElementById('eventDateInput').value = eventObj.date;
         document.getElementById('eventEndDateInput').value = eventObj.endDate || eventObj.date;
@@ -2029,12 +2592,16 @@ function doPost(e) {
         document.getElementById('editEventId').value = '';
         const defaultCat = appState.filterCategory !== 'all' ? appState.filterCategory : (appState.categories[0]?.id || 'japanese');
         renderModalCategoryRadios(defaultCat);
+        updateCustomColorUI(false, '#4f46e5');
         document.getElementById('eventDateInput').value = appState.selectedDate;
         document.getElementById('eventEndDateInput').value = appState.selectedDate;
         document.getElementById('eventStartInput').value = '09:30';
         document.getElementById('eventEndInput').value = '10:00';
         document.getElementById('editExtraActions').classList.add('hidden');
         document.getElementById('editExtraActions').classList.remove('flex');
+        if (forceTplKey) {
+          applyTemplateToForm(forceTplKey);
+        }
       }
 
       modal.classList.remove('hidden');
@@ -2107,7 +2674,9 @@ function doPost(e) {
         events: appState.events,
         milestones: appState.milestones,
         books: appState.books,
-        weeklyTargetHours: appState.weeklyTargetHours
+        travelTodos: appState.travelTodos,
+        weeklyTargetHours: appState.weeklyTargetHours,
+        examAlertLeadDays: appState.examAlertLeadDays
       }, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -2143,6 +2712,256 @@ function doPost(e) {
         applyLayoutMode(true);
         renderTopDashboard();
         renderWeeklyAudit();
+      });
+
+      // 搜尋與篩選綁定
+      document.getElementById('eventSearchInput')?.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        renderAll();
+      });
+      document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+        appState.searchQuery = '';
+        renderAll();
+      });
+      document.getElementById('resetFilterAndSearchBtn')?.addEventListener('click', () => {
+        appState.searchQuery = '';
+        appState.filterCategory = 'all';
+        renderAll();
+      });
+
+      // 自定義顏色綁定
+      document.getElementById('useCustomEventColorChk')?.addEventListener('change', (e) => {
+        const hex = document.getElementById('eventCustomColorInput').value;
+        updateCustomColorUI(e.target.checked, hex);
+      });
+      document.getElementById('eventCustomColorInput')?.addEventListener('input', (e) => {
+        updateCustomColorUI(true, e.target.value);
+      });
+      document.querySelectorAll('.preset-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          updateCustomColorUI(true, btn.getAttribute('data-preset-hex'));
+        });
+      });
+
+      // 整週班表一鍵複製 / 批次排班 Modal
+      const batchModal = document.getElementById('batchShiftModal');
+      const closeBatchModal = () => {
+        batchModal.classList.add('hidden');
+        batchModal.classList.remove('flex');
+      };
+      document.getElementById('openBatchShiftModalBtn')?.addEventListener('click', () => {
+        const srcWeek = getWeekDates(appState.selectedDate);
+        document.getElementById('copySourceWeekBadge').textContent = `來源週：${srcWeek[0].slice(5)} ～ ${srcWeek[6].slice(5)}`;
+        document.getElementById('copyTargetWeekStartInput').value = addDaysToDateStr(srcWeek[0], 7);
+        document.getElementById('batchStartDateInput').value = appState.selectedDate;
+        document.getElementById('batchEndDateInput').value = addDaysToDateStr(appState.selectedDate, 6);
+
+        const batchCatSel = document.getElementById('batchCategorySelect');
+        batchCatSel.innerHTML = appState.categories.map(c =>
+          `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.label)}</option>`
+        ).join('');
+
+        batchModal.classList.remove('hidden');
+        batchModal.classList.add('flex');
+      });
+      document.getElementById('closeBatchShiftModalBtn')?.addEventListener('click', closeBatchModal);
+      batchModal?.addEventListener('click', (e) => {
+        if (e.target === batchModal) closeBatchModal();
+      });
+
+      document.getElementById('executeCopyWeekBtn')?.addEventListener('click', () => {
+        const srcWeek = getWeekDates(appState.selectedDate);
+        const targetStartStr = document.getElementById('copyTargetWeekStartInput').value;
+        if (!targetStartStr) {
+          showToast('請選擇目標週起始日');
+          return;
+        }
+        const targetWeekStart = getWeekDates(targetStartStr)[0];
+        const scope = document.getElementById('copyWeekScopeSelect').value;
+        const clearFirst = document.getElementById('copyClearTargetFirstChk').checked;
+
+        const matchScope = (ev) => {
+          if (scope === 'work') return ev.category === 'work';
+          if (scope === 'work_sport') return ev.category === 'work' || ev.category === 'sport';
+          return true;
+        };
+
+        const srcEvents = appState.events.filter(ev =>
+          srcWeek.includes(ev.date) &&
+          (!ev.endDate || ev.endDate === ev.date) &&
+          matchScope(ev)
+        );
+
+        if (srcEvents.length === 0) {
+          showToast('來源週沒有符合條件的單日行程可複製');
+          return;
+        }
+
+        const targetWeekDates = getWeekDates(targetWeekStart);
+        if (clearFirst) {
+          appState.events = appState.events.filter(ev => !(targetWeekDates.includes(ev.date) && matchScope(ev)));
+        }
+
+        srcEvents.forEach((ev, idx) => {
+          const dayIdx = srcWeek.indexOf(ev.date);
+          const newDate = addDaysToDateStr(targetWeekStart, dayIdx >= 0 ? dayIdx : 0);
+          appState.events.push({
+            ...ev,
+            id: `copywk-${Date.now()}-${idx}`,
+            date: newDate,
+            endDate: newDate,
+            completed: false
+          });
+        });
+
+        appState.selectedDate = targetWeekStart;
+        const [ty, tm] = targetWeekStart.split('-').map(Number);
+        appState.currentYear = ty;
+        appState.currentMonth = tm - 1;
+        saveAppState();
+        renderAll();
+        closeBatchModal();
+        showToast(`已一鍵複製 ${srcEvents.length} 筆整週排程至 ${targetWeekStart} 當週！`);
+      });
+
+      document.getElementById('batchCreateForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const startD = document.getElementById('batchStartDateInput').value;
+        const endD = document.getElementById('batchEndDateInput').value;
+        const category = document.getElementById('batchCategorySelect').value;
+        const title = document.getElementById('batchTitleInput').value.trim();
+        const start = document.getElementById('batchStartTimeInput').value;
+        const end = document.getElementById('batchEndTimeInput').value;
+        const useColor = document.getElementById('batchUseCustomColorChk').checked;
+        const customColor = useColor ? document.getElementById('batchCustomColorInput').value : '';
+        const selectedWeekdays = Array.from(document.querySelectorAll('.batch-wd-chk:checked')).map(cb => Number(cb.value));
+
+        if (!startD || !endD || startD > endD) {
+          showToast('請確認起始與結束日期區間正確');
+          return;
+        }
+        if (selectedWeekdays.length === 0) {
+          showToast('請至少勾選一個星期');
+          return;
+        }
+
+        let created = 0;
+        let cursor = startD;
+        while (cursor <= endD) {
+          const [y, m, d] = cursor.split('-').map(Number);
+          const wd = new Date(y, m - 1, d).getDay();
+          if (selectedWeekdays.includes(wd)) {
+            appState.events.push({
+              id: `batch-${Date.now()}-${created}`,
+              date: cursor,
+              endDate: cursor,
+              start,
+              end,
+              category,
+              title,
+              note: '批次排班建立',
+              customColor,
+              completed: false
+            });
+            created++;
+          }
+          cursor = addDaysToDateStr(cursor, 1);
+        }
+
+        saveAppState();
+        renderAll();
+        closeBatchModal();
+        showToast(`已批次產生 ${created} 筆排班行程！`);
+      });
+
+      // 旅遊行前倒數與待辦 Modal
+      const travelModal = document.getElementById('travelModal');
+      const closeTravelModal = () => {
+        travelModal.classList.add('hidden');
+        travelModal.classList.remove('flex');
+      };
+      document.getElementById('openTravelModalBtn')?.addEventListener('click', () => {
+        renderTravelModalContent();
+        travelModal.classList.remove('hidden');
+        travelModal.classList.add('flex');
+      });
+      document.getElementById('closeTravelModalBtn')?.addEventListener('click', closeTravelModal);
+      travelModal?.addEventListener('click', (e) => {
+        if (e.target === travelModal) closeTravelModal();
+      });
+      document.getElementById('quickAddTripEventBtn')?.addEventListener('click', () => {
+        closeTravelModal();
+        openEventModal(null, 'travel');
+      });
+      document.getElementById('travelTodosChecklistContainer')?.addEventListener('change', (e) => {
+        if (e.target.classList.contains('travel-todo-chk')) {
+          const idx = Number(e.target.getAttribute('data-travel-todo-idx'));
+          if (appState.travelTodos[idx]) {
+            appState.travelTodos[idx].done = e.target.checked;
+            saveAppState();
+            renderTravelModalContent();
+          }
+        }
+      });
+      document.getElementById('travelTodosChecklistContainer')?.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.del-travel-todo-btn');
+        if (delBtn) {
+          const idx = Number(delBtn.getAttribute('data-del-travel-todo'));
+          appState.travelTodos.splice(idx, 1);
+          saveAppState();
+          renderTravelModalContent();
+        }
+      });
+      document.getElementById('addTravelTodoForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newTravelTodoInput');
+        const val = input.value.trim();
+        if (!val) return;
+        appState.travelTodos.push({ id: 'tr-' + Date.now(), title: val, done: false });
+        input.value = '';
+        saveAppState();
+        renderTravelModalContent();
+        showToast('已新增旅遊行前待辦');
+      });
+
+      // 重要報名與考試提前提醒 Modal
+      const examAlertModal = document.getElementById('examAlertModal');
+      const closeExamAlertModal = () => {
+        examAlertModal.classList.add('hidden');
+        examAlertModal.classList.remove('flex');
+      };
+      const openExamAlertModal = () => {
+        renderExamAlertModalContent();
+        examAlertModal.classList.remove('hidden');
+        examAlertModal.classList.add('flex');
+      };
+      document.getElementById('openExamAlertModalBtn')?.addEventListener('click', openExamAlertModal);
+      document.getElementById('bannerManageAlertBtn')?.addEventListener('click', openExamAlertModal);
+      document.getElementById('closeExamAlertModalBtn')?.addEventListener('click', closeExamAlertModal);
+      examAlertModal?.addEventListener('click', (e) => {
+        if (e.target === examAlertModal) closeExamAlertModal();
+      });
+      document.getElementById('examAlertLeadDaysSelect')?.addEventListener('change', (e) => {
+        appState.examAlertLeadDays = Number(e.target.value) || 14;
+        saveAppState();
+        renderExamAlertModalContent();
+        renderUrgentExamBanner();
+        showToast(`已設定提前 ${appState.examAlertLeadDays} 天預警提醒`);
+      });
+      document.getElementById('quickAddImportantEventBtn')?.addEventListener('click', () => {
+        closeExamAlertModal();
+        openEventModal(null, 'exam_reg');
+      });
+      document.getElementById('importantAlertsListContainer')?.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-jump-alert-date]');
+        if (!row) return;
+        const dStr = row.getAttribute('data-jump-alert-date');
+        const [y, m] = dStr.split('-').map(Number);
+        appState.currentYear = y;
+        appState.currentMonth = m - 1;
+        appState.selectedDate = dStr;
+        closeExamAlertModal();
+        renderAll();
       });
 
       document.getElementById('slimPaceBanner').addEventListener('click', () => {
@@ -2523,6 +3342,8 @@ function doPost(e) {
         const editId = document.getElementById('editEventId').value;
         const catRadio = document.querySelector('input[name="eventCategory"]:checked');
         const category = catRadio ? catRadio.value : (appState.categories[0]?.id || 'japanese');
+        const useCustomColor = document.getElementById('useCustomEventColorChk').checked;
+        const customColor = useCustomColor ? document.getElementById('eventCustomColorInput').value : '';
         const title = document.getElementById('eventTitleInput').value.trim();
         const date = document.getElementById('eventDateInput').value;
         let endDate = document.getElementById('eventEndDateInput').value || date;
@@ -2539,6 +3360,7 @@ function doPost(e) {
             appState.events[idx] = {
               ...appState.events[idx],
               category,
+              customColor,
               title,
               date,
               endDate,
@@ -2552,6 +3374,7 @@ function doPost(e) {
           appState.events.push({
             id: 'ev-' + Date.now(),
             category,
+            customColor,
             title,
             date,
             endDate,
@@ -2631,6 +3454,7 @@ function doPost(e) {
           start: '20:00',
           end: '20:15',
           category: 'sport',
+          customColor: '',
           title: '🥋 提醒：私訊教練預約下週 2 堂跆拳道課',
           note: '對照下週門市排班休假日，與教練敲定 2 個 1 小時上課時段',
           completed: false
@@ -2675,11 +3499,14 @@ function doPost(e) {
       });
 
       const cloudModal = document.getElementById('cloudModal');
-      document.getElementById('openCloudModalBtn').addEventListener('click', () => {
+      const openCloudModal = () => {
+        updateSyncTimestampDisplays();
         document.getElementById('gasUrlInput').value = gasWebAppUrl;
         cloudModal.classList.remove('hidden');
         cloudModal.classList.add('flex');
-      });
+      };
+      document.getElementById('openCloudModalBtn').addEventListener('click', openCloudModal);
+      document.getElementById('cloudStatusBadge')?.addEventListener('click', openCloudModal);
       const closeCloudModal = () => {
         cloudModal.classList.add('hidden');
         cloudModal.classList.remove('flex');
@@ -2715,7 +3542,9 @@ function doPost(e) {
           events: appState.events,
           milestones: appState.milestones,
           books: appState.books,
+          travelTodos: appState.travelTodos,
           weeklyTargetHours: appState.weeklyTargetHours,
+          examAlertLeadDays: appState.examAlertLeadDays,
           updatedAt: new Date().toISOString()
         }, true);
       });
@@ -2799,7 +3628,11 @@ function doPost(e) {
           try {
             const parsed = JSON.parse(ev.target.result);
             if (parsed && Array.isArray(parsed.events)) {
-              appState.events = parsed.events.map(x => ({ ...x, endDate: x.endDate || x.date }));
+              appState.events = parsed.events.map(x => ({
+                ...x,
+                endDate: x.endDate || x.date,
+                customColor: isValidHexColor(x.customColor) ? x.customColor : ''
+              }));
               if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
                 appState.categories = parsed.categories;
               }
@@ -2811,6 +3644,9 @@ function doPost(e) {
               }
               if (Array.isArray(parsed.books)) {
                 appState.books = parsed.books;
+              }
+              if (Array.isArray(parsed.travelTodos)) {
+                appState.travelTodos = parsed.travelTodos;
               }
               saveAppState();
               renderAll();
@@ -2845,10 +3681,12 @@ function doPost(e) {
         appState.events = buildDefaultEvents();
         appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
         appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+        appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
         appState.currentYear = 2026;
         appState.currentMonth = 11;
         appState.selectedDate = '2026-12-12';
         appState.filterCategory = 'all';
+        appState.searchQuery = '';
         saveAppState();
         renderAll();
         closeResetModal();
