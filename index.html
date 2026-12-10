@@ -87,18 +87,18 @@
     }
 
     .cal-cell {
-      min-height: 82px;
+      min-height: 78px;
     }
     @media (min-width: 768px) {
       .cal-cell {
-        min-height: 112px;
+        min-height: 108px;
       }
     }
   </style>
 </head>
 <body class="min-h-screen pb-16 selection:bg-slate-800 selection:text-white">
 
-  <!-- 頂部導覽與資料管理列 -->
+  <!-- 頂部導覽與快捷跳轉列 -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -135,7 +135,32 @@
         </div>
       </div>
 
-      <nav aria-label="資料與同步工具列" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+      <nav aria-label="快捷跳轉與資料工具列" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <button
+          type="button"
+          id="jumpDashboardBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          🎯 目標與時數
+        </button>
+
+        <button
+          type="button"
+          id="jumpWeeklyAuditBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+        >
+          📊 本週核對
+        </button>
+
+        <button
+          type="button"
+          id="toggleLayoutModeBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer shrink-0"
+          title="切換電腦展開版或手機精簡版"
+        >
+          🖥️ 自動(展開版)
+        </button>
+
         <button
           type="button"
           id="openCloudModalBtn"
@@ -192,40 +217,20 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
+  <main id="mainLayoutContainer" class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 flex flex-col gap-3 sm:gap-4">
 
-    <!-- 1. 頂部儀表板 -->
-    <section aria-label="重要目標倒數與本週讀書時數達標率" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="topDashboardGrid"></section>
+    <!-- 輕量單行進度提示條：維持時間感但不佔高度，點一下可展開完整卡片 -->
+    <div
+      id="slimPaceBanner"
+      class="order-1 bg-white rounded-xl border border-slate-200/90 px-3.5 py-2 shadow-2xs flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar whitespace-nowrap cursor-pointer hover:border-indigo-300 transition"
+      title="點擊展開完整目標倒數與本週時數"
+    >
+      <div id="slimPaceContent" class="flex items-center gap-3 text-slate-700 font-medium"></div>
+      <span class="text-[11px] font-semibold text-indigo-600 shrink-0">查看詳情 ▾</span>
+    </div>
 
-    <!-- 2. 每週進度核對面板 -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-sm font-bold text-ink" id="weeklyAuditTitle">📊 本週進度核對與運動檢核</span>
-          <span class="text-[11px] font-medium text-slateSub" id="weeklyRangeLabel"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="rolloverWeekBtn"
-            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition cursor-pointer"
-          >
-            ⏩ 當日未完成讀書順延至下個空檔日
-          </button>
-          <button
-            type="button"
-            id="toggleWeeklyAuditBtn"
-            class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 cursor-pointer"
-          >
-            收合
-          </button>
-        </div>
-      </div>
-      <div id="weeklyAuditBody" class="p-4 sm:px-5 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-    </section>
-
-    <!-- 3. 分類標籤篩選列 + 類別管理 -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
+    <!-- 1. 分類標籤篩選列 + 類別管理 -->
+    <section id="categoryFilterSection" class="order-2 bg-white rounded-2xl border border-slate-200/90 p-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs">
       <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="categoryFilterBar"></div>
       <div class="flex items-center justify-between md:justify-end gap-3 text-xs text-slateSub shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
         <button
@@ -239,10 +244,10 @@
       </div>
     </section>
 
-    <!-- 4. 核心雙視圖 -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- 2. 核心雙視圖（預設首屏直接呈現） -->
+    <div id="coreDualViewSection" class="order-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <section class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <section class="lg:col-span-7 xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 sm:gap-3">
             <button
@@ -290,58 +295,107 @@
         <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white"></div>
       </section>
 
-      <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden lg:sticky lg:top-24">
-        <div class="p-4 sm:p-5 bg-slate-900 text-white space-y-3">
+      <aside id="dayDetailPanel" class="lg:col-span-5 xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden lg:sticky lg:top-24">
+        <div class="px-4 py-3 bg-slate-900 text-white space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button type="button" id="prevDayMobileBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer" aria-label="前一天">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button type="button" id="prevDayMobileBtn" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer shrink-0" aria-label="前一天">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                 </svg>
               </button>
-              <div>
-                <span id="selectedDayBadge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 mb-0.5">
-                  週六
-                </span>
-                <h3 id="selectedDateTitle" class="text-base sm:text-xl font-bold tracking-tight">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <h3 id="selectedDateTitle" class="text-sm sm:text-base font-bold tracking-tight truncate">
                   2026年12月12日
                 </h3>
+                <span id="selectedDayBadge" class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white/15 text-slate-200 shrink-0">
+                  週六
+                </span>
               </div>
-              <button type="button" id="nextDayMobileBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer" aria-label="後一天">
+              <button type="button" id="nextDayMobileBtn" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white transition cursor-pointer shrink-0" aria-label="後一天">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </button>
             </div>
 
-            <button type="button" id="addEventForDayBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+            <button type="button" id="addEventForDayBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
               ＋ 排入行程
             </button>
           </div>
 
-          <div id="weekStripBar" class="grid grid-cols-7 gap-1 pt-1"></div>
+          <div id="weekStripBar" class="grid grid-cols-7 gap-1"></div>
 
-          <div class="pt-2.5 border-t border-white/15 space-y-2">
+          <div class="pt-1.5 border-t border-white/15 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold text-amber-300">⚡ 整天日型模板一鍵套用：</p>
+              <button
+                type="button"
+                id="toggleDayModeBarBtn"
+                class="text-[11px] font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
+              >
+                <span>⚡ 整天日型模板一鍵套用</span>
+                <span id="dayModeToggleIcon" class="text-[10px] opacity-80">▾</span>
+              </button>
               <button
                 type="button"
                 id="openDayModeManagerBtn"
-                class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 transition cursor-pointer shrink-0"
+                class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-amber-200 transition cursor-pointer shrink-0"
               >
-                ✎ 新增／編輯模板
+                ✎ 新增／編輯
               </button>
             </div>
-            <div id="dayModeButtonsList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5"></div>
+            <div id="dayModeButtonsList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-1"></div>
           </div>
         </div>
 
-        <div class="p-4 sm:p-5 lg:max-h-[60vh] lg:overflow-y-auto space-y-3" id="dayTimelineList"></div>
+        <div class="p-3.5 sm:p-4 lg:max-h-[68vh] lg:overflow-y-auto space-y-2.5" id="dayTimelineList"></div>
       </aside>
     </div>
+
+    <!-- 3. 目標倒數與本週時數達標率 -->
+    <section id="dashboardSection" aria-label="重要目標倒數與本週讀書時數達標率" class="order-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden scroll-mt-24">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2">
+        <span class="text-sm font-bold text-ink">🎯 目標里程碑倒數與本週讀書時數</span>
+        <button
+          type="button"
+          id="toggleDashboardBtn"
+          class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 cursor-pointer"
+        >
+          展開
+        </button>
+      </div>
+      <div id="topDashboardGrid" class="hidden p-4 sm:px-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- 4. 每週進度核對面板 -->
+    <section id="weeklyAuditSection" class="order-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden scroll-mt-24">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-ink" id="weeklyAuditTitle">📊 本週進度核對與運動檢核</span>
+          <span class="text-[11px] font-medium text-slateSub" id="weeklyRangeLabel"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="rolloverWeekBtn"
+            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition cursor-pointer"
+          >
+            ⏩ 當日未完成讀書順延至下個空檔日
+          </button>
+          <button
+            type="button"
+            id="toggleWeeklyAuditBtn"
+            class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 cursor-pointer"
+          >
+            展開
+          </button>
+        </div>
+      </div>
+      <div id="weeklyAuditBody" class="hidden p-4 sm:px-5 grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
   </main>
 
-  <!-- 整天日型模板管理 Modal（新增／編輯／刪除） -->
+  <!-- 整天日型模板管理 Modal -->
   <div id="dayModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -381,8 +435,8 @@
             <input type="text" id="dayModeLabelInput" required placeholder="例如：💼🏋️ 早晚全班＋健身日" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
           </div>
           <div>
-            <label for="dayModeHintInput" class="block text-[11px] font-semibold text-slate-600 mb-1">右側簡短提示</label>
-            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45 / 23:15" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+            <label for="dayModeHintInput" class="block text-[11px] font-semibold text-slate-600 mb-1">簡短提示</label>
+            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
           </div>
         </div>
 
@@ -405,7 +459,7 @@
     </div>
   </div>
 
-  <!-- 類別管理 Modal（新增／編輯／移動／刪除） -->
+  <!-- 類別管理 Modal -->
   <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -707,13 +761,13 @@ function doPost(e) {
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
 
     const THEME_STYLES = {
-      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
-      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
-      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
-      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
-      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', border: 'border-sky-200', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
-      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', border: 'border-rose-300', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' },
-      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', border: 'border-violet-200', dot: 'bg-violet-600', pillBg: 'bg-violet-600 text-white' }
+      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-300', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
+      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-600 text-white', border: 'border-indigo-200', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
+      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-600 text-white', border: 'border-emerald-200', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
+      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', solidBar: 'bg-amber-600 text-white', border: 'border-amber-200', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
+      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', solidBar: 'bg-sky-600 text-white', border: 'border-sky-200', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
+      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', solidBar: 'bg-rose-600 text-white', border: 'border-rose-300', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' },
+      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', solidBar: 'bg-violet-600 text-white', border: 'border-violet-200', dot: 'bg-violet-600', pillBg: 'bg-violet-600 text-white' }
     };
 
     const DEFAULT_CATEGORY_LIST = [
@@ -845,7 +899,10 @@ function doPost(e) {
       selectedDate: '2026-12-12',
       filterCategory: 'all',
       weeklyTargetHours: 8,
-      weeklyAuditOpen: true,
+      layoutMode: 'auto', // 'auto' | 'desktop' | 'compact'
+      dashboardOpen: window.innerWidth >= 1024,
+      weeklyAuditOpen: window.innerWidth >= 1024,
+      dayModeBarOpen: true,
       categories: [],
       dayModes: [],
       events: [],
@@ -1091,8 +1148,143 @@ function doPost(e) {
       return Math.ceil((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
     }
 
+    function renderSlimPaceBanner() {
+      const content = document.getElementById('slimPaceContent');
+      if (!content) return;
+
+      const weekDates = getWeekDates(appState.selectedDate);
+      let completedStudyHours = 0;
+      weekDates.forEach(dStr => {
+        appState.events.forEach(ev => {
+          if (isEventOnDate(ev, dStr) && (ev.category === 'japanese' || ev.category === 'guide') && ev.completed) {
+            completedStudyHours += calcEventHours(ev);
+          }
+        });
+      });
+
+      const targetHrs = Math.max(1, Number(appState.weeklyTargetHours) || 8);
+      const ratePct = Math.min(100, Math.round((completedStudyHours / targetHrs) * 100));
+
+      const topMilestones = appState.milestones.slice(0, 2).map(m => {
+        const d = calcDaysLeft(m.date);
+        const shortName = m.title.replace(/^116\/\d{2}\/\d{2}\s*/, '').replace(/^117\/\d{2}\s*/, '');
+        const label = d > 0 ? `剩 ${d} 天` : d === 0 ? '今天' : `已過 ${Math.abs(d)} 天`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">${esc(shortName)}：<strong>${label}</strong></span>`;
+      }).join('');
+
+      content.innerHTML = `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
+          本週讀書 <strong>${ratePct}%</strong> (${completedStudyHours.toFixed(1)}/${targetHrs}h)
+        </span>
+        ${topMilestones}
+      `;
+    }
+
+    function getEffectiveLayoutMode() {
+      if (appState.layoutMode === 'desktop' || appState.layoutMode === 'compact') {
+        return appState.layoutMode;
+      }
+      return window.innerWidth >= 1024 ? 'desktop' : 'compact';
+    }
+
+    function applyLayoutMode(resetPanels = false) {
+      const mode = getEffectiveLayoutMode();
+      const isDesktop = mode === 'desktop';
+
+      if (resetPanels) {
+        appState.dashboardOpen = isDesktop;
+        appState.weeklyAuditOpen = isDesktop;
+      }
+
+      const slimBanner = document.getElementById('slimPaceBanner');
+      const dashSection = document.getElementById('dashboardSection');
+      const auditSection = document.getElementById('weeklyAuditSection');
+      const filterSection = document.getElementById('categoryFilterSection');
+      const coreSection = document.getElementById('coreDualViewSection');
+      const modeBtn = document.getElementById('toggleLayoutModeBtn');
+
+      const dashGrid = document.getElementById('topDashboardGrid');
+      const auditGrid = document.getElementById('weeklyAuditBody');
+      const calendarSec = coreSection?.querySelector('section');
+      const dayPanel = document.getElementById('dayDetailPanel');
+      const dayModeList = document.getElementById('dayModeButtonsList');
+
+      if (isDesktop) {
+        slimBanner?.classList.add('hidden');
+        dashSection?.classList.remove('order-4');
+        dashSection?.classList.add('order-1');
+        auditSection?.classList.remove('order-5');
+        auditSection?.classList.add('order-2');
+        filterSection?.classList.remove('order-2');
+        filterSection?.classList.add('order-3');
+        coreSection?.classList.remove('order-3');
+        coreSection?.classList.add('order-4');
+
+        // 強制展開版為橫向並排（4 欄卡片＋左右雙視圖）
+        dashGrid?.classList.remove('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        dashGrid?.classList.add('grid-cols-2', 'md:grid-cols-4');
+        auditGrid?.classList.remove('grid-cols-2', 'sm:grid-cols-4');
+        auditGrid?.classList.add('grid-cols-2', 'md:grid-cols-4');
+        coreSection?.classList.remove('grid-cols-1', 'lg:grid-cols-12');
+        coreSection?.classList.add('grid-cols-12');
+        calendarSec?.classList.remove('lg:col-span-7', 'xl:col-span-7');
+        calendarSec?.classList.add('col-span-7');
+        dayPanel?.classList.remove('lg:col-span-5', 'xl:col-span-5');
+        dayPanel?.classList.add('col-span-5');
+        dayModeList?.classList.remove('grid-cols-1', 'sm:grid-cols-3', 'lg:grid-cols-1', 'xl:grid-cols-3');
+        dayModeList?.classList.add('grid-cols-3');
+      } else {
+        slimBanner?.classList.remove('hidden');
+        slimBanner?.classList.add('order-1');
+        filterSection?.classList.remove('order-3');
+        filterSection?.classList.add('order-2');
+        coreSection?.classList.remove('order-4');
+        coreSection?.classList.add('order-3');
+        dashSection?.classList.remove('order-1');
+        dashSection?.classList.add('order-4');
+        auditSection?.classList.remove('order-2');
+        auditSection?.classList.add('order-5');
+
+        // 精簡版依螢幕自適應直向堆疊
+        dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
+        dashGrid?.classList.add('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        auditGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
+        auditGrid?.classList.add('grid-cols-2', 'sm:grid-cols-4');
+        coreSection?.classList.remove('grid-cols-12');
+        coreSection?.classList.add('grid-cols-1', 'lg:grid-cols-12');
+        calendarSec?.classList.remove('col-span-7');
+        calendarSec?.classList.add('lg:col-span-7', 'xl:col-span-7');
+        dayPanel?.classList.remove('col-span-5');
+        dayPanel?.classList.add('lg:col-span-5', 'xl:col-span-5');
+        dayModeList?.classList.remove('grid-cols-3');
+        dayModeList?.classList.add('grid-cols-1', 'sm:grid-cols-3', 'lg:grid-cols-1', 'xl:grid-cols-3');
+      }
+
+      if (modeBtn) {
+        if (appState.layoutMode === 'auto') {
+          modeBtn.textContent = isDesktop ? '🖥️ 自動(展開版)' : '📱 自動(精簡版)';
+        } else if (appState.layoutMode === 'desktop') {
+          modeBtn.textContent = '🖥️ 鎖定展開版';
+        } else {
+          modeBtn.textContent = '📱 鎖定精簡版';
+        }
+      }
+    }
+
     function renderTopDashboard() {
+      renderSlimPaceBanner();
       const container = document.getElementById('topDashboardGrid');
+      const toggleBtn = document.getElementById('toggleDashboardBtn');
+      if (!appState.dashboardOpen) {
+        container.classList.add('hidden');
+        container.classList.remove('grid');
+        if (toggleBtn) toggleBtn.textContent = '展開';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.classList.add('grid');
+      if (toggleBtn) toggleBtn.textContent = '收合';
+
       const accentStyles = [
         { border: 'border-indigo-200/90', tag: 'bg-indigo-50 text-indigo-700', num: 'text-indigo-700' },
         { border: 'border-violet-200/90', tag: 'bg-violet-50 text-violet-700', num: 'text-violet-700' },
@@ -1210,10 +1402,12 @@ function doPost(e) {
       const body = document.getElementById('weeklyAuditBody');
       if (!appState.weeklyAuditOpen) {
         body.classList.add('hidden');
+        body.classList.remove('grid');
         document.getElementById('toggleWeeklyAuditBtn').textContent = '展開';
         return;
       }
       body.classList.remove('hidden');
+      body.classList.add('grid');
       document.getElementById('toggleWeeklyAuditBtn').textContent = '收合';
 
       let jpTotal = 0, jpDone = 0;
@@ -1333,14 +1527,23 @@ function doPost(e) {
 
     function renderDayModeButtons() {
       const container = document.getElementById('dayModeButtonsList');
+      const icon = document.getElementById('dayModeToggleIcon');
+      if (!appState.dayModeBarOpen) {
+        container.classList.add('hidden');
+        if (icon) icon.textContent = '▸';
+        return;
+      }
+      container.classList.remove('hidden');
+      if (icon) icon.textContent = '▾';
+
       container.innerHTML = appState.dayModes.map((dm, idx) => `
         <button
           type="button"
           data-day-mode-idx="${idx}"
-          class="day-mode-btn flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-xs font-semibold text-white transition cursor-pointer text-left"
+          class="day-mode-btn px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-[11px] font-semibold text-white transition cursor-pointer text-left truncate"
+          title="${esc(dm.label)} (${esc(dm.hint || '')})"
         >
-          <span class="truncate">${esc(dm.label)}</span>
-          <span class="text-[10px] text-slate-300 shrink-0">${esc(dm.hint || `${dm.slots?.length || 0}段`)}</span>
+          ${esc(dm.label)}
         </button>
       `).join('');
     }
@@ -1455,10 +1658,13 @@ function doPost(e) {
       const todayObj = new Date();
       const todayStr = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
 
+      const isMobileViewport = window.innerWidth < 768;
+      const maxVisible = isMobileViewport ? 2 : 3;
+
       let cellsHtml = '';
 
       for (let i = 0; i < firstDayOfMonth; i++) {
-        cellsHtml += `<div class="cal-cell bg-slate-50/50 p-1.5"></div>`;
+        cellsHtml += `<div class="cal-cell bg-slate-50/50 p-1"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -1475,33 +1681,29 @@ function doPost(e) {
             return (a.start || '').localeCompare(b.start || '');
           });
 
-        const visibleBadges = dayEvents.slice(0, 3).map(ev => {
+        const visibleBadges = dayEvents.slice(0, maxVisible).map(ev => {
           const cat = getCategoryById(ev.category);
-          const isMulti = ev.endDate && ev.endDate > ev.date;
-          const spanTag = isMulti
-            ? (dateStr === ev.date ? '▶ ' : dateStr === ev.endDate ? '◀ ' : '↔ ')
-            : '';
+          const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
           return `
-            <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] leading-tight truncate border ${cat.badgeBg} ${cat.badgeText} ${cat.border} ${ev.completed ? 'opacity-50 line-through' : 'font-medium'}">
-              <span class="w-1.5 h-1.5 rounded-full ${cat.dot} shrink-0"></span>
-              <span class="truncate">${spanTag}${esc(ev.title)}</span>
+            <div class="px-1 py-[2px] rounded text-[10px] leading-tight truncate ${cat.solidBar} ${ev.completed ? 'opacity-45 line-through' : 'font-semibold'}">
+              ${esc(cleanTitle || ev.title)}
             </div>
           `;
         }).join('');
 
-        const moreCount = dayEvents.length - 3;
+        const moreCount = dayEvents.length - maxVisible;
 
         cellsHtml += `
           <div
             data-cal-date="${dateStr}"
-            class="cal-cell p-1 sm:p-2 transition cursor-pointer flex flex-col justify-between gap-1 ${
+            class="cal-cell p-1 sm:p-1.5 transition cursor-pointer flex flex-col justify-between gap-1 ${
               isSelected
                 ? 'bg-indigo-50/70 ring-2 ring-inset ring-slate-900'
                 : 'hover:bg-slate-50/90'
             }"
           >
             <div class="flex items-center justify-between">
-              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+              <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-bold flex items-center justify-center ${
                 isSelected
                   ? 'bg-slate-900 text-white'
                   : isToday
@@ -1510,17 +1712,12 @@ function doPost(e) {
               }">
                 ${day}
               </span>
-              ${dayEvents.length > 0 ? `
-                <span class="text-[10px] font-medium text-slate-400 hidden sm:inline">
-                  ${dayEvents.filter(x => x.completed).length}/${dayEvents.length}
-                </span>
-              ` : ''}
             </div>
 
-            <div class="space-y-1 overflow-hidden">
+            <div class="space-y-[2px] overflow-hidden">
               ${visibleBadges}
               ${moreCount > 0 ? `
-                <div class="text-[10px] font-semibold text-slate-500 pl-1">
+                <div class="text-[10px] font-bold text-slate-500 pl-0.5 leading-tight">
                   +${moreCount} 項
                 </div>
               ` : ''}
@@ -1533,7 +1730,7 @@ function doPost(e) {
       const remainder = totalCells % 7;
       if (remainder !== 0) {
         for (let i = 0; i < 7 - remainder; i++) {
-          cellsHtml += `<div class="cal-cell bg-slate-50/50 p-1.5"></div>`;
+          cellsHtml += `<div class="cal-cell bg-slate-50/50 p-1"></div>`;
         }
       }
 
@@ -1553,15 +1750,15 @@ function doPost(e) {
           <button
             type="button"
             data-strip-date="${dStr}"
-            class="py-1.5 rounded-xl flex flex-col items-center justify-center transition cursor-pointer active:scale-95 ${
+            class="py-1 rounded-lg flex flex-col items-center justify-center transition cursor-pointer active:scale-95 ${
               isSel
                 ? 'bg-white text-slate-900 font-extrabold shadow-xs'
                 : 'bg-white/5 hover:bg-white/15 text-slate-200'
             }"
           >
-            <span class="text-[10px] opacity-75">${dayLabels[idx]}</span>
-            <span class="text-xs sm:text-sm leading-tight">${dayNum}</span>
-            <span class="w-1 h-1 rounded-full mt-0.5 ${hasEvents ? (isSel ? 'bg-indigo-600' : 'bg-emerald-400') : 'bg-transparent'}"></span>
+            <span class="text-[9px] opacity-75 leading-none">${dayLabels[idx]}</span>
+            <span class="text-xs leading-tight mt-0.5">${dayNum}</span>
+            <span class="w-1 h-1 rounded-full ${hasEvents ? (isSel ? 'bg-indigo-600' : 'bg-emerald-400') : 'bg-transparent'}"></span>
           </button>
         `;
       }).join('');
@@ -1582,9 +1779,9 @@ function doPost(e) {
 
       if (dayEvents.length === 0) {
         listContainer.innerHTML = `
-          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 space-y-2">
-            <p class="text-sm font-semibold text-slate-600">這一天目前沒有排定行程</p>
-            <p class="text-xs text-slate-400">可點擊上方「整天日型模板」一鍵填入時段，或按「＋ 排入行程」</p>
+          <div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 space-y-1.5">
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">這一天目前沒有排定行程</p>
+            <p class="text-[11px] text-slate-400">可點擊上方「整天日型模板」一鍵填入時段，或按「＋ 排入行程」</p>
           </div>
         `;
         return;
@@ -1597,12 +1794,12 @@ function doPost(e) {
         const rangeBadge = isMulti ? `（區間：${ev.date.slice(5)} ～ ${ev.endDate.slice(5)}）` : '';
 
         return `
-          <div class="group rounded-xl border transition p-3.5 sm:p-4 ${
+          <div class="group rounded-xl border transition p-3 ${
             ev.completed
               ? 'bg-slate-50/80 border-slate-200/70'
               : `bg-white ${cat.border} hover:shadow-xs`
           }">
-            <div class="flex items-start gap-3">
+            <div class="flex items-start gap-2.5">
               <div class="pt-0.5">
                 <input
                   type="checkbox"
@@ -1613,9 +1810,9 @@ function doPost(e) {
                 />
               </div>
 
-              <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1.5">
+              <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cat.badgeBg} ${cat.badgeText} ${cat.border}">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${cat.badgeBg} ${cat.badgeText} ${cat.border}">
                     <span>${esc(cat.emoji)}</span>
                     <span>${esc(cat.label)}</span>
                   </span>
@@ -1624,19 +1821,19 @@ function doPost(e) {
                   </span>
                 </div>
 
-                <h4 class="text-sm font-bold leading-snug ${ev.completed ? 'line-through text-slate-400' : 'text-ink group-hover:text-indigo-700 transition'}">
-                  ${esc(ev.title)} <span class="text-xs font-medium text-sky-600">${esc(rangeBadge)}</span>
+                <h4 class="text-xs sm:text-sm font-bold leading-snug ${ev.completed ? 'line-through text-slate-400' : 'text-ink group-hover:text-indigo-700 transition'}">
+                  ${esc(ev.title)} <span class="text-[11px] font-medium text-sky-600">${esc(rangeBadge)}</span>
                 </h4>
 
                 ${ev.note ? `
-                  <p class="text-xs text-slateSub leading-relaxed">
+                  <p class="text-[11px] text-slateSub leading-relaxed">
                     ${esc(ev.note)}
                   </p>
                 ` : ''}
 
-                <div class="pt-1.5 flex items-center gap-3 text-xs text-slate-500">
+                <div class="pt-1 flex items-center gap-2.5 text-[11px] text-slate-500">
                   <span class="font-medium text-indigo-600">✎ 編輯</span>
-                  <button type="button" data-quick-postpone="${ev.id}" class="quick-postpone-btn px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition cursor-pointer">
+                  <button type="button" data-quick-postpone="${ev.id}" class="quick-postpone-btn px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition cursor-pointer">
                     順延至明天
                   </button>
                 </div>
@@ -1925,6 +2122,52 @@ function doPost(e) {
     }
 
     function setupEvents() {
+      let lastEffectiveMode = getEffectiveLayoutMode();
+      window.addEventListener('resize', () => {
+        const currentEffectiveMode = getEffectiveLayoutMode();
+        if (appState.layoutMode === 'auto' && currentEffectiveMode !== lastEffectiveMode) {
+          lastEffectiveMode = currentEffectiveMode;
+          applyLayoutMode(true);
+          renderTopDashboard();
+          renderWeeklyAudit();
+        } else {
+          applyLayoutMode(false);
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('toggleLayoutModeBtn')?.addEventListener('click', () => {
+        const current = getEffectiveLayoutMode();
+        appState.layoutMode = current === 'desktop' ? 'compact' : 'desktop';
+        lastEffectiveMode = getEffectiveLayoutMode();
+        applyLayoutMode(true);
+        renderTopDashboard();
+        renderWeeklyAudit();
+      });
+
+      document.getElementById('slimPaceBanner').addEventListener('click', () => {
+        appState.dashboardOpen = true;
+        renderTopDashboard();
+        document.getElementById('dashboardSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('jumpDashboardBtn').addEventListener('click', () => {
+        appState.dashboardOpen = true;
+        renderTopDashboard();
+        document.getElementById('dashboardSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('jumpWeeklyAuditBtn').addEventListener('click', () => {
+        appState.weeklyAuditOpen = true;
+        renderWeeklyAudit();
+        document.getElementById('weeklyAuditSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.getElementById('toggleDashboardBtn').addEventListener('click', () => {
+        appState.dashboardOpen = !appState.dashboardOpen;
+        renderTopDashboard();
+      });
+
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
         if (appState.currentMonth === 0) {
           appState.currentMonth = 11;
@@ -2003,7 +2246,11 @@ function doPost(e) {
         renderAll();
       });
 
-      // 整天日型模板套用與管理
+      document.getElementById('toggleDayModeBarBtn').addEventListener('click', () => {
+        appState.dayModeBarOpen = !appState.dayModeBarOpen;
+        renderDayModeButtons();
+      });
+
       document.getElementById('dayModeButtonsList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-day-mode-idx]');
         if (!btn) return;
@@ -2093,7 +2340,6 @@ function doPost(e) {
         renderDayModeListInModal();
       });
 
-      // 類別管理 Modal
       const catModal = document.getElementById('categoryModal');
       const closeCatModal = () => {
         catModal.classList.add('hidden');
@@ -2612,6 +2858,7 @@ function doPost(e) {
 
     window.addEventListener('DOMContentLoaded', () => {
       loadAppState();
+      applyLayoutMode(true);
       renderAll();
       setupEvents();
       if (gasWebAppUrl) {
