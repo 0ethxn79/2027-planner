@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v12</title>
+  <title>2027備考行事曆 v13</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -31,12 +31,36 @@
         min-height: 100px;
       }
     }
+    :root {
+      --app-bg: #f6f8fb;
+      --app-card: #ffffff;
+      --app-primary: #4f46e5;
+      --app-primary-hover: #4338ca;
+      --app-primary-soft: #eef2ff;
+      --app-header-from: #0f172a;
+      --app-header-to: #1e1b4b;
+    }
+    body {
+      background-color: var(--app-bg) !important;
+    }
     .chk-box {
       width: 16px;
       height: 16px;
-      accent-color: #4f46e5;
+      accent-color: var(--app-primary);
       cursor: pointer;
       flex-shrink: 0;
+    }
+    .theme-primary-btn {
+      background-color: var(--app-primary) !important;
+    }
+    .theme-primary-btn:hover {
+      background-color: var(--app-primary-hover) !important;
+    }
+    .theme-panel-header {
+      background: linear-gradient(135deg, var(--app-header-from) 0%, var(--app-header-to) 100%) !important;
+    }
+    .theme-card-surface {
+      background-color: var(--app-card) !important;
     }
   </style>
 </head>
@@ -52,7 +76,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v12</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v13</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -65,9 +89,46 @@
         <button type="button" id="syncNowBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
           立即同步
         </button>
-        <button type="button" id="openNewEventBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+        <button type="button" id="openNewEventBtn" class="theme-primary-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
           ＋ 新增行程
         </button>
+
+        <!-- 右上角小齒輪設定選單 -->
+        <div class="relative" id="gearMenuWrapper">
+          <button type="button" id="gearMenuToggleBtn" class="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 flex items-center justify-center transition cursor-pointer" title="更多設定、資料備份與外觀配色" aria-label="設定選單">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <div id="gearDropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-200/90 py-1.5 z-50 text-xs">
+            <div class="px-3 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400">
+              ⚙️ 外觀與系統設定
+            </div>
+            <button type="button" id="openThemeModalBtn" class="w-full px-3.5 py-2.5 text-left font-semibold text-indigo-700 hover:bg-indigo-50/80 flex items-center justify-between transition cursor-pointer">
+              <span>🎨 自定義行事曆配色</span>
+              <span id="gearThemeDot" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: var(--app-primary);"></span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <div class="px-3 py-1 text-[11px] font-bold text-slate-400">
+              📦 資料匯出與管理
+            </div>
+            <button type="button" id="exportCsvBtn" class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition cursor-pointer">
+              <span>📄</span><span>匯出 CSV（Google 日曆）</span>
+            </button>
+            <button type="button" id="exportJsonBtn" class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition cursor-pointer">
+              <span>💾</span><span>備份 JSON 檔案</span>
+            </button>
+            <button type="button" id="importJsonBtn" class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition cursor-pointer">
+              <span>📥</span><span>匯入 JSON 備份</span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" id="openResetModalBtn" class="w-full px-3.5 py-2 text-left font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition cursor-pointer">
+              <span>🔄</span><span>重載完整預設範本</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -99,19 +160,7 @@
       <button type="button" id="openPrepModalBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
         📚 參考書 ＆ 約課
       </button>
-      <button type="button" id="exportCsvBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        匯出 CSV
-      </button>
-      <button type="button" id="exportJsonBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        備份 JSON
-      </button>
-      <button type="button" id="importJsonBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        匯入 JSON
-      </button>
       <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-      <button type="button" id="openResetModalBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 text-rose-600 border border-rose-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        重載範本
-      </button>
     </div>
   </div>
 
@@ -146,7 +195,7 @@
     </section>
 
     <!-- 本週進度核對與運動檢核 -->
-    <section id="weeklyAuditSection" class="order-2 bg-white rounded-2xl border border-slate-200/85 p-3.5 sm:p-4 shadow-2xs space-y-3">
+    <section id="weeklyAuditSection" class="order-2 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3.5 sm:p-4 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="text-xs sm:text-sm font-extrabold text-ink">📊 本週進度核對與運動檢核</h2>
@@ -165,7 +214,7 @@
     </section>
 
     <!-- 分類篩選列 -->
-    <section id="categoryFilterSection" class="order-3 bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
+    <section id="categoryFilterSection" class="order-3 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0"></div>
         <div class="flex items-center gap-2 shrink-0">
@@ -187,7 +236,7 @@
     <div id="coreDualViewSection" class="order-4 grid grid-cols-12 gap-4 items-start">
 
       <!-- 左側月曆 -->
-      <section class="col-span-7 bg-white rounded-2xl border border-slate-200/85 shadow-2xs overflow-hidden">
+      <section class="col-span-7 theme-card-surface bg-white rounded-2xl border border-slate-200/85 shadow-2xs overflow-hidden">
         <div class="px-3.5 sm:px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/40">
           <div class="flex items-center gap-2">
             <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 font-bold cursor-pointer transition" aria-label="上個月">
@@ -217,8 +266,8 @@
       </section>
 
       <!-- 右側當日行程與整天日型模板 -->
-      <aside id="dayDetailPanel" class="col-span-5 bg-white rounded-2xl border border-slate-200/85 shadow-2xs overflow-hidden">
-        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-3.5 sm:p-4 space-y-3">
+      <aside id="dayDetailPanel" class="col-span-5 theme-card-surface bg-white rounded-2xl border border-slate-200/85 shadow-2xs overflow-hidden">
+        <div class="theme-panel-header bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-3.5 sm:p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <button type="button" id="prevDayMobileBtn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold cursor-pointer transition" aria-label="前一天">
@@ -878,6 +927,110 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- 自定義行事曆配色 Modal -->
+  <div id="themeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink">🎨 自定義行事曆整體配色</h3>
+          <p class="text-xs text-slateSub">選擇預設主題風格，或自由調整背景、卡片與強調色</p>
+        </div>
+        <button type="button" id="closeThemeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <span class="block text-xs font-bold text-slate-700">✨ 一鍵套用推薦主題：</span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themePresetGrid">
+          <button type="button" data-theme-preset="indigo" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-indigo-600 shrink-0 ring-1 ring-black/10"></span>
+            <span>經典靛藍</span>
+          </button>
+          <button type="button" data-theme-preset="sakura" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-rose-400 bg-rose-50/50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-rose-500 shrink-0 ring-1 ring-black/10"></span>
+            <span>日系櫻粉</span>
+          </button>
+          <button type="button" data-theme-preset="matcha" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-emerald-400 bg-emerald-50/50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-emerald-600 shrink-0 ring-1 ring-black/10"></span>
+            <span>京都抹茶</span>
+          </button>
+          <button type="button" data-theme-preset="ocean" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-sky-400 bg-sky-50/50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-sky-600 shrink-0 ring-1 ring-black/10"></span>
+            <span>晴空海藍</span>
+          </button>
+          <button type="button" data-theme-preset="latte" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-amber-400 bg-amber-50/50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-amber-600 shrink-0 ring-1 ring-black/10"></span>
+            <span>暖陽拿鐵</span>
+          </button>
+          <button type="button" data-theme-preset="lavender" class="theme-preset-btn flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-violet-400 bg-violet-50/50 text-xs font-semibold text-slate-700 cursor-pointer transition">
+            <span class="w-4 h-4 rounded-full bg-violet-600 shrink-0 ring-1 ring-black/10"></span>
+            <span>薰衣草紫</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+        <span class="block text-xs font-bold text-slate-800">🎛️ 細部自定義調色盤（即時預覽）：</span>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-700">頁面整體背景色</div>
+            <div class="text-[11px] text-slate-400">底色畫布（預設 #F6F8FB）</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="themeBgHexLabel" class="text-[11px] font-mono text-slate-500">#F6F8FB</span>
+            <input type="color" id="themeBgColorInput" value="#f6f8fb" class="w-8 h-7 rounded border border-slate-300 bg-white cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-700">卡片區塊底色</div>
+            <div class="text-[11px] text-slate-400">月曆與儀表板區塊（預設 #FFFFFF）</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="themeCardHexLabel" class="text-[11px] font-mono text-slate-500">#FFFFFF</span>
+            <input type="color" id="themeCardColorInput" value="#ffffff" class="w-8 h-7 rounded border border-slate-300 bg-white cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-700">主題強調色（按鈕／選取框）</div>
+            <div class="text-[11px] text-slate-400">新增按鈕、今日標記與外框（預設 #4F46E5）</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="themePrimaryHexLabel" class="text-[11px] font-mono text-slate-500">#4F46E5</span>
+            <input type="color" id="themePrimaryColorInput" value="#4f46e5" class="w-8 h-7 rounded border border-slate-300 bg-white cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-slate-700">右側當日看板頂部底色</div>
+            <div class="text-[11px] text-slate-400">右側日期標題區塊（預設 #0F172A）</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="themeHeaderHexLabel" class="text-[11px] font-mono text-slate-500">#0F172A</span>
+            <input type="color" id="themeHeaderColorInput" value="#0f172a" class="w-8 h-7 rounded border border-slate-300 bg-white cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" id="resetDefaultThemeBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          恢復預設配色
+        </button>
+        <button type="button" id="saveAndCloseThemeBtn" class="theme-primary-btn px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+          完成並套用
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 重載預設範本確認 Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
@@ -977,6 +1130,22 @@ function doPost(e) {
       { id: 'bk-6', title: '117年 導遊領隊評量測驗《觀光法規＋觀光資源概要＋日語歷屆試題》', owned: false }
     ];
 
+    const DEFAULT_THEME_CONFIG = {
+      bg: '#f6f8fb',
+      card: '#ffffff',
+      primary: '#4f46e5',
+      header: '#0f172a'
+    };
+
+    const THEME_PRESETS = {
+      indigo: { bg: '#f6f8fb', card: '#ffffff', primary: '#4f46e5', header: '#0f172a' },
+      sakura: { bg: '#fff5f7', card: '#ffffff', primary: '#e11d48', header: '#4c0519' },
+      matcha: { bg: '#f3f8f4', card: '#ffffff', primary: '#059669', header: '#064e3b' },
+      ocean: { bg: '#f0f8ff', card: '#ffffff', primary: '#0284c7', header: '#0c4a6e' },
+      latte: { bg: '#fbf7f2', card: '#ffffff', primary: '#d97706', header: '#451a03' },
+      lavender: { bg: '#f7f4ff', card: '#ffffff', primary: '#7c3aed', header: '#2e1065' }
+    };
+
     const DEFAULT_TRAVEL_TODOS = [
       { id: 'tr-1', title: '確認護照效期超過 6 個月（出發前 2 個月檢查）', done: true },
       { id: 'tr-2', title: '預訂廣島＆關西廣域周遊券 / 票券比價', done: false },
@@ -1070,6 +1239,7 @@ function doPost(e) {
       milestones: [],
       books: [],
       travelTodos: [],
+      themeConfig: { ...DEFAULT_THEME_CONFIG },
       updatedAt: '',
       lastCloudSyncAt: ''
     };
@@ -1186,6 +1356,9 @@ function doPost(e) {
               : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
             appState.examAlertLeadDays = Number(parsed.examAlertLeadDays) || 14;
+            if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
+              appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...parsed.themeConfig };
+            }
             appState.updatedAt = parsed.updatedAt || '';
             appState.lastCloudSyncAt = parsed.lastCloudSyncAt || '';
             return;
@@ -1201,6 +1374,7 @@ function doPost(e) {
       appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
       appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
       appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+      appState.themeConfig = { ...DEFAULT_THEME_CONFIG };
     }
 
     function formatDisplayTimestamp(isoStr) {
@@ -1242,6 +1416,7 @@ function doPost(e) {
         travelTodos: appState.travelTodos,
         weeklyTargetHours: appState.weeklyTargetHours,
         examAlertLeadDays: appState.examAlertLeadDays,
+        themeConfig: appState.themeConfig,
         updatedAt: appState.updatedAt,
         lastCloudSyncAt: appState.lastCloudSyncAt
       };
@@ -1320,6 +1495,10 @@ function doPost(e) {
           }
           if (data.examAlertLeadDays) {
             appState.examAlertLeadDays = Number(data.examAlertLeadDays);
+          }
+          if (data.themeConfig && typeof data.themeConfig === 'object') {
+            appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...data.themeConfig };
+            applyCustomTheme(false);
           }
           appState.lastCloudSyncAt = new Date().toISOString();
           saveAppState(true);
@@ -2100,22 +2279,31 @@ function doPost(e) {
 
         const moreCount = dayEvents.length - maxVisible;
 
+        const pColor = (appState.themeConfig && isValidHexColor(appState.themeConfig.primary)) ? appState.themeConfig.primary : '#4f46e5';
+        const cellSelectStyle = isSelected
+          ? `style="background-color: ${pColor}14; box-shadow: inset 0 0 0 2px ${pColor};"`
+          : '';
+        const dayBadgeStyle = isSelected
+          ? `style="background-color: ${pColor}; color: #ffffff;"`
+          : isToday
+            ? `style="background-color: ${pColor}CC; color: #ffffff;"`
+            : '';
+
         cellsHtml += `
           <div
             data-cal-date="${dateStr}"
+            ${cellSelectStyle}
             class="cal-cell p-1 sm:p-1.5 transition cursor-pointer flex flex-col justify-between gap-1 ${
               isSelected
-                ? 'bg-indigo-50/75 ring-2 ring-inset ring-indigo-600'
+                ? ''
                 : 'hover:bg-slate-50/90'
             }"
           >
             <div class="flex items-center justify-between">
-              <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-bold flex items-center justify-center ${
-                isSelected
-                  ? 'bg-slate-900 text-white'
-                  : isToday
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-700'
+              <span ${dayBadgeStyle} class="w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-bold flex items-center justify-center ${
+                isSelected || isToday
+                  ? 'text-white'
+                  : 'text-slate-700'
               }">
                 ${day}
               </span>
@@ -2397,6 +2585,58 @@ function doPost(e) {
       `).join('');
     }
 
+    function adjustHexBrightness(hex, amount) {
+      if (!isValidHexColor(hex)) return hex;
+      const num = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function applyCustomTheme(syncInputs = true) {
+      const cfg = { ...DEFAULT_THEME_CONFIG, ...(appState.themeConfig || {}) };
+      const bg = isValidHexColor(cfg.bg) ? cfg.bg : DEFAULT_THEME_CONFIG.bg;
+      const card = isValidHexColor(cfg.card) ? cfg.card : DEFAULT_THEME_CONFIG.card;
+      const primary = isValidHexColor(cfg.primary) ? cfg.primary : DEFAULT_THEME_CONFIG.primary;
+      const header = isValidHexColor(cfg.header) ? cfg.header : DEFAULT_THEME_CONFIG.header;
+
+      const root = document.documentElement;
+      root.style.setProperty('--app-bg', bg);
+      root.style.setProperty('--app-card', card);
+      root.style.setProperty('--app-primary', primary);
+      root.style.setProperty('--app-primary-hover', adjustHexBrightness(primary, -18));
+      root.style.setProperty('--app-header-from', header);
+      root.style.setProperty('--app-header-to', adjustHexBrightness(header, 16));
+
+      document.querySelectorAll('#topDashboardGrid > div').forEach(cardEl => {
+        cardEl.style.backgroundColor = card;
+      });
+
+      const gearDot = document.getElementById('gearThemeDot');
+      if (gearDot) gearDot.style.backgroundColor = primary;
+
+      if (syncInputs) {
+        const bgInp = document.getElementById('themeBgColorInput');
+        const cardInp = document.getElementById('themeCardColorInput');
+        const priInp = document.getElementById('themePrimaryColorInput');
+        const hdrInp = document.getElementById('themeHeaderColorInput');
+        if (bgInp) bgInp.value = bg;
+        if (cardInp) cardInp.value = card;
+        if (priInp) priInp.value = primary;
+        if (hdrInp) hdrInp.value = header;
+
+        const bgLbl = document.getElementById('themeBgHexLabel');
+        const cardLbl = document.getElementById('themeCardHexLabel');
+        const priLbl = document.getElementById('themePrimaryHexLabel');
+        const hdrLbl = document.getElementById('themeHeaderHexLabel');
+        if (bgLbl) bgLbl.textContent = bg.toUpperCase();
+        if (cardLbl) cardLbl.textContent = card.toUpperCase();
+        if (priLbl) priLbl.textContent = primary.toUpperCase();
+        if (hdrLbl) hdrLbl.textContent = header.toUpperCase();
+      }
+    }
+
     function renderAll() {
       renderTopDashboard();
       renderWeeklyAudit();
@@ -2405,6 +2645,7 @@ function doPost(e) {
       renderCalendar();
       renderDayTimeline();
       updateSyncTimestampDisplays();
+      applyCustomTheme(false);
     }
 
     function applyFullDayModeByIndex(modeIdx) {
@@ -2689,6 +2930,84 @@ function doPost(e) {
 
     function setupEvents() {
       initAll24hTimePickers();
+
+      // 右上角小齒輪下拉選單開關
+      const gearBtn = document.getElementById('gearMenuToggleBtn');
+      const gearMenu = document.getElementById('gearDropdownMenu');
+      const closeGearMenu = () => gearMenu?.classList.add('hidden');
+
+      gearBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        gearMenu?.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#gearMenuWrapper')) {
+          closeGearMenu();
+        }
+      });
+
+      gearMenu?.addEventListener('click', () => {
+        closeGearMenu();
+      });
+
+      // 自定義行事曆配色 Modal
+      const openThemeModal = () => {
+        applyCustomTheme(true);
+        const m = document.getElementById('themeModal');
+        m?.classList.remove('hidden');
+        m?.classList.add('flex');
+      };
+      const closeThemeModal = () => {
+        const m = document.getElementById('themeModal');
+        m?.classList.add('hidden');
+        m?.classList.remove('flex');
+      };
+
+      document.getElementById('openThemeModalBtn')?.addEventListener('click', openThemeModal);
+      document.getElementById('closeThemeModalBtn')?.addEventListener('click', closeThemeModal);
+      document.getElementById('saveAndCloseThemeBtn')?.addEventListener('click', () => {
+        saveAppState();
+        renderAll();
+        closeThemeModal();
+        showToast('已套用並儲存自定義行事曆配色！');
+      });
+
+      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-theme-preset');
+          if (key && THEME_PRESETS[key]) {
+            appState.themeConfig = { ...THEME_PRESETS[key] };
+            applyCustomTheme(true);
+            renderCalendar();
+            saveAppState();
+            showToast('已切換主題配色');
+          }
+        });
+      });
+
+      const bindColorPicker = (inputId, configKey, labelId) => {
+        document.getElementById(inputId)?.addEventListener('input', (e) => {
+          const val = e.target.value;
+          appState.themeConfig[configKey] = val;
+          const lbl = document.getElementById(labelId);
+          if (lbl) lbl.textContent = val.toUpperCase();
+          applyCustomTheme(false);
+          if (configKey === 'primary') renderCalendar();
+        });
+      };
+      bindColorPicker('themeBgColorInput', 'bg', 'themeBgHexLabel');
+      bindColorPicker('themeCardColorInput', 'card', 'themeCardHexLabel');
+      bindColorPicker('themePrimaryColorInput', 'primary', 'themePrimaryHexLabel');
+      bindColorPicker('themeHeaderColorInput', 'header', 'themeHeaderHexLabel');
+
+      document.getElementById('resetDefaultThemeBtn')?.addEventListener('click', () => {
+        appState.themeConfig = { ...DEFAULT_THEME_CONFIG };
+        applyCustomTheme(true);
+        renderCalendar();
+        saveAppState();
+        showToast('已恢復預設配色');
+      });
 
       let lastEffectiveMode = getEffectiveLayoutMode();
       window.addEventListener('resize', () => {
@@ -3716,6 +4035,9 @@ function doPost(e) {
             if (Array.isArray(parsed.travelTodos)) appState.travelTodos = parsed.travelTodos;
             if (parsed.weeklyTargetHours) appState.weeklyTargetHours = Number(parsed.weeklyTargetHours);
             if (parsed.examAlertLeadDays) appState.examAlertLeadDays = Number(parsed.examAlertLeadDays);
+            if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
+              appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...parsed.themeConfig };
+            }
 
             saveAppState();
             renderAll();
@@ -3750,6 +4072,7 @@ function doPost(e) {
         appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
         appState.weeklyTargetHours = 8;
         appState.examAlertLeadDays = 14;
+        appState.themeConfig = { ...DEFAULT_THEME_CONFIG };
         appState.filterCategory = 'all';
         appState.selectedDate = '2026-12-12';
         appState.currentYear = 2026;
