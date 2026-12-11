@@ -2722,3 +2722,1058 @@ function doPost(e) {
       document.getElementById('quickAddCatInModalBtn')?.addEventListener('click', () => {
         const box = document.getElementById('inlineCategoryEditorBox');
         const isEdit = document.getElementById('inlineCatMode')?.value === 'edit';
+        if (!box.classList.contains('hidden') && !isEdit) {
+          closeInlineCategoryEditor();
+        } else {
+          openInlineCategoryEditor('create');
+        }
+      });
+
+      document.getElementById('quickEditSelectedCatBtn')?.addEventListener('click', () => {
+        const box = document.getElementById('inlineCategoryEditorBox');
+        const isEdit = document.getElementById('inlineCatMode')?.value === 'edit';
+        if (!box.classList.contains('hidden') && isEdit) {
+          closeInlineCategoryEditor();
+        } else {
+          openInlineCategoryEditor('edit');
+        }
+      });
+
+      document.getElementById('cancelInlineCatEditorBtn')?.addEventListener('click', closeInlineCategoryEditor);
+
+      document.getElementById('saveInlineCatBtn')?.addEventListener('click', () => {
+        const mode = document.getElementById('inlineCatMode')?.value || 'create';
+        const emoji = document.getElementById('inlineCatEmoji').value.trim() || '📌';
+        const label = document.getElementById('inlineCatLabel').value.trim();
+        const theme = document.getElementById('inlineCatTheme').value || 'indigo';
+
+        if (!label) {
+          showToast('請輸入分類名稱');
+          document.getElementById('inlineCatLabel').focus();
+          return;
+        }
+
+        if (mode === 'edit') {
+          const targetId = getSelectedModalCategoryId();
+          const cat = appState.categories.find(c => c.id === targetId);
+          if (cat) {
+            cat.emoji = emoji;
+            cat.label = label;
+            cat.theme = theme;
+            saveAppState();
+            renderModalCategoryRadios(cat.id);
+            renderCategoryFilters();
+            renderCalendar();
+            renderDayTimeline();
+            closeInlineCategoryEditor();
+            showToast(`已更新分類「${emoji} ${label}」`);
+          }
+        } else {
+          const newId = `cat-${Date.now()}`;
+          appState.categories.push({ id: newId, emoji, label, theme });
+          saveAppState();
+          renderModalCategoryRadios(newId);
+          renderCategoryFilters();
+          closeInlineCategoryEditor();
+          showToast(`已新增分類「${emoji} ${label}」`);
+        }
+      });
+
+      // 單筆行程自定義顏色
+      document.getElementById('useCustomEventColorChk')?.addEventListener('change', (e) => {
+        const picker = document.getElementById('eventCustomColorInput');
+        updateCustomColorUI(e.target.checked, picker.value);
+      });
+
+      document.getElementById('eventCustomColorInput')?.addEventListener('input', (e) => {
+        updateCustomColorUI(true, e.target.value);
+      });
+
+      document.querySelectorAll('.preset-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hex = btn.getAttribute('data-preset-hex');
+          if (hex) updateCustomColorUI(true, hex);
+        });
+      });
+
+      // 單項快速模板點擊與新增
+      document.getElementById('singleTplButtonsBar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.modal-tpl-btn');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-tpl-idx'));
+        if (!Number.isNaN(idx)) {
+          applyTemplateToForm(idx);
+          showToast('已套用單項快捷模板');
+        }
+      });
+
+      document.getElementById('openSingleTplManagerBtn')?.addEventListener('click', () => {
+        const box = document.getElementById('newSingleTplBox');
+        box?.classList.toggle('hidden');
+      });
+
+      document.getElementById('saveNewSingleTplBtn')?.addEventListener('click', () => {
+        const label = document.getElementById('newSingleTplLabel').value.trim();
+        const title = document.getElementById('newSingleTplTitle').value.trim();
+        if (!label || !title) {
+          showToast('請填寫按鈕名稱與行程標題');
+          return;
+        }
+        const start = get24hTimeValue('newSingleTplStart', '20:00');
+        const end = get24hTimeValue('newSingleTplEnd', '21:00');
+        const cat = getSelectedModalCategoryId();
+        appState.singleTemplates.push({
+          key: `custom-${Date.now()}`,
+          label,
+          cat,
+          title,
+          start,
+          end,
+          spanDays: 1,
+          note: ''
+        });
+        saveAppState();
+        renderSingleTemplateButtons();
+        document.getElementById('newSingleTplLabel').value = '';
+        document.getElementById('newSingleTplTitle').value = '';
+        document.getElementById('newSingleTplBox')?.classList.add('hidden');
+        showToast('已加入快捷列');
+      });
+
+      // 新增 / 編輯行程表單提交與操作
+      document.getElementById('openNewEventBtn')?.addEventListener('click', () => openEventModal(null));
+      document.getElementById('addEventForSelectedDayBtn')?.addEventListener('click', () => openEventModal(null));
+      document.getElementById('closeEventModalBtn')?.addEventListener('click', closeEventModal);
+      document.getElementById('cancelEventModalBtn')?.addEventListener('click', closeEventModal);
+
+      document.getElementById('eventForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editEventId').value.trim();
+        const category = getSelectedModalCategoryId();
+        const title = document.getElementById('eventTitleInput').value.trim();
+        const date = document.getElementById('eventDateInput').value;
+        let endDate = document.getElementById('eventEndDateInput').value || date;
+        if (endDate < date) endDate = date;
+        const start = get24hTimeValue('eventStart', '09:30');
+        const end = get24hTimeValue('eventEnd', '10:00');
+        const note = document.getElementById('eventNoteInput').value.trim();
+        const useCustom = document.getElementById('useCustomEventColorChk').checked;
+        const customHex = document.getElementById('eventCustomColorInput').value;
+        const customColor = useCustom && isValidHexColor(customHex) ? customHex : '';
+
+        if (!title || !date) {
+          showToast('請填寫行程標題與開始日期');
+          return;
+        }
+
+        if (editId) {
+          const target = appState.events.find(ev => ev.id === editId);
+          if (target) {
+            target.category = category;
+            target.title = title;
+            target.date = date;
+            target.endDate = endDate;
+            target.start = start;
+            target.end = end;
+            target.note = note;
+            target.customColor = customColor;
+          }
+          showToast('已更新行程內容');
+        } else {
+          appState.events.push({
+            id: `ev-${Date.now()}`,
+            date,
+            endDate,
+            start,
+            end,
+            category,
+            title,
+            note,
+            customColor,
+            completed: false
+          });
+          showToast('已新增行程');
+        }
+
+        appState.selectedDate = date;
+        const [yy, mm] = date.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+
+        saveAppState();
+        closeEventModal();
+        renderAll();
+      });
+
+      document.getElementById('postponeOneDayBtn')?.addEventListener('click', () => {
+        const editId = document.getElementById('editEventId').value.trim();
+        const target = appState.events.find(ev => ev.id === editId);
+        if (!target) return;
+        target.date = addDaysToDateStr(target.date, 1);
+        target.endDate = addDaysToDateStr(target.endDate || target.date, 1);
+        appState.selectedDate = target.date;
+        const [yy, mm] = target.date.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        saveAppState();
+        closeEventModal();
+        renderAll();
+        showToast(`已順延至 ${target.date}`);
+      });
+
+      document.getElementById('duplicateNextDayBtn')?.addEventListener('click', () => {
+        const editId = document.getElementById('editEventId').value.trim();
+        const target = appState.events.find(ev => ev.id === editId);
+        if (!target) return;
+        const nextStart = addDaysToDateStr(target.date, 1);
+        const nextEnd = addDaysToDateStr(target.endDate || target.date, 1);
+        appState.events.push({
+          ...target,
+          id: `dup-${Date.now()}`,
+          date: nextStart,
+          endDate: nextEnd,
+          completed: false
+        });
+        saveAppState();
+        closeEventModal();
+        renderAll();
+        showToast(`已複製到隔天 (${nextStart})`);
+      });
+
+      document.getElementById('deleteEventBtn')?.addEventListener('click', () => {
+        const editId = document.getElementById('editEventId').value.trim();
+        if (!editId) return;
+        appState.events = appState.events.filter(ev => ev.id !== editId);
+        saveAppState();
+        closeEventModal();
+        renderAll();
+        showToast('已刪除此行程');
+      });
+
+      // 月曆與日期切換
+      document.getElementById('prevMonthBtn')?.addEventListener('click', () => {
+        if (appState.currentMonth === 0) {
+          appState.currentMonth = 11;
+          appState.currentYear -= 1;
+        } else {
+          appState.currentMonth -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
+        if (appState.currentMonth === 11) {
+          appState.currentMonth = 0;
+          appState.currentYear += 1;
+        } else {
+          appState.currentMonth += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('jumpTodayBtn')?.addEventListener('click', () => {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        appState.currentYear = now.getFullYear();
+        appState.currentMonth = now.getMonth();
+        appState.selectedDate = todayStr;
+        renderAll();
+      });
+
+      document.getElementById('calendarGrid')?.addEventListener('click', (e) => {
+        const cell = e.target.closest('[data-cal-date]');
+        if (!cell) return;
+        appState.selectedDate = cell.getAttribute('data-cal-date');
+        renderAll();
+      });
+
+      document.getElementById('weekStripBar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-strip-date]');
+        if (!btn) return;
+        const dStr = btn.getAttribute('data-strip-date');
+        appState.selectedDate = dStr;
+        const [yy, mm] = dStr.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        renderAll();
+      });
+
+      document.getElementById('prevDayMobileBtn')?.addEventListener('click', () => {
+        const prev = addDaysToDateStr(appState.selectedDate, -1);
+        appState.selectedDate = prev;
+        const [yy, mm] = prev.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        renderAll();
+      });
+
+      document.getElementById('nextDayMobileBtn')?.addEventListener('click', () => {
+        const next = addDaysToDateStr(appState.selectedDate, 1);
+        appState.selectedDate = next;
+        const [yy, mm] = next.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        renderAll();
+      });
+
+      // 當日時間軸勾選完成、點擊編輯、快速順延
+      document.getElementById('dayTimelineList')?.addEventListener('change', (e) => {
+        const chk = e.target.closest('[data-toggle-id]');
+        if (!chk) return;
+        const id = chk.getAttribute('data-toggle-id');
+        const ev = appState.events.find(item => item.id === id);
+        if (ev) {
+          ev.completed = chk.checked;
+          saveAppState();
+          renderAll();
+          showToast(ev.completed ? '已完成項目！' : '已取消完成標記');
+        }
+      });
+
+      document.getElementById('dayTimelineList')?.addEventListener('click', (e) => {
+        const postponeBtn = e.target.closest('[data-quick-postpone]');
+        if (postponeBtn) {
+          e.stopPropagation();
+          const id = postponeBtn.getAttribute('data-quick-postpone');
+          const ev = appState.events.find(item => item.id === id);
+          if (ev) {
+            ev.date = addDaysToDateStr(ev.date, 1);
+            ev.endDate = addDaysToDateStr(ev.endDate || ev.date, 1);
+            saveAppState();
+            renderAll();
+            showToast(`已順延至 ${ev.date}`);
+          }
+          return;
+        }
+
+        const editTrigger = e.target.closest('[data-edit-id]');
+        if (editTrigger) {
+          const id = editTrigger.getAttribute('data-edit-id');
+          const ev = appState.events.find(item => item.id === id);
+          if (ev) openEventModal(ev);
+        }
+      });
+
+      // 分類篩選列
+      document.getElementById('categoryFilterBar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat-filter]');
+        if (!btn) return;
+        appState.filterCategory = btn.getAttribute('data-cat-filter') || 'all';
+        renderAll();
+      });
+
+      // 儀表板與本週核對收合 / 目標時數調整 / 里程碑管理
+      document.getElementById('toggleDashboardBtn')?.addEventListener('click', () => {
+        appState.dashboardOpen = !appState.dashboardOpen;
+        renderTopDashboard();
+      });
+
+      document.getElementById('slimPaceBanner')?.addEventListener('click', () => {
+        appState.dashboardOpen = true;
+        renderTopDashboard();
+        document.getElementById('dashboardSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('jumpDashboardBtn')?.addEventListener('click', () => {
+        appState.dashboardOpen = true;
+        renderTopDashboard();
+        document.getElementById('dashboardSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('toggleWeeklyAuditBtn')?.addEventListener('click', () => {
+        appState.weeklyAuditOpen = !appState.weeklyAuditOpen;
+        renderWeeklyAudit();
+      });
+
+      document.getElementById('jumpWeeklyAuditBtn')?.addEventListener('click', () => {
+        appState.weeklyAuditOpen = true;
+        renderWeeklyAudit();
+        document.getElementById('weeklyAuditSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('rolloverStudyBtn')?.addEventListener('click', rolloverUnfinishedStudyToNextFreeSlot);
+
+      document.getElementById('topDashboardGrid')?.addEventListener('click', (e) => {
+        if (e.target.closest('#editTargetHrsBtn')) {
+          const val = prompt('請輸入每週讀書目標時數（小時）：', String(appState.weeklyTargetHours || 8));
+          if (val !== null) {
+            const num = Number(val);
+            if (!Number.isNaN(num) && num > 0 && num <= 100) {
+              appState.weeklyTargetHours = num;
+              saveAppState();
+              renderTopDashboard();
+              showToast(`已更新每週目標為 ${num} 小時`);
+            } else {
+              showToast('請輸入 1 到 100 之間的有效數字');
+            }
+          }
+          return;
+        }
+        const card = e.target.closest('[data-milestone-idx]');
+        if (card) {
+          const idx = Number(card.getAttribute('data-milestone-idx'));
+          openMilestoneModal(idx, false);
+        }
+      });
+
+      document.getElementById('createNewMilestoneBtn')?.addEventListener('click', () => openMilestoneModal(0, true));
+      document.getElementById('closeMilestoneModalBtn')?.addEventListener('click', () => {
+        document.getElementById('milestoneModal').classList.add('hidden');
+        document.getElementById('milestoneModal').classList.remove('flex');
+      });
+      document.getElementById('cancelMilestoneModalBtn')?.addEventListener('click', () => {
+        document.getElementById('milestoneModal').classList.add('hidden');
+        document.getElementById('milestoneModal').classList.remove('flex');
+      });
+
+      document.getElementById('milestoneForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('editMilestoneIndex').value);
+        const title = document.getElementById('milestoneTitleInput').value.trim();
+        const date = document.getElementById('milestoneDateInput').value;
+        const sub = document.getElementById('milestoneSubInput').value.trim();
+        if (!title || !date) return;
+
+        if (idx === -1) {
+          appState.milestones.push({ title, date, sub });
+          showToast('已新增目標里程碑');
+        } else if (appState.milestones[idx]) {
+          appState.milestones[idx] = { title, date, sub };
+          showToast('已更新目標里程碑');
+        }
+        saveAppState();
+        renderTopDashboard();
+        document.getElementById('milestoneModal').classList.add('hidden');
+        document.getElementById('milestoneModal').classList.remove('flex');
+      });
+
+      document.getElementById('deleteMilestoneBtn')?.addEventListener('click', () => {
+        const idx = Number(document.getElementById('editMilestoneIndex').value);
+        if (idx >= 0 && appState.milestones.length > 1) {
+          appState.milestones.splice(idx, 1);
+          saveAppState();
+          renderTopDashboard();
+          document.getElementById('milestoneModal').classList.add('hidden');
+          document.getElementById('milestoneModal').classList.remove('flex');
+          showToast('已刪除此里程碑');
+        }
+      });
+
+      // 整天日型模板套用與管理
+      document.getElementById('toggleDayModeBarBtn')?.addEventListener('click', () => {
+        appState.dayModeBarOpen = !appState.dayModeBarOpen;
+        renderDayModeButtons();
+      });
+
+      document.getElementById('dayModeButtonsList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-day-mode-idx]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-day-mode-idx'));
+        applyFullDayModeByIndex(idx);
+      });
+
+      document.getElementById('openDayModeManagerBtn')?.addEventListener('click', () => {
+        loadDayModeIntoEditor(0, false);
+        const m = document.getElementById('dayModeModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('closeDayModeModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('dayModeModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('dayModeListContainer')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-mode-idx]');
+        if (!btn) return;
+        loadDayModeIntoEditor(Number(btn.getAttribute('data-edit-mode-idx')), false);
+      });
+
+      document.getElementById('newDayModeBtn')?.addEventListener('click', () => loadDayModeIntoEditor(0, true));
+
+      document.getElementById('addDayModeSlotBtn')?.addEventListener('click', () => {
+        const currentSlots = collectDayModeSlotsFromEditor();
+        currentSlots.push({
+          start: '14:00',
+          end: '15:00',
+          category: appState.categories[0]?.id || 'japanese',
+          title: '新時段行程',
+          note: ''
+        });
+        renderDayModeSlotsEditor(currentSlots);
+      });
+
+      document.getElementById('dayModeSlotsEditor')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-slot]');
+        if (!btn) return;
+        const removeIdx = Number(btn.getAttribute('data-remove-slot'));
+        const currentSlots = collectDayModeSlotsFromEditor();
+        currentSlots.splice(removeIdx, 1);
+        renderDayModeSlotsEditor(currentSlots);
+      });
+
+      document.getElementById('dayModeForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('editingDayModeIndex').value);
+        const label = document.getElementById('dayModeLabelInput').value.trim();
+        const hint = document.getElementById('dayModeHintInput').value.trim();
+        const slots = collectDayModeSlotsFromEditor();
+        if (!label) return;
+
+        if (idx === -1) {
+          appState.dayModes.push({ id: `dm-${Date.now()}`, label, hint, slots });
+          loadDayModeIntoEditor(appState.dayModes.length - 1, false);
+          showToast('已新增日型模板');
+        } else if (appState.dayModes[idx]) {
+          appState.dayModes[idx] = { ...appState.dayModes[idx], label, hint, slots };
+          loadDayModeIntoEditor(idx, false);
+          showToast('已儲存日型模板');
+        }
+        saveAppState();
+        renderDayModeButtons();
+      });
+
+      document.getElementById('deleteCurrentDayModeBtn')?.addEventListener('click', () => {
+        const idx = Number(document.getElementById('editingDayModeIndex').value);
+        if (idx >= 0 && appState.dayModes.length > 1) {
+          appState.dayModes.splice(idx, 1);
+          saveAppState();
+          renderDayModeButtons();
+          loadDayModeIntoEditor(0, false);
+          showToast('已刪除日型模板');
+        }
+      });
+
+      // 類別管理 Modal
+      document.getElementById('openCategoryManagerBtn')?.addEventListener('click', () => {
+        resetCategoryForm();
+        renderCategoryManagerList();
+        const m = document.getElementById('categoryModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('closeCategoryModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('categoryModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('resetCategoryFormBtn')?.addEventListener('click', resetCategoryForm);
+
+      document.getElementById('categoryForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingCategoryId').value.trim();
+        const emoji = document.getElementById('catEmojiInput').value.trim() || '📌';
+        const label = document.getElementById('catLabelInput').value.trim();
+        const theme = document.getElementById('catThemeSelect').value || 'slate';
+        if (!label) return;
+
+        if (editId) {
+          const cat = appState.categories.find(c => c.id === editId);
+          if (cat) {
+            cat.emoji = emoji;
+            cat.label = label;
+            cat.theme = theme;
+          }
+          showToast('已更新分類');
+        } else {
+          appState.categories.push({ id: `cat-${Date.now()}`, emoji, label, theme });
+          showToast('已新增分類');
+        }
+        saveAppState();
+        resetCategoryForm();
+        renderCategoryManagerList();
+        renderAll();
+      });
+
+      document.getElementById('categoryManageList')?.addEventListener('click', (e) => {
+        const moveBtn = e.target.closest('[data-move-cat]');
+        if (moveBtn) {
+          const idx = Number(moveBtn.getAttribute('data-move-cat'));
+          const dir = Number(moveBtn.getAttribute('data-dir'));
+          const targetIdx = idx + dir;
+          if (targetIdx >= 0 && targetIdx < appState.categories.length) {
+            const [item] = appState.categories.splice(idx, 1);
+            appState.categories.splice(targetIdx, 0, item);
+            saveAppState();
+            renderCategoryManagerList();
+            renderCategoryFilters();
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-cat]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit-cat');
+          const cat = appState.categories.find(c => c.id === id);
+          if (cat) {
+            document.getElementById('editingCategoryId').value = cat.id;
+            document.getElementById('categoryFormTitle').textContent = `✎ 編輯分類：${cat.label}`;
+            document.getElementById('saveCategoryBtn').textContent = '儲存修改';
+            document.getElementById('catEmojiInput').value = cat.emoji;
+            document.getElementById('catLabelInput').value = cat.label;
+            document.getElementById('catThemeSelect').value = cat.theme || 'slate';
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-cat]');
+        if (delBtn && appState.categories.length > 1) {
+          const id = delBtn.getAttribute('data-del-cat');
+          const fallbackId = appState.categories.find(c => c.id !== id).id;
+          appState.events.forEach(ev => {
+            if (ev.category === id) ev.category = fallbackId;
+          });
+          appState.categories = appState.categories.filter(c => c.id !== id);
+          if (appState.filterCategory === id) appState.filterCategory = 'all';
+          saveAppState();
+          renderCategoryManagerList();
+          renderAll();
+          showToast('已刪除分類，原行程已自動歸入預設分類');
+        }
+      });
+
+      // 整週複製 / 批次排班 Modal
+      document.getElementById('openBatchShiftModalBtn')?.addEventListener('click', () => {
+        const weekDates = getWeekDates(appState.selectedDate);
+        document.getElementById('copySourceWeekBadge').textContent = `來源週：${weekDates[0]} ～ ${weekDates[6]}`;
+        document.getElementById('copyTargetWeekStartInput').value = addDaysToDateStr(weekDates[0], 7);
+        document.getElementById('batchStartDateInput').value = appState.selectedDate;
+        document.getElementById('batchEndDateInput').value = addDaysToDateStr(appState.selectedDate, 6);
+
+        const sel = document.getElementById('batchCategorySelect');
+        sel.innerHTML = appState.categories.map(c =>
+          `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.label)}</option>`
+        ).join('');
+
+        const m = document.getElementById('batchShiftModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('closeBatchShiftModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('batchShiftModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('executeCopyWeekBtn')?.addEventListener('click', () => {
+        const sourceWeek = getWeekDates(appState.selectedDate);
+        const targetAnchor = document.getElementById('copyTargetWeekStartInput').value;
+        if (!targetAnchor) {
+          showToast('請選擇目標週日期');
+          return;
+        }
+        const targetWeek = getWeekDates(targetAnchor);
+        if (sourceWeek[0] === targetWeek[0]) {
+          showToast('來源週與目標週相同，請選擇其他週次');
+          return;
+        }
+        const scope = document.getElementById('copyWeekScopeSelect').value;
+        const clearFirst = document.getElementById('copyClearTargetFirstChk').checked;
+
+        const matchScope = (ev) => {
+          if (ev.endDate && ev.endDate > ev.date) return false;
+          if (scope === 'work') return ev.category === 'work';
+          if (scope === 'work_sport') return ev.category === 'work' || ev.category === 'sport';
+          return true;
+        };
+
+        if (clearFirst) {
+          const targetSet = new Set(targetWeek);
+          appState.events = appState.events.filter(ev => !(targetSet.has(ev.date) && matchScope(ev)));
+        }
+
+        let copiedCount = 0;
+        for (let i = 0; i < 7; i++) {
+          const srcDate = sourceWeek[i];
+          const dstDate = targetWeek[i];
+          const dayItems = appState.events.filter(ev => ev.date === srcDate && matchScope(ev));
+          dayItems.forEach((ev, idx) => {
+            appState.events.push({
+              ...ev,
+              id: `wkcopy-${Date.now()}-${i}-${idx}`,
+              date: dstDate,
+              endDate: dstDate,
+              completed: false
+            });
+            copiedCount++;
+          });
+        }
+
+        appState.selectedDate = targetWeek[0];
+        const [yy, mm] = targetWeek[0].split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+
+        saveAppState();
+        renderAll();
+        document.getElementById('batchShiftModal').classList.add('hidden');
+        document.getElementById('batchShiftModal').classList.remove('flex');
+        showToast(`已複製 ${copiedCount} 筆行程至 ${targetWeek[0]} 當週`);
+      });
+
+      document.getElementById('batchCreateForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const startStr = document.getElementById('batchStartDateInput').value;
+        const endStr = document.getElementById('batchEndDateInput').value;
+        const category = document.getElementById('batchCategorySelect').value;
+        const title = document.getElementById('batchTitleInput').value.trim();
+        const start = get24hTimeValue('batchStart', '10:30');
+        const end = get24hTimeValue('batchEnd', '21:30');
+        const useColor = document.getElementById('batchUseCustomColorChk').checked;
+        const customColor = useColor ? document.getElementById('batchCustomColorInput').value : '';
+
+        const checkedDays = new Set(
+          Array.from(document.querySelectorAll('.batch-wd-chk:checked')).map(c => Number(c.value))
+        );
+
+        if (!startStr || !endStr || endStr < startStr || !title || checkedDays.size === 0) {
+          showToast('請確認日期區間、星期與標題皆已正確填寫');
+          return;
+        }
+
+        let cur = startStr;
+        let created = 0;
+        while (cur <= endStr && created < 366) {
+          const [y, m, d] = cur.split('-').map(Number);
+          const wd = new Date(y, m - 1, d).getDay();
+          if (checkedDays.has(wd)) {
+            appState.events.push({
+              id: `batch-${Date.now()}-${created}`,
+              date: cur,
+              endDate: cur,
+              start,
+              end,
+              category,
+              title,
+              note: '批次產生行程',
+              customColor,
+              completed: false
+            });
+            created++;
+          }
+          cur = addDaysToDateStr(cur, 1);
+        }
+
+        saveAppState();
+        renderAll();
+        document.getElementById('batchShiftModal').classList.add('hidden');
+        document.getElementById('batchShiftModal').classList.remove('flex');
+        showToast(`已批次產生 ${created} 筆行程`);
+      });
+
+      // 旅遊行前 Modal
+      document.getElementById('openTravelModalBtn')?.addEventListener('click', () => {
+        renderTravelModalContent();
+        const m = document.getElementById('travelModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('closeTravelModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('travelModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('quickAddTripEventBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('travelModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        openEventModal(null, 'travel');
+      });
+
+      document.getElementById('travelTodosChecklistContainer')?.addEventListener('change', (e) => {
+        const chk = e.target.closest('.travel-todo-chk');
+        if (!chk) return;
+        const idx = Number(chk.getAttribute('data-travel-todo-idx'));
+        if (appState.travelTodos[idx]) {
+          appState.travelTodos[idx].done = chk.checked;
+          saveAppState();
+          renderTravelModalContent();
+        }
+      });
+
+      document.getElementById('travelTodosChecklistContainer')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-travel-todo-btn');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-del-travel-todo'));
+        appState.travelTodos.splice(idx, 1);
+        saveAppState();
+        renderTravelModalContent();
+      });
+
+      document.getElementById('addTravelTodoForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newTravelTodoInput');
+        const title = input.value.trim();
+        if (!title) return;
+        appState.travelTodos.push({ id: `tr-${Date.now()}`, title, done: false });
+        input.value = '';
+        saveAppState();
+        renderTravelModalContent();
+      });
+
+      // 報名與考試提醒 Modal
+      const openExamAlertModal = () => {
+        renderExamAlertModalContent();
+        const m = document.getElementById('examAlertModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      };
+      document.getElementById('openExamAlertModalBtn')?.addEventListener('click', openExamAlertModal);
+      document.getElementById('bannerManageAlertBtn')?.addEventListener('click', openExamAlertModal);
+
+      document.getElementById('closeExamAlertModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('examAlertModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('examAlertLeadDaysSelect')?.addEventListener('change', (e) => {
+        appState.examAlertLeadDays = Number(e.target.value) || 14;
+        saveAppState();
+        renderUrgentExamBanner();
+        renderExamAlertModalContent();
+        showToast(`已設定提前 ${appState.examAlertLeadDays} 天預警`);
+      });
+
+      document.getElementById('quickAddImportantEventBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('examAlertModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        openEventModal(null, 'exam_reg');
+      });
+
+      document.getElementById('importantAlertsListContainer')?.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-jump-alert-date]');
+        if (!row) return;
+        const dateStr = row.getAttribute('data-jump-alert-date');
+        appState.selectedDate = dateStr;
+        const [yy, mm] = dateStr.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        const m = document.getElementById('examAlertModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        renderAll();
+      });
+
+      // 參考書與教練約課 Modal
+      document.getElementById('openPrepModalBtn')?.addEventListener('click', () => {
+        renderPrepModalContent();
+        const m = document.getElementById('prepModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('closePrepModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('prepModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('addCoachReminderBtn')?.addEventListener('click', () => {
+        appState.events.push({
+          id: `coach-${Date.now()}`,
+          date: appState.selectedDate,
+          endDate: appState.selectedDate,
+          start: '12:00',
+          end: '12:15',
+          category: 'sport',
+          title: '🥋 提醒跟教練約下週跆拳道課',
+          note: '確認下週休假日上課時段',
+          customColor: '',
+          completed: false
+        });
+        saveAppState();
+        renderPrepModalContent();
+        renderAll();
+        showToast(`已在 ${appState.selectedDate} 加入教練約課提醒`);
+      });
+
+      document.getElementById('booksChecklistContainer')?.addEventListener('change', (e) => {
+        const chk = e.target.closest('.book-chk');
+        if (!chk) return;
+        const idx = Number(chk.getAttribute('data-book-idx'));
+        if (appState.books[idx]) {
+          appState.books[idx].owned = chk.checked;
+          saveAppState();
+          renderPrepModalContent();
+        }
+      });
+
+      document.getElementById('booksChecklistContainer')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-book-btn');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-del-book'));
+        appState.books.splice(idx, 1);
+        saveAppState();
+        renderPrepModalContent();
+      });
+
+      document.getElementById('addBookForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newBookInput');
+        const title = input.value.trim();
+        if (!title) return;
+        appState.books.push({ id: `bk-${Date.now()}`, title, owned: false });
+        input.value = '';
+        saveAppState();
+        renderPrepModalContent();
+      });
+
+      // 雲端同步 Modal
+      const openCloudModal = () => {
+        document.getElementById('gasUrlInput').value = gasWebAppUrl || '';
+        updateSyncTimestampDisplays();
+        const m = document.getElementById('cloudModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      };
+      document.getElementById('openCloudModalBtn')?.addEventListener('click', openCloudModal);
+      document.getElementById('cloudStatusBadge')?.addEventListener('click', openCloudModal);
+
+      document.getElementById('closeCloudModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('cloudModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('syncNowBtn')?.addEventListener('click', () => pullFromCloud(true));
+
+      document.getElementById('saveGasUrlBtn')?.addEventListener('click', async () => {
+        const url = document.getElementById('gasUrlInput').value.trim();
+        if (!url) {
+          showToast('請輸入 GAS Web App URL');
+          return;
+        }
+        gasWebAppUrl = url;
+        localStorage.setItem(GAS_URL_KEY, url);
+        updateCloudBadge('syncing');
+        await pullFromCloud(true);
+      });
+
+      document.getElementById('pushCloudBtn')?.addEventListener('click', async () => {
+        const url = document.getElementById('gasUrlInput').value.trim() || gasWebAppUrl;
+        if (!url) {
+          showToast('請先輸入 GAS Web App URL');
+          return;
+        }
+        gasWebAppUrl = url;
+        localStorage.setItem(GAS_URL_KEY, url);
+        await pushToCloudSilent(buildSyncPayload(), true);
+      });
+
+      document.getElementById('disconnectGasBtn')?.addEventListener('click', () => {
+        gasWebAppUrl = '';
+        localStorage.removeItem(GAS_URL_KEY);
+        document.getElementById('gasUrlInput').value = '';
+        updateCloudBadge('idle');
+        showToast('已解除雲端綁定，切換為本機儲存');
+      });
+
+      document.getElementById('copyGasCodeBtn')?.addEventListener('click', () => {
+        const code = document.getElementById('gasCodeSnippet')?.textContent || '';
+        navigator.clipboard?.writeText(code).then(() => {
+          showToast('已複製 GAS 程式碼');
+        });
+      });
+
+      // 匯出 CSV / 備份 JSON / 匯入 JSON / 重載範本
+      document.getElementById('exportCsvBtn')?.addEventListener('click', exportGoogleCalendarCsv);
+      document.getElementById('exportJsonBtn')?.addEventListener('click', exportBackupJson);
+
+      document.getElementById('importJsonBtn')?.addEventListener('click', () => {
+        document.getElementById('importJsonInput')?.click();
+      });
+
+      document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target?.result || '{}'));
+            if (!Array.isArray(parsed.events)) {
+              showToast('JSON 格式不符，找不到行程資料');
+              return;
+            }
+            appState.events = parsed.events.map(item => ({
+              ...item,
+              endDate: item.endDate || item.date,
+              customColor: isValidHexColor(item.customColor) ? item.customColor : ''
+            }));
+            if (Array.isArray(parsed.categories) && parsed.categories.length > 0) appState.categories = parsed.categories;
+            if (Array.isArray(parsed.singleTemplates) && parsed.singleTemplates.length > 0) appState.singleTemplates = parsed.singleTemplates;
+            if (Array.isArray(parsed.dayModes) && parsed.dayModes.length > 0) appState.dayModes = parsed.dayModes;
+            if (Array.isArray(parsed.milestones) && parsed.milestones.length > 0) appState.milestones = parsed.milestones;
+            if (Array.isArray(parsed.books)) appState.books = parsed.books;
+            if (Array.isArray(parsed.travelTodos)) appState.travelTodos = parsed.travelTodos;
+            if (parsed.weeklyTargetHours) appState.weeklyTargetHours = Number(parsed.weeklyTargetHours);
+            if (parsed.examAlertLeadDays) appState.examAlertLeadDays = Number(parsed.examAlertLeadDays);
+
+            saveAppState();
+            renderAll();
+            showToast(`已成功匯入 ${appState.events.length} 筆行程！`);
+          } catch (err) {
+            showToast('匯入失敗：JSON 檔案解析錯誤');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('openResetModalBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('cancelResetBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('confirmResetBtn')?.addEventListener('click', () => {
+        appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
+        appState.singleTemplates = JSON.parse(JSON.stringify(DEFAULT_SINGLE_TEMPLATES));
+        appState.dayModes = JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
+        appState.events = buildDefaultEvents();
+        appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
+        appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+        appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+        appState.weeklyTargetHours = 8;
+        appState.examAlertLeadDays = 14;
+        appState.filterCategory = 'all';
+        appState.selectedDate = '2026-12-12';
+        appState.currentYear = 2026;
+        appState.currentMonth = 11;
+
+        saveAppState();
+        renderAll();
+        const m = document.getElementById('resetModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        showToast('已重新載入完整預設範本');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      setupEvents();
+      applyLayoutMode(true);
+      renderAll();
+      updateCloudBadge(gasWebAppUrl ? 'connected' : 'idle');
+      if (gasWebAppUrl) {
+        pullFromCloud(false);
+      }
+    });
+  </script>
+</body>
+</html>
