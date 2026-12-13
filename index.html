@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v13</title>
+  <title>2027備考行事曆 v14</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027備考" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -175,6 +182,16 @@
       </button>
     </div>
 
+    <!-- 同步衝突擱置橫幅：衝突未處理前常駐顯示，編輯只存本機、不重跳對話框 -->
+    <div id="syncConflictBanner" class="hidden rounded-2xl bg-amber-50/95 border border-amber-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+      <div id="syncConflictText" class="font-semibold text-amber-900"></div>
+      <div class="flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" id="conflictPullBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer transition">拉取雲端（取代本機）</button>
+        <button type="button" id="conflictBackupPullBtn" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 font-semibold cursor-pointer transition">先備份本機再拉取</button>
+        <button type="button" id="conflictForcePushBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer transition">強制上傳本機覆蓋雲端</button>
+      </div>
+    </div>
+
     <!-- 精簡版快覽列（手機／精簡版顯示） -->
     <div id="slimPaceBanner" class="hidden rounded-2xl bg-white border border-slate-200/90 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer hover:bg-slate-50 transition shadow-2xs">
       <div id="slimPaceContent" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
@@ -211,6 +228,7 @@
         </div>
       </div>
       <div id="weeklyAuditBody" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+      <div id="studyTrendBody" class="hidden"></div>
     </section>
 
     <!-- 分類篩選列 -->
@@ -824,7 +842,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-ink">☁️ Google Apps Script + Drive 雲端同步</h3>
-          <p class="text-xs text-slateSub">貼上你的 GAS 網頁應用程式網址，手機與電腦打開即自動雙向同步。資料存放在 Google Drive 檔案，每次寫入前自動備份上一版（保留最近 10 版）</p>
+          <p class="text-xs text-slateSub">貼上你的 GAS 網頁應用程式網址，手機與電腦打開即自動雙向同步。資料存放在 Google Drive 檔案，寫入前自動備份上一版（每小時最多備份一次、保留最近 10 版），並有版本衝突檢查</p>
         </div>
         <button type="button" id="closeCloudModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -862,6 +880,34 @@
         </div>
       </div>
 
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-800">🔔 重要事件提醒（頁面開啟時）</div>
+            <div id="notifyStatusText" class="text-[11px] text-slateSub mt-0.5">開啟後，打開 planner 時會提醒今日／明日的里程碑與報名類事件。</div>
+          </div>
+          <button type="button" id="toggleNotifyBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer shrink-0">開啟提醒</button>
+        </div>
+        <div class="border-t border-slate-200/80 pt-3 space-y-2">
+          <div class="font-bold text-slate-800">📱 新裝置快速綁定</div>
+          <p class="text-[11px] leading-relaxed">產生含 exec 網址與 Token 的綁定連結，新裝置開啟即自動綁定（網址列參數會立刻清除）。<span class="text-rose-600 font-semibold">連結等同密碼，請勿外流或傳給他人。</span></p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="genBindLinkBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">產生綁定連結與 QR</button>
+            <button type="button" id="copyBindLinkBtn" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer">複製連結</button>
+          </div>
+          <input type="text" id="bindLinkInput" readonly class="hidden w-full rounded-xl border border-slate-300 px-3 py-2 text-[11px] bg-white" />
+          <div id="bindQrWrap" class="hidden justify-center py-1"><canvas id="bindQrCanvas" width="180" height="180" class="rounded-lg border border-slate-200 bg-white"></canvas></div>
+          <p id="bindQrHint" class="hidden text-[11px] text-slateSub">用新裝置掃描 QR 或開啟連結即可綁定。</p>
+        </div>
+        <div class="border-t border-slate-200/80 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-800">📲 安裝到主畫面（離線可用）</div>
+            <div class="text-[11px] text-slateSub mt-0.5">安裝後可離線打開看本機行程；有網路時自動更新新版。</div>
+          </div>
+          <button type="button" id="installPwaBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer shrink-0">安裝 App</button>
+        </div>
+      </div>
+
       <div class="hidden md:block bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-800">📋 GAS 程式碼（Drive 版，含備份與 Token）：</span>
@@ -881,8 +927,11 @@
 //    不設定 PLANNER_TOKEN 則不驗證（舊行為，網址外流即可被讀寫）。
 // 3.「部署」→「管理部署作業」→ 編輯 → 版本選「新版本」→ 部署。
 //    存取權限維持「所有人」。exec 網址不會變，不需重新綁定。
-// 資料存在 Drive 檔案 2027-planner-data.json；每次寫入前自動備份
-// 上一版為 2027-planner-backup-時間.json，保留最近 10 版。
+// 資料存在 Drive 檔案 2027-planner-data.json；寫入前自動備份上一版為
+// 2027-planner-backup-時間.json（每小時最多備份一次，避免短時間多次
+// 上傳把備份洗掉；保留最近 10 版）。
+// 版本檢查：前端上傳時帶基準版本 _baseVersion，雲端版本已不同且
+// 未強制覆蓋（_force）時回傳 conflict，不寫入，避免競速覆蓋。
 // 舊版存在試算表 A1 的資料會在第一次讀取時自動沿用，
 // 第一次寫入後即改存 Drive，試算表可留著當歷史備份。
 
@@ -922,6 +971,15 @@ function readData_() {
 }
 
 function backupOld_(content) {
+  // 時間節流：距上次備份未滿 1 小時就不重複備份，
+  // 讓 10 版備份涵蓋較長的時間範圍（例如還原昨天的誤刪）。
+  var existing = DriveApp.searchFiles(&quot;title contains &#x27;&quot; + BACKUP_PREFIX + &quot;&#x27;&quot;);
+  var newest = 0;
+  while (existing.hasNext()) {
+    var t = existing.next().getDateCreated().getTime();
+    if (t &gt; newest) newest = t;
+  }
+  if (newest &amp;&amp; Date.now() - newest &lt; 60 * 60 * 1000) return;
   var ts = Utilities.formatDate(new Date(), &quot;Asia/Taipei&quot;, &quot;yyyyMMdd-HHmmss&quot;);
   DriveApp.createFile(BACKUP_PREFIX + ts + &quot;.json&quot;, content, MimeType.PLAIN_TEXT);
   var it = DriveApp.searchFiles(&quot;title contains &#x27;&quot; + BACKUP_PREFIX + &quot;&#x27;&quot;);
@@ -954,11 +1012,23 @@ function doPost(e) {
   if (!obj || !Array.isArray(obj.events)) {
     return jsonOut_({ ok: false, error: &quot;invalid payload&quot; });
   }
+  var baseVersion = obj._baseVersion;
+  var forceWrite = obj._force === true;
   delete obj._token;
+  delete obj._baseVersion;
+  delete obj._force;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     var old = readData_();
+    // 原子化版本檢查：在 Lock 內比對，避免檢查與寫入之間被其他裝置插入覆蓋
+    if (!forceWrite &amp;&amp; baseVersion !== undefined &amp;&amp; old) {
+      var oldUpdatedAt = &quot;&quot;;
+      try { oldUpdatedAt = JSON.parse(old).updatedAt || &quot;&quot;; } catch (err) {}
+      if (oldUpdatedAt &amp;&amp; oldUpdatedAt !== baseVersion) {
+        return jsonOut_({ ok: false, error: &quot;conflict&quot;, cloudUpdatedAt: oldUpdatedAt });
+      }
+    }
     if (old) backupOld_(old);
     var content = JSON.stringify(obj);
     var f = getDataFile_();
@@ -1160,6 +1230,9 @@ function doPost(e) {
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
     const GAS_TOKEN_KEY = 'omni_planner_gas_token_v1';
     const CLOUD_BASE_KEY = 'omni_planner_cloud_base_v1';
+    const CONFLICT_KEY = 'omni_planner_conflict_v1';
+    const NOTIFY_KEY = 'omni_planner_notify_v1';
+    const NOTIFY_SENT_KEY = 'omni_planner_notify_sent_v1';
 
     const THEME_STYLES = {
       slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-200/90', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
@@ -1360,6 +1433,9 @@ function doPost(e) {
     let pushInFlight = false;
     let pushPendingEdits = false;
     let pushPendingNotify = false;
+    let conflictPending = null; // { cloudVersion } 衝突擱置中：編輯只存本機，不自動 push、不重跳對話框
+    let localSaveWarned = false;
+    let deferredInstallPrompt = null;
 
     function build24hSelectHtml(prefix) {
       const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -1439,6 +1515,10 @@ function doPost(e) {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
       gasToken = localStorage.getItem(GAS_TOKEN_KEY) || '';
       appState.cloudVersionAt = localStorage.getItem(CLOUD_BASE_KEY) || '';
+      try {
+        const savedConflict = JSON.parse(localStorage.getItem(CONFLICT_KEY) || 'null');
+        if (savedConflict && savedConflict.cloudVersion) conflictPending = savedConflict;
+      } catch (err) { /* ignore */ }
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
@@ -1549,8 +1629,14 @@ function doPost(e) {
       const payload = buildSyncPayload();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, cloudVersionAt: appState.cloudVersionAt }));
+        localSaveWarned = false;
       } catch (err) {
         console.error('儲存失敗:', err);
+        if (!localSaveWarned) {
+          localSaveWarned = true;
+          showToast('⚠️ 本機儲存失敗（空間可能已滿），請先匯出 JSON 備份！');
+        }
+        updateCloudBadge('error');
       }
       updateSyncTimestampDisplays();
       if (!skipCloudPush && gasWebAppUrl) {
@@ -1608,10 +1694,50 @@ function doPost(e) {
       return data;
     }
 
+    function stableStringify(value) {
+      if (value === null || typeof value !== 'object') return JSON.stringify(value);
+      if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+      const keys = Object.keys(value).sort();
+      return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
+    }
+
     function contentSignature(obj) {
       if (!obj) return '';
-      const { updatedAt, lastCloudSyncAt, cloudVersionAt, _token, exportedAt, ...rest } = obj;
-      return JSON.stringify(rest);
+      const { updatedAt, lastCloudSyncAt, cloudVersionAt, _token, _baseVersion, _force, exportedAt, ...rest } = obj;
+      return stableStringify(rest);
+    }
+
+    function hasUnsyncedLocalEdits() {
+      if (!appState.updatedAt) return false;
+      if (!appState.cloudVersionAt) return true;
+      return appState.updatedAt > appState.cloudVersionAt;
+    }
+
+    function setConflictPending(cloudVersion) {
+      conflictPending = { cloudVersion: cloudVersion || '' };
+      try { localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflictPending)); } catch (err) { /* ignore */ }
+      renderConflictBanner();
+      updateCloudBadge('error');
+    }
+
+    function clearConflictPending() {
+      conflictPending = null;
+      try { localStorage.removeItem(CONFLICT_KEY); } catch (err) { /* ignore */ }
+      renderConflictBanner();
+    }
+
+    function renderConflictBanner() {
+      const banner = document.getElementById('syncConflictBanner');
+      const text = document.getElementById('syncConflictText');
+      if (!banner || !text) return;
+      if (!conflictPending) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        return;
+      }
+      text.textContent = `⚠️ 同步衝突待處理：雲端版本 ${conflictPending.cloudVersion ? formatDisplayTimestamp(conflictPending.cloudVersion) : '未知'} 與本機未同步修改不同。衝突處理前，編輯只會存在本機、不會自動上傳。`;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
     }
 
     function setCloudBaseline(versionAt) {
@@ -1643,16 +1769,47 @@ function doPost(e) {
       if (data.updatedAt) appState.updatedAt = data.updatedAt;
       appState.lastCloudSyncAt = new Date().toISOString();
       setCloudBaseline(data.updatedAt || '');
+      if (conflictPending) clearConflictPending();
       saveAppState(true, true);
       renderAll();
     }
 
-    async function pullFromCloud(notify = false) {
+    async function pullFromCloud(notify = false, options = {}) {
       if (!gasWebAppUrl) return false;
       updateCloudBadge('syncing');
       try {
         const data = await fetchCloudData();
         if (data && Array.isArray(data.events)) {
+          // pull 衝突保護：本機有未同步修改且與雲端內容不同時，不直接覆蓋
+          const differs = contentSignature(data) !== contentSignature(buildSyncPayload());
+          if (!options.force && hasUnsyncedLocalEdits() && differs) {
+            const uploadLocal = window.confirm(
+              `本機有尚未同步的修改（本機 ${formatDisplayTimestamp(appState.updatedAt)}，雲端版本 ${data.updatedAt ? formatDisplayTimestamp(data.updatedAt) : '未知'}），直接拉取會蓋掉本機修改。\n\n` +
+              '按「確定」：上傳本機資料覆蓋雲端。\n' +
+              '按「取消」：再選擇拉取方式。'
+            );
+            if (uploadLocal) {
+              clearConflictPending();
+              const pushed = await flushCloudPush(notify, true);
+              if (pushed && notify) showToast('已上傳本機資料至雲端');
+              return pushed;
+            }
+            const backupThenPull = window.confirm(
+              '要先下載本機資料的備份 JSON，再拉取雲端資料取代本機嗎？\n\n' +
+              '按「確定」：先備份下載，再拉取雲端。\n' +
+              '按「取消」：先擱置衝突，保留本機資料，之後從上方橫幅處理。'
+            );
+            if (backupThenPull) {
+              exportBackupJson();
+              applyRemoteData(data);
+              updateCloudBadge('connected');
+              if (notify) showToast('已備份本機並從雲端同步最新排程！');
+              return true;
+            }
+            setConflictPending(data.updatedAt || '');
+            showToast('已擱置同步衝突，本機修改保留未被覆蓋');
+            return true;
+          }
           applyRemoteData(data);
           updateCloudBadge('connected');
           if (notify) showToast('已從雲端同步最新排程！');
@@ -1676,6 +1833,12 @@ function doPost(e) {
 
     function scheduleCloudPush(notify = false) {
       if (!gasWebAppUrl) return;
+      if (conflictPending) {
+        // 衝突擱置中：編輯只存本機，不自動 push、不重跳對話框
+        pushPendingEdits = true;
+        updateCloudBadge('error');
+        return;
+      }
       if (notify) pushPendingNotify = true;
       if (pushInFlight || syncLocked) {
         pushPendingEdits = true;
@@ -1713,7 +1876,7 @@ function doPost(e) {
               const pullFirst = window.confirm(
                 `雲端有較新的資料（雲端版本 ${formatDisplayTimestamp(cloudVersion)}，本機基準 ${baseline ? formatDisplayTimestamp(baseline) : '尚未同步'}）。\n\n` +
                 '按「確定」：先拉取雲端資料（本機尚未同步的修改會被取代）。\n' +
-                '按「取消」：不覆蓋雲端，保留本機資料待處理。'
+                '按「取消」：先擱置衝突（不覆蓋雲端），之後從上方橫幅選擇拉取或強制上傳。'
               );
               if (pullFirst) {
                 applyRemoteData(cloud);
@@ -1722,32 +1885,36 @@ function doPost(e) {
                 ok = true;
                 return true;
               }
-              const forceOverwrite = window.confirm(
-                '確定要強制用本機資料覆蓋雲端嗎？雲端較新的修改將會遺失（GAS 會先備份上一版）。'
-              );
-              if (!forceOverwrite) {
-                updateCloudBadge('error');
-                showToast('已取消上傳，雲端資料未被覆蓋');
-                return false;
-              }
+              // 不再逼使用者當下二選一：擱置衝突，之後從橫幅處理
+              setConflictPending(cloudVersion);
+              showToast('已擱置同步衝突，雲端未被覆蓋；編輯先存在本機');
+              return false;
             }
           }
         }
         const nowIso = new Date().toISOString();
-        const bodyObj = { ...payload, lastCloudSyncAt: nowIso };
+        const bodyObj = { ...payload, lastCloudSyncAt: nowIso, _baseVersion: appState.cloudVersionAt || '', _force: !!force };
         if (gasToken) bodyObj._token = gasToken;
-        const res = await fetchWithTimeout(cloudUrlWithToken(), {
+        // POST 的 Token 只放在 body，不放 URL query，避免留在歷史紀錄
+        const res = await fetchWithTimeout(gasWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(bodyObj)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const result = await res.json().catch(() => null);
+        if (result && result.ok === false && result.error === 'conflict') {
+          // GAS 在 Lock 內發現雲端版本已變：擱置衝突，不覆蓋
+          setConflictPending(result.cloudUpdatedAt || '');
+          showToast('雲端版本已更新，已擱置衝突，請從上方橫幅處理');
+          return false;
+        }
         if (!result || result.ok !== true) {
           throw new Error(result && result.error === 'unauthorized' ? 'unauthorized' : 'upload rejected');
         }
         appState.lastCloudSyncAt = nowIso;
         setCloudBaseline(payload.updatedAt);
+        if (conflictPending && force) clearConflictPending();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, lastCloudSyncAt: nowIso, cloudVersionAt: appState.cloudVersionAt }));
         } catch (err) { /* ignore */ }
@@ -1864,8 +2031,90 @@ function doPost(e) {
       const s = timeToMinutes(ev.start);
       const e = timeToMinutes(ev.end);
       if (s === null || e === null) return 0.5;
-      const diffMins = e - s;
-      return diffMins > 0 ? diffMins / 60 : 0.5;
+      if (e > s) return (e - s) / 60;
+      if (e < s) return (e + 1440 - s) / 60; // 跨夜事件（例如 23:15–00:30）
+      return 0.5;
+    }
+
+    // 實際時數：有填實際分鐘數就用實際值，否則用計畫時長
+    function calcActualHours(ev) {
+      const mins = Number(ev.actualMinutes);
+      if (Number.isFinite(mins) && mins > 0) return mins / 60;
+      return calcEventHours(ev);
+    }
+
+    function isStudyEvent(ev) {
+      return ev.category === 'japanese' || ev.category === 'guide';
+    }
+
+    // 多日事件只在開始日計一次，避免週統計每天重複灌水
+    function countsForStudyOn(ev, dateStr) {
+      if (!isStudyEvent(ev)) return false;
+      if (ev.endDate && ev.endDate > ev.date) return dateStr === ev.date;
+      return isEventOnDate(ev, dateStr);
+    }
+
+    function calcStudyStreak() {
+      const doneDates = new Set(
+        appState.events.filter(ev => isStudyEvent(ev) && ev.completed).map(ev => ev.date)
+      );
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      let cursor = doneDates.has(todayStr) ? todayStr : addDaysToDateStr(todayStr, -1);
+      let streak = 0;
+      while (doneDates.has(cursor)) {
+        streak++;
+        cursor = addDaysToDateStr(cursor, -1);
+      }
+      return streak;
+    }
+
+    function renderStudyTrend() {
+      const el = document.getElementById('studyTrendBody');
+      if (!el) return;
+      if (!appState.weeklyAuditOpen) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+      const streak = calcStudyStreak();
+      // 最近 6 個月的實際讀書時數
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+          key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+          label: `${d.getMonth() + 1}月`,
+          hours: 0
+        });
+      }
+      appState.events.forEach(ev => {
+        if (!isStudyEvent(ev) || !ev.completed) return;
+        const m = months.find(x => x.key === String(ev.date).slice(0, 7));
+        if (m) m.hours += calcActualHours(ev);
+      });
+      const maxH = Math.max(1, ...months.map(m => m.hours));
+      const bars = months.map(m => `
+        <div class="flex-1 flex flex-col items-center gap-1 min-w-0">
+          <span class="text-[10px] font-semibold text-slate-500">${m.hours.toFixed(1)}h</span>
+          <div class="w-full max-w-10 h-16 rounded-md bg-slate-100 flex items-end overflow-hidden">
+            <div class="w-full bg-emerald-500 rounded-md transition-all duration-300" style="height: ${Math.round((m.hours / maxH) * 100)}%"></div>
+          </div>
+          <span class="text-[10px] text-slateSub">${m.label}</span>
+        </div>`).join('');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-3 pt-1">
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 flex md:flex-col items-center justify-center gap-2 md:gap-0.5">
+            <span class="text-xl">🔥</span>
+            <span class="text-lg font-extrabold text-amber-800">連續 ${streak} 天</span>
+            <span class="text-[11px] text-amber-700/80">日文／導遊讀書打卡</span>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white px-4 py-3">
+            <div class="text-[11px] font-bold text-slate-600 mb-2">每月實際讀書時數（最近 6 個月）</div>
+            <div class="flex items-end gap-2">${bars}</div>
+          </div>
+        </div>`;
     }
 
     function getWeekDates(anchorDateStr) {
@@ -1948,8 +2197,8 @@ function doPost(e) {
       let completedStudyHours = 0;
       weekDates.forEach(dStr => {
         appState.events.forEach(ev => {
-          if (isEventOnDate(ev, dStr) && (ev.category === 'japanese' || ev.category === 'guide') && ev.completed) {
-            completedStudyHours += calcEventHours(ev);
+          if (countsForStudyOn(ev, dStr) && ev.completed) {
+            completedStudyHours += calcActualHours(ev);
           }
         });
       });
@@ -1966,7 +2215,7 @@ function doPost(e) {
 
       content.innerHTML = `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
-          本週讀書 <strong>${ratePct}%</strong> (${completedStudyHours.toFixed(1)}/${targetHrs}h)
+          本週讀書 <strong>${ratePct}%</strong>（實際 ${completedStudyHours.toFixed(1)}/${targetHrs}h）
         </span>
         ${topMilestones}
       `;
@@ -2089,10 +2338,9 @@ function doPost(e) {
 
       weekDates.forEach(dStr => {
         appState.events.forEach(ev => {
-          if (isEventOnDate(ev, dStr) && (ev.category === 'japanese' || ev.category === 'guide')) {
-            const hrs = calcEventHours(ev);
-            plannedStudyHours += hrs;
-            if (ev.completed) completedStudyHours += hrs;
+          if (countsForStudyOn(ev, dStr)) {
+            plannedStudyHours += calcEventHours(ev);
+            if (ev.completed) completedStudyHours += calcActualHours(ev);
           }
         });
       });
@@ -2113,9 +2361,9 @@ function doPost(e) {
           <div class="flex items-baseline justify-between gap-2">
             <div>
               <span class="text-xl sm:text-2xl font-extrabold text-emerald-700">${ratePct}%</span>
-              <span class="text-xs font-semibold text-slate-600 ml-1">(${completedStudyHours.toFixed(1)}h / ${targetHrs}h)</span>
+              <span class="text-xs font-semibold text-slate-600 ml-1">(實際 ${completedStudyHours.toFixed(1)}h / 目標 ${targetHrs}h)</span>
             </div>
-            <span class="text-[11px] text-slateSub">已排 ${plannedStudyHours.toFixed(1)}h</span>
+            <span class="text-[11px] text-slateSub">計畫 ${plannedStudyHours.toFixed(1)}h</span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
             <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${ratePct}%"></div>
@@ -2195,6 +2443,7 @@ function doPost(e) {
         body.classList.add('hidden');
         body.classList.remove('grid');
         document.getElementById('toggleWeeklyAuditBtn').textContent = '展開';
+        renderStudyTrend();
         return;
       }
       body.classList.remove('hidden');
@@ -2243,6 +2492,7 @@ function doPost(e) {
           <div class="text-[11px] opacity-80">${c.sub}</div>
         </div>
       `).join('');
+      renderStudyTrend();
     }
 
     function renderCategoryFilters() {
@@ -2895,6 +3145,7 @@ function doPost(e) {
     }
 
     function renderAll() {
+      renderConflictBanner();
       renderTopDashboard();
       renderWeeklyAudit();
       renderCategoryFilters();
@@ -3183,6 +3434,122 @@ function doPost(e) {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('已下載 JSON 備份檔案');
+    }
+
+
+    // ---- 重要事件提醒（Notification API，頁面開啟時） ----
+    function notificationsEnabled() {
+      return localStorage.getItem(NOTIFY_KEY) === '1';
+    }
+
+    function updateNotifyUi() {
+      const btn = document.getElementById('toggleNotifyBtn');
+      const status = document.getElementById('notifyStatusText');
+      if (!btn || !status) return;
+      if (!('Notification' in window)) {
+        btn.textContent = '此瀏覽器不支援';
+        btn.disabled = true;
+        status.textContent = '此瀏覽器不支援通知功能。';
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        btn.textContent = '通知已被封鎖';
+        status.textContent = '瀏覽器已封鎖通知，請到網站設定允許通知後再開啟。';
+        return;
+      }
+      const on = notificationsEnabled() && Notification.permission === 'granted';
+      btn.textContent = on ? '關閉提醒' : '開啟提醒';
+      status.textContent = on
+        ? '提醒已開啟：打開 planner 時提醒今日／明日的里程碑與報名類事件（每天最多一次）。'
+        : '開啟後，打開 planner 時會提醒今日／明日的里程碑與報名類事件。';
+    }
+
+    function checkImportantNotifications() {
+      if (!notificationsEnabled()) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const today = new Date();
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const todayStr = fmt(today);
+      const tomorrowStr = fmt(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+      const items = [];
+      appState.milestones.forEach(m => {
+        if (m.date === todayStr) items.push(`今天里程碑：${m.title}`);
+        else if (m.date === tomorrowStr) items.push(`明天里程碑：${m.title}`);
+      });
+      appState.events.forEach(ev => {
+        if (ev.completed) return;
+        const important = ev.category === 'important' || /報名|考試|准考證|檢定|繳費/.test(ev.title);
+        if (!important) return;
+        if (ev.date === todayStr) items.push(`今天：${ev.title}`);
+        else if (ev.date === tomorrowStr) items.push(`明天：${ev.title}`);
+      });
+      if (items.length === 0) return;
+      // 同一天同一批內容只提醒一次
+      const dedupeKey = todayStr + '|' + items.join('|');
+      if (localStorage.getItem(NOTIFY_SENT_KEY) === dedupeKey) return;
+      try {
+        new Notification('2027備考行事曆：重要事件提醒', {
+          body: items.slice(0, 5).join('\n'),
+          icon: 'icon-192.png',
+          tag: 'planner-important-' + todayStr
+        });
+        localStorage.setItem(NOTIFY_SENT_KEY, dedupeKey);
+      } catch (err) { /* ignore */ }
+    }
+
+    // ---- 裝置綁定連結 ----
+    function buildBindLink() {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: gasWebAppUrl, t: gasToken || '' }))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `${location.origin}${location.pathname}?bind=${payload}`;
+    }
+
+    function consumeBindParam() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const bind = params.get('bind');
+        if (!bind) return false;
+        const json = decodeURIComponent(escape(atob(bind.replace(/-/g, '+').replace(/_/g, '/'))));
+        const data = JSON.parse(json);
+        // 立刻清除網址列參數，避免 Token 留在歷史紀錄
+        history.replaceState(null, '', location.pathname);
+        if (data && typeof data.u === 'string' && data.u.startsWith('https://script.google.com/')) {
+          localStorage.setItem(GAS_URL_KEY, data.u);
+          if (data.t) localStorage.setItem(GAS_TOKEN_KEY, String(data.t));
+          else localStorage.removeItem(GAS_TOKEN_KEY);
+          return true;
+        }
+      } catch (err) { /* ignore */ }
+      return false;
+    }
+
+    async function renderBindQr(link) {
+      const wrap = document.getElementById('bindQrWrap');
+      const hint = document.getElementById('bindQrHint');
+      const canvas = document.getElementById('bindQrCanvas');
+      if (!wrap || !canvas) return;
+      try {
+        if (!window.QRCode) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
+        await window.QRCode.toCanvas(canvas, link, { width: 180, margin: 1 });
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+        if (hint) hint.classList.remove('hidden');
+      } catch (err) {
+        // 離線或 CDN 載入失敗時降級：只提供連結複製
+        wrap.classList.add('hidden');
+        if (hint) {
+          hint.textContent = 'QR 產生失敗（可能離線），請改用複製連結到新裝置開啟。';
+          hint.classList.remove('hidden');
+        }
+      }
     }
 
     function setupEvents() {
@@ -3613,9 +3980,22 @@ function doPost(e) {
         const ev = appState.events.find(item => item.id === id);
         if (ev) {
           ev.completed = chk.checked;
+          if (ev.completed && isStudyEvent(ev)) {
+            const plannedMins = Math.round(calcEventHours(ev) * 60);
+            const input = window.prompt(
+              `實際讀了幾分鐘？（計畫 ${plannedMins} 分鐘，留空或取消 = 用計畫時長）`,
+              ev.actualMinutes ? String(ev.actualMinutes) : ''
+            );
+            const mins = input === null ? NaN : Number(input);
+            if (Number.isFinite(mins) && mins > 0) ev.actualMinutes = Math.round(mins);
+            else delete ev.actualMinutes;
+          }
+          if (!ev.completed) delete ev.actualMinutes;
           saveAppState();
           renderAll();
-          showToast(ev.completed ? '已完成項目！' : '已取消完成標記');
+          showToast(ev.completed
+            ? (ev.actualMinutes ? `已完成！實際 ${ev.actualMinutes} 分鐘` : '已完成項目！')
+            : '已取消完成標記');
         }
       });
 
@@ -3739,12 +4119,17 @@ function doPost(e) {
       document.getElementById('deleteMilestoneBtn')?.addEventListener('click', () => {
         const idx = Number(document.getElementById('editMilestoneIndex').value);
         if (idx >= 0 && appState.milestones.length > 1) {
-          appState.milestones.splice(idx, 1);
+          const [removed] = appState.milestones.splice(idx, 1);
           saveAppState();
           renderTopDashboard();
           document.getElementById('milestoneModal').classList.add('hidden');
           document.getElementById('milestoneModal').classList.remove('flex');
-          showToast('已刪除此里程碑');
+          showToast('已刪除此里程碑', () => {
+            appState.milestones.splice(Math.min(idx, appState.milestones.length), 0, removed);
+            saveAppState();
+            renderTopDashboard();
+            showToast('已復原里程碑');
+          });
         }
       });
 
@@ -3827,11 +4212,17 @@ function doPost(e) {
       document.getElementById('deleteCurrentDayModeBtn')?.addEventListener('click', () => {
         const idx = Number(document.getElementById('editingDayModeIndex').value);
         if (idx >= 0 && appState.dayModes.length > 1) {
-          appState.dayModes.splice(idx, 1);
+          const [removed] = appState.dayModes.splice(idx, 1);
           saveAppState();
           renderDayModeButtons();
           loadDayModeIntoEditor(0, false);
-          showToast('已刪除日型模板');
+          showToast('已刪除日型模板', () => {
+            appState.dayModes.splice(Math.min(idx, appState.dayModes.length), 0, removed);
+            saveAppState();
+            renderDayModeButtons();
+            loadDayModeIntoEditor(idx, false);
+            showToast('已復原日型模板');
+          });
         }
       });
 
@@ -3912,16 +4303,31 @@ function doPost(e) {
         const delBtn = e.target.closest('[data-del-cat]');
         if (delBtn && appState.categories.length > 1) {
           const id = delBtn.getAttribute('data-del-cat');
+          const removedIdx = appState.categories.findIndex(c => c.id === id);
+          const removedCat = appState.categories[removedIdx];
           const fallbackId = appState.categories.find(c => c.id !== id).id;
+          const affectedIds = [];
           appState.events.forEach(ev => {
-            if (ev.category === id) ev.category = fallbackId;
+            if (ev.category === id) {
+              ev.category = fallbackId;
+              affectedIds.push(ev.id);
+            }
           });
           appState.categories = appState.categories.filter(c => c.id !== id);
           if (appState.filterCategory === id) appState.filterCategory = 'all';
           saveAppState();
           renderCategoryManagerList();
           renderAll();
-          showToast('已刪除分類，原行程已自動歸入預設分類');
+          showToast('已刪除分類，原行程已自動歸入預設分類', () => {
+            appState.categories.splice(Math.min(removedIdx, appState.categories.length), 0, removedCat);
+            appState.events.forEach(ev => {
+              if (affectedIds.includes(ev.id)) ev.category = id;
+            });
+            saveAppState();
+            renderCategoryManagerList();
+            renderAll();
+            showToast('已復原分類與原行程歸屬');
+          });
         }
       });
 
@@ -4091,9 +4497,15 @@ function doPost(e) {
         const btn = e.target.closest('.del-travel-todo-btn');
         if (!btn) return;
         const idx = Number(btn.getAttribute('data-del-travel-todo'));
-        appState.travelTodos.splice(idx, 1);
+        const [removed] = appState.travelTodos.splice(idx, 1);
         saveAppState();
         renderTravelModalContent();
+        if (removed) showToast('已刪除旅遊待辦', () => {
+          appState.travelTodos.splice(Math.min(idx, appState.travelTodos.length), 0, removed);
+          saveAppState();
+          renderTravelModalContent();
+          showToast('已復原旅遊待辦');
+        });
       });
 
       document.getElementById('addTravelTodoForm')?.addEventListener('submit', (e) => {
@@ -4200,9 +4612,15 @@ function doPost(e) {
         const btn = e.target.closest('.del-book-btn');
         if (!btn) return;
         const idx = Number(btn.getAttribute('data-del-book'));
-        appState.books.splice(idx, 1);
+        const [removed] = appState.books.splice(idx, 1);
         saveAppState();
         renderPrepModalContent();
+        if (removed) showToast('已刪除書單項目', () => {
+          appState.books.splice(Math.min(idx, appState.books.length), 0, removed);
+          saveAppState();
+          renderPrepModalContent();
+          showToast('已復原書單項目');
+        });
       });
 
       document.getElementById('addBookForm')?.addEventListener('submit', (e) => {
@@ -4218,6 +4636,7 @@ function doPost(e) {
 
       // 雲端同步 Modal
       const openCloudModal = () => {
+        updateNotifyUi();
         document.getElementById('gasUrlInput').value = gasWebAppUrl || '';
         const tokenInput = document.getElementById('gasTokenInput');
         if (tokenInput) tokenInput.value = gasToken || '';
@@ -4236,6 +4655,75 @@ function doPost(e) {
       });
 
       document.getElementById('syncNowBtn')?.addEventListener('click', () => pullFromCloud(true));
+
+      document.getElementById('conflictPullBtn')?.addEventListener('click', async () => {
+        await pullFromCloud(true, { force: true });
+      });
+      document.getElementById('conflictBackupPullBtn')?.addEventListener('click', async () => {
+        exportBackupJson();
+        await pullFromCloud(true, { force: true });
+      });
+      document.getElementById('conflictForcePushBtn')?.addEventListener('click', async () => {
+        if (!window.confirm('確定強制用本機資料覆蓋雲端嗎？雲端較新的修改將遺失（GAS 會先備份上一版）。')) return;
+        const ok = await flushCloudPush(true, true);
+        if (ok) showToast('已強制上傳本機資料，衝突已解決');
+      });
+
+      document.getElementById('toggleNotifyBtn')?.addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        if (notificationsEnabled() && Notification.permission === 'granted') {
+          localStorage.removeItem(NOTIFY_KEY);
+          updateNotifyUi();
+          showToast('已關閉重要事件提醒');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          localStorage.setItem(NOTIFY_KEY, '1');
+          localStorage.removeItem(NOTIFY_SENT_KEY);
+          updateNotifyUi();
+          checkImportantNotifications();
+          showToast('重要事件提醒已開啟');
+        } else {
+          updateNotifyUi();
+          showToast('未取得通知授權，提醒未開啟');
+        }
+      });
+
+      document.getElementById('genBindLinkBtn')?.addEventListener('click', async () => {
+        const url = document.getElementById('gasUrlInput').value.trim() || gasWebAppUrl;
+        if (!url) {
+          showToast('請先綁定雲端（填入 exec 網址）再產生綁定連結');
+          return;
+        }
+        gasWebAppUrl = url;
+        gasToken = document.getElementById('gasTokenInput')?.value.trim() || gasToken;
+        const link = buildBindLink();
+        const input = document.getElementById('bindLinkInput');
+        input.value = link;
+        input.classList.remove('hidden');
+        document.getElementById('copyBindLinkBtn')?.classList.remove('hidden');
+        await renderBindQr(link);
+      });
+      document.getElementById('copyBindLinkBtn')?.addEventListener('click', () => {
+        const input = document.getElementById('bindLinkInput');
+        if (input && input.value) {
+          navigator.clipboard?.writeText(input.value).then(() => showToast('已複製綁定連結，請勿外流'));
+        }
+      });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('installPwaBtn')?.classList.remove('hidden');
+      });
+      document.getElementById('installPwaBtn')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        document.getElementById('installPwaBtn')?.classList.add('hidden');
+      });
 
       document.getElementById('saveGasUrlBtn')?.addEventListener('click', async () => {
         const url = document.getElementById('gasUrlInput').value.trim();
@@ -4272,6 +4760,7 @@ function doPost(e) {
         localStorage.removeItem(GAS_URL_KEY);
         localStorage.removeItem(GAS_TOKEN_KEY);
         setCloudBaseline('');
+        clearConflictPending();
         document.getElementById('gasUrlInput').value = '';
         const tokenInput = document.getElementById('gasTokenInput');
         if (tokenInput) tokenInput.value = '';
@@ -4304,9 +4793,22 @@ function doPost(e) {
             const isValidEvent = (item) => item && typeof item === 'object'
               && typeof item.title === 'string'
               && /^\d{4}-\d{2}-\d{2}$/.test(item.date || '');
+            const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+            const validCollections = [
+              ['categories', (x) => isObj(x) && typeof x.id === 'string' && typeof x.label === 'string'],
+              ['singleTemplates', (x) => isObj(x) && typeof x.title === 'string'],
+              ['dayModes', (x) => isObj(x) && typeof x.label === 'string' && Array.isArray(x.slots)],
+              ['milestones', (x) => isObj(x) && typeof x.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')],
+              ['books', (x) => isObj(x) && typeof x.title === 'string'],
+              ['travelTodos', (x) => isObj(x) && typeof x.title === 'string']
+            ];
+            const badCollection = validCollections.find(([key, check]) =>
+              parsed[key] !== undefined && (!Array.isArray(parsed[key]) || !parsed[key].every(check)));
             if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.events)
-              || !parsed.events.every(isValidEvent)) {
-              showToast('JSON 格式不符：行程資料不完整，未匯入');
+              || !parsed.events.every(isValidEvent) || badCollection) {
+              showToast(badCollection
+                ? `JSON 格式不符：「${badCollection[0]}」資料不完整，未匯入`
+                : 'JSON 格式不符：行程資料不完整，未匯入');
               e.target.value = '';
               return;
             }
@@ -4387,7 +4889,11 @@ function doPost(e) {
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      const justBound = consumeBindParam();
       loadAppState();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').catch(() => { /* 離線快取註冊失敗不影響使用 */ });
+      }
       setupEvents();
       applyLayoutMode(true);
       renderAll();
@@ -4409,13 +4915,16 @@ function doPost(e) {
             overlay.classList.remove('flex');
           }
         }
+        if (justBound) showToast('已自動綁定雲端同步');
         if (!pulled) {
           showToast('雲端拉取失敗，先使用本機資料；同步狀態顯示異常時請檢查雲端設定');
-        } else if (pushPendingEdits) {
+        } else if (pushPendingEdits && !conflictPending) {
           pushPendingEdits = false;
           scheduleCloudPush(false);
         }
       }
+      renderConflictBanner();
+      checkImportantNotifications();
     });
   </script>
 </body>
