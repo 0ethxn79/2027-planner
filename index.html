@@ -823,8 +823,8 @@
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink">☁️ Google Apps Script + Sheets 雲端同步</h3>
-          <p class="text-xs text-slateSub">貼上你的 GAS 網頁應用程式網址，手機與電腦打開即自動雙向同步</p>
+          <h3 class="text-base sm:text-lg font-bold text-ink">☁️ Google Apps Script + Drive 雲端同步</h3>
+          <p class="text-xs text-slateSub">貼上你的 GAS 網頁應用程式網址，手機與電腦打開即自動雙向同步。資料存放在 Google Drive 檔案，每次寫入前自動備份上一版（保留最近 10 版）</p>
         </div>
         <button type="button" id="closeCloudModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -839,7 +839,7 @@
           <span id="localSyncTimestampDisplay" class="font-bold text-slate-800">尚未紀錄</span>
         </div>
         <div>
-          <span class="text-slate-400 block text-[11px]">☁️ 雲端最後同步時間</span>
+          <span class="text-slate-400 block text-[11px]">☁️ 雲端版本時間 / 最後同步</span>
           <span id="cloudSyncTimestampDisplay" class="font-bold text-indigo-700">尚未連線同步</span>
         </div>
       </div>
@@ -848,6 +848,11 @@
         <div>
           <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL（以 /exec 結尾）</label>
           <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxx/exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-600" />
+        </div>
+        <div>
+          <label for="gasTokenInput" class="block text-xs font-semibold text-slate-700 mb-1">同步 Token（建議設定，保護雲端資料不被他人讀寫）</label>
+          <input type="password" id="gasTokenInput" autocomplete="off" placeholder="自訂一組密碼，需與 GAS 指令碼屬性 PLANNER_TOKEN 相同" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-600" />
+          <p class="text-[11px] text-amber-700 mt-1">⚠️ 未設定 Token 時，任何人拿到上面的 exec 網址都能讀寫你的全部行程。設定方式見下方 GAS 部署步驟；每台裝置都要輸入同一組 Token。</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -859,24 +864,113 @@
 
       <div class="hidden md:block bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800">📋 GAS 程式碼：</span>
+          <span class="font-bold text-slate-800">📋 GAS 程式碼（Drive 版，含備份與 Token）：</span>
           <button type="button" id="copyGasCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer">複製 GAS 程式碼</button>
         </div>
-        <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed">var TARGET_CALENDAR_NAME = "2027生活規劃行事曆";
+        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+          <li>複製下方程式，貼到 Apps Script 編輯器取代舊程式並存檔。</li>
+          <li>（建議）「專案設定 → 指令碼屬性」新增 <b>PLANNER_TOKEN</b> 自訂密碼，上方 Token 欄位填同一組。</li>
+          <li>「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存取權限維持「所有人」。exec 網址不變。</li>
+          <li>回到這裡按「儲存並從雲端拉取資料」確認同步正常。</li>
+        </ol>
+        <pre id="gasCodeSnippet" class="bg-slate-900 text-slate-100 p-3 rounded-lg text-[10px] overflow-x-auto leading-relaxed max-h-72 overflow-y-auto">// 2027 Planner 雲端同步（Drive 檔案版，含自動備份與 Token 驗證）
+// 部署步驟：
+// 1. 把這整段程式貼到 Apps Script 編輯器，取代舊程式後存檔。
+// 2.（建議）左側「專案設定」→「指令碼屬性」新增 PLANNER_TOKEN，
+//    值自訂一組密碼；planner 雲端設定裡的 Token 欄位填同一組。
+//    不設定 PLANNER_TOKEN 則不驗證（舊行為，網址外流即可被讀寫）。
+// 3.「部署」→「管理部署作業」→ 編輯 → 版本選「新版本」→ 部署。
+//    存取權限維持「所有人」。exec 網址不會變，不需重新綁定。
+// 資料存在 Drive 檔案 2027-planner-data.json；每次寫入前自動備份
+// 上一版為 2027-planner-backup-時間.json，保留最近 10 版。
+// 舊版存在試算表 A1 的資料會在第一次讀取時自動沿用，
+// 第一次寫入後即改存 Drive，試算表可留著當歷史備份。
+
+var DATA_FILE_NAME = &quot;2027-planner-data.json&quot;;
+var BACKUP_PREFIX = &quot;2027-planner-backup-&quot;;
+var MAX_BACKUPS = 10;
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function checkToken_(e, bodyObj) {
+  var expected = PropertiesService.getScriptProperties()
+    .getProperty(&quot;PLANNER_TOKEN&quot;) || &quot;&quot;;
+  if (!expected) return true;
+  var given = &quot;&quot;;
+  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.token) given = e.parameter.token;
+  if (!given &amp;&amp; bodyObj &amp;&amp; bodyObj._token) given = bodyObj._token;
+  return given === expected;
+}
+
+function getDataFile_() {
+  var it = DriveApp.getFilesByName(DATA_FILE_NAME);
+  return it.hasNext() ? it.next() : null;
+}
+
+function readData_() {
+  var f = getDataFile_();
+  if (f) return f.getBlob().getDataAsString(&quot;UTF-8&quot;);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var val = sheet.getRange(&quot;A1&quot;).getValue();
+    if (val) return String(val);
+  } catch (err) {}
+  return &quot;&quot;;
+}
+
+function backupOld_(content) {
+  var ts = Utilities.formatDate(new Date(), &quot;Asia/Taipei&quot;, &quot;yyyyMMdd-HHmmss&quot;);
+  DriveApp.createFile(BACKUP_PREFIX + ts + &quot;.json&quot;, content, MimeType.PLAIN_TEXT);
+  var it = DriveApp.searchFiles(&quot;title contains &#x27;&quot; + BACKUP_PREFIX + &quot;&#x27;&quot;);
+  var files = [];
+  while (it.hasNext()) files.push(it.next());
+  files.sort(function (a, b) {
+    return b.getDateCreated().getTime() - a.getDateCreated().getTime();
+  });
+  for (var i = MAX_BACKUPS; files.length &gt; i; i++) {
+    files[i].setTrashed(true);
+  }
+}
 
 function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var val = sheet.getRange("A1").getValue();
+  if (!checkToken_(e, null)) return jsonOut_({ ok: false, error: &quot;unauthorized&quot; });
+  var val = readData_();
   var out = val ? val : JSON.stringify({ empty: true });
-  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(out)
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var body = e.postData.contents;
-  sheet.getRange("A1").setValue(body);
-  sheet.getRange("A2").setValue("最後同步時間：" + new Date().toLocaleString("zh-TW"));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  var obj;
+  try {
+    obj = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return jsonOut_({ ok: false, error: &quot;invalid json&quot; });
+  }
+  if (!checkToken_(e, obj)) return jsonOut_({ ok: false, error: &quot;unauthorized&quot; });
+  if (!obj || !Array.isArray(obj.events)) {
+    return jsonOut_({ ok: false, error: &quot;invalid payload&quot; });
+  }
+  delete obj._token;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var old = readData_();
+    if (old) backupOld_(old);
+    var content = JSON.stringify(obj);
+    var f = getDataFile_();
+    if (f) {
+      f.setContent(content);
+    } else {
+      DriveApp.createFile(DATA_FILE_NAME, content, MimeType.PLAIN_TEXT);
+    }
+    return jsonOut_({ ok: true, updatedAt: obj.updatedAt || &quot;&quot; });
+  } finally {
+    lock.releaseLock();
+  }
 }</pre>
       </div>
     </div>
@@ -1045,13 +1139,27 @@ function doPost(e) {
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
-    已更新
+  <div id="toast" class="fixed bottom-5 right-5 z-50 opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-3 pointer-events-none">
+    <span id="toastMsg">已更新</span>
+    <button type="button" id="toastUndoBtn" class="hidden px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer pointer-events-auto">復原</button>
+  </div>
+
+  <!-- 啟動雲端拉取完成前的鎖定遮罩，避免編輯與拉取互相覆蓋 -->
+  <div id="syncLockOverlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl border border-slate-200 flex items-center gap-3">
+      <span class="w-5 h-5 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin shrink-0"></span>
+      <div>
+        <div class="text-sm font-bold text-ink">正在從雲端拉取最新資料…</div>
+        <div class="text-xs text-slateSub">拉取完成前暫時鎖定編輯，避免覆蓋雲端新資料</div>
+      </div>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'omni_planner_116_117_v8';
     const GAS_URL_KEY = 'omni_planner_gas_url_v2';
+    const GAS_TOKEN_KEY = 'omni_planner_gas_token_v1';
+    const CLOUD_BASE_KEY = 'omni_planner_cloud_base_v1';
 
     const THEME_STYLES = {
       slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-200/90', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
@@ -1222,9 +1330,9 @@ function doPost(e) {
     }
 
     let appState = {
-      currentYear: 2026,
-      currentMonth: 11,
-      selectedDate: '2026-12-12',
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(),
+      selectedDate: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
       filterCategory: 'all',
       weeklyTargetHours: 8,
       examAlertLeadDays: 14,
@@ -1241,10 +1349,17 @@ function doPost(e) {
       travelTodos: [],
       themeConfig: { ...DEFAULT_THEME_CONFIG },
       updatedAt: '',
-      lastCloudSyncAt: ''
+      lastCloudSyncAt: '',
+      cloudVersionAt: ''
     };
 
     let gasWebAppUrl = '';
+    let gasToken = '';
+    let syncLocked = false;
+    let pushTimer = null;
+    let pushInFlight = false;
+    let pushPendingEdits = false;
+    let pushPendingNotify = false;
 
     function build24hSelectHtml(prefix) {
       const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -1322,6 +1437,8 @@ function doPost(e) {
 
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
+      gasToken = localStorage.getItem(GAS_TOKEN_KEY) || '';
+      appState.cloudVersionAt = localStorage.getItem(CLOUD_BASE_KEY) || '';
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
@@ -1330,28 +1447,30 @@ function doPost(e) {
           localStorage.getItem('omni_planner_116_117_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
+          // 空陣列是合法狀態（使用者刪光了），只有欄位不存在才用預設值，
+          // 避免空資料被判定無效而復活預設範本、再反蓋雲端。
+          if (parsed && Array.isArray(parsed.events)) {
             appState.events = parsed.events.map(e => ({
               ...e,
               endDate: e.endDate || e.date,
               customColor: isValidHexColor(e.customColor) ? e.customColor : ''
             }));
-            appState.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
+            appState.categories = Array.isArray(parsed.categories)
               ? parsed.categories
               : JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
-            appState.singleTemplates = Array.isArray(parsed.singleTemplates) && parsed.singleTemplates.length > 0
+            appState.singleTemplates = Array.isArray(parsed.singleTemplates)
               ? parsed.singleTemplates
               : JSON.parse(JSON.stringify(DEFAULT_SINGLE_TEMPLATES));
-            appState.dayModes = Array.isArray(parsed.dayModes) && parsed.dayModes.length > 0
+            appState.dayModes = Array.isArray(parsed.dayModes)
               ? parsed.dayModes
               : JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
-            appState.milestones = Array.isArray(parsed.milestones) && parsed.milestones.length > 0
+            appState.milestones = Array.isArray(parsed.milestones)
               ? parsed.milestones
               : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
-            appState.books = Array.isArray(parsed.books) && parsed.books.length > 0
+            appState.books = Array.isArray(parsed.books)
               ? parsed.books
               : JSON.parse(JSON.stringify(DEFAULT_BOOKS));
-            appState.travelTodos = Array.isArray(parsed.travelTodos) && parsed.travelTodos.length > 0
+            appState.travelTodos = Array.isArray(parsed.travelTodos)
               ? parsed.travelTodos
               : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
@@ -1361,6 +1480,7 @@ function doPost(e) {
             }
             appState.updatedAt = parsed.updatedAt || '';
             appState.lastCloudSyncAt = parsed.lastCloudSyncAt || '';
+            if (parsed.cloudVersionAt) appState.cloudVersionAt = parsed.cloudVersionAt;
             return;
           }
         }
@@ -1391,12 +1511,14 @@ function doPost(e) {
 
     function updateSyncTimestampDisplays() {
       const localStr = formatDisplayTimestamp(appState.updatedAt);
-      const cloudStr = appState.lastCloudSyncAt ? formatDisplayTimestamp(appState.lastCloudSyncAt) : (gasWebAppUrl ? '待同步' : '未綁定雲端');
+      const cloudStr = appState.cloudVersionAt
+        ? `版本 ${formatDisplayTimestamp(appState.cloudVersionAt)}${appState.lastCloudSyncAt ? `（同步 ${formatDisplayTimestamp(appState.lastCloudSyncAt)}）` : ''}`
+        : (appState.lastCloudSyncAt ? formatDisplayTimestamp(appState.lastCloudSyncAt) : (gasWebAppUrl ? '待同步' : '未綁定雲端'));
 
       const miniEl = document.getElementById('syncTimeMiniText');
       if (miniEl) {
         miniEl.textContent = gasWebAppUrl
-          ? `本機 ${localStr.slice(6)} · 雲端 ${cloudStr.slice(6)}`
+          ? `本機 ${localStr.slice(6)} · 雲端版本 ${appState.cloudVersionAt ? formatDisplayTimestamp(appState.cloudVersionAt).slice(6) : '待同步'}`
           : `本機儲存 ${localStr.slice(6)}`;
       }
       const localDisplay = document.getElementById('localSyncTimestampDisplay');
@@ -1422,17 +1544,17 @@ function doPost(e) {
       };
     }
 
-    function saveAppState(skipCloudPush = false) {
-      appState.updatedAt = new Date().toISOString();
+    function saveAppState(skipCloudPush = false, preserveUpdatedAt = false) {
+      if (!preserveUpdatedAt) appState.updatedAt = new Date().toISOString();
       const payload = buildSyncPayload();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, cloudVersionAt: appState.cloudVersionAt }));
       } catch (err) {
         console.error('儲存失敗:', err);
       }
       updateSyncTimestampDisplays();
       if (!skipCloudPush && gasWebAppUrl) {
-        pushToCloudSilent(payload);
+        scheduleCloudPush(false);
       }
     }
 
@@ -1460,94 +1582,229 @@ function doPost(e) {
       }
     }
 
-    async function pullFromCloud(notify = false) {
-      if (!gasWebAppUrl) return;
-      updateCloudBadge('syncing');
+    function cloudUrlWithToken() {
+      if (!gasToken) return gasWebAppUrl;
+      const sep = gasWebAppUrl.includes('?') ? '&' : '?';
+      return `${gasWebAppUrl}${sep}token=${encodeURIComponent(gasToken)}`;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(gasWebAppUrl, { method: 'GET' });
-        const data = await res.json();
-        if (data && Array.isArray(data.events)) {
-          appState.events = data.events.map(e => ({
-            ...e,
-            endDate: e.endDate || e.date,
-            customColor: isValidHexColor(e.customColor) ? e.customColor : ''
-          }));
-          if (Array.isArray(data.categories) && data.categories.length > 0) {
-            appState.categories = data.categories;
-          }
-          if (Array.isArray(data.singleTemplates) && data.singleTemplates.length > 0) {
-            appState.singleTemplates = data.singleTemplates;
-          }
-          if (Array.isArray(data.dayModes) && data.dayModes.length > 0) {
-            appState.dayModes = data.dayModes;
-          }
-          if (Array.isArray(data.milestones) && data.milestones.length > 0) {
-            appState.milestones = data.milestones;
-          }
-          if (Array.isArray(data.books)) {
-            appState.books = data.books;
-          }
-          if (Array.isArray(data.travelTodos)) {
-            appState.travelTodos = data.travelTodos;
-          }
-          if (data.weeklyTargetHours) {
-            appState.weeklyTargetHours = Number(data.weeklyTargetHours);
-          }
-          if (data.examAlertLeadDays) {
-            appState.examAlertLeadDays = Number(data.examAlertLeadDays);
-          }
-          if (data.themeConfig && typeof data.themeConfig === 'object') {
-            appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...data.themeConfig };
-            applyCustomTheme(false);
-          }
-          appState.lastCloudSyncAt = new Date().toISOString();
-          saveAppState(true);
-          renderAll();
-          updateCloudBadge('connected');
-          if (notify) showToast('已從 Google Sheets 同步最新排程！');
-        } else if (data && data.empty) {
-          await pushToCloudSilent(buildSyncPayload(), notify);
-        }
-      } catch (err) {
-        console.error('雲端拉取失敗:', err);
-        updateCloudBadge('error');
-        if (notify) showToast('雲端拉取失敗，請確認 GAS 權限設為「所有人」');
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    async function pushToCloudSilent(payload, notify = false) {
-      if (!gasWebAppUrl) return;
+    async function fetchCloudData() {
+      const res = await fetchWithTimeout(cloudUrlWithToken(), { method: 'GET' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok === false) {
+        throw new Error(data.error === 'unauthorized' ? 'unauthorized' : (data.error || 'cloud error'));
+      }
+      return data;
+    }
+
+    function contentSignature(obj) {
+      if (!obj) return '';
+      const { updatedAt, lastCloudSyncAt, cloudVersionAt, _token, exportedAt, ...rest } = obj;
+      return JSON.stringify(rest);
+    }
+
+    function setCloudBaseline(versionAt) {
+      appState.cloudVersionAt = versionAt || '';
+      try {
+        if (appState.cloudVersionAt) localStorage.setItem(CLOUD_BASE_KEY, appState.cloudVersionAt);
+        else localStorage.removeItem(CLOUD_BASE_KEY);
+      } catch (err) { /* ignore */ }
+    }
+
+    function applyRemoteData(data) {
+      appState.events = data.events.map(e => ({
+        ...e,
+        endDate: e.endDate || e.date,
+        customColor: isValidHexColor(e.customColor) ? e.customColor : ''
+      }));
+      if (Array.isArray(data.categories)) appState.categories = data.categories;
+      if (Array.isArray(data.singleTemplates)) appState.singleTemplates = data.singleTemplates;
+      if (Array.isArray(data.dayModes)) appState.dayModes = data.dayModes;
+      if (Array.isArray(data.milestones)) appState.milestones = data.milestones;
+      if (Array.isArray(data.books)) appState.books = data.books;
+      if (Array.isArray(data.travelTodos)) appState.travelTodos = data.travelTodos;
+      if (data.weeklyTargetHours) appState.weeklyTargetHours = Number(data.weeklyTargetHours);
+      if (data.examAlertLeadDays) appState.examAlertLeadDays = Number(data.examAlertLeadDays);
+      if (data.themeConfig && typeof data.themeConfig === 'object') {
+        appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...data.themeConfig };
+        applyCustomTheme(false);
+      }
+      if (data.updatedAt) appState.updatedAt = data.updatedAt;
+      appState.lastCloudSyncAt = new Date().toISOString();
+      setCloudBaseline(data.updatedAt || '');
+      saveAppState(true, true);
+      renderAll();
+    }
+
+    async function pullFromCloud(notify = false) {
+      if (!gasWebAppUrl) return false;
       updateCloudBadge('syncing');
       try {
+        const data = await fetchCloudData();
+        if (data && Array.isArray(data.events)) {
+          applyRemoteData(data);
+          updateCloudBadge('connected');
+          if (notify) showToast('已從雲端同步最新排程！');
+          return true;
+        } else if (data && data.empty) {
+          await flushCloudPush(notify, true);
+          return true;
+        }
+        throw new Error('invalid cloud data');
+      } catch (err) {
+        console.error('雲端拉取失敗:', err);
+        updateCloudBadge('error');
+        if (err && err.message === 'unauthorized') {
+          showToast('雲端驗證失敗：Token 不正確，請到雲端設定確認');
+        } else if (notify) {
+          showToast('雲端拉取失敗，請確認 GAS 權限設為「所有人」');
+        }
+        return false;
+      }
+    }
+
+    function scheduleCloudPush(notify = false) {
+      if (!gasWebAppUrl) return;
+      if (notify) pushPendingNotify = true;
+      if (pushInFlight || syncLocked) {
+        pushPendingEdits = true;
+        return;
+      }
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => {
+        const n = pushPendingNotify;
+        pushPendingNotify = false;
+        flushCloudPush(n, false);
+      }, 800);
+    }
+
+    async function flushCloudPush(notify = false, force = false) {
+      if (!gasWebAppUrl) return false;
+      if (pushInFlight) {
+        pushPendingEdits = true;
+        if (notify) pushPendingNotify = true;
+        return false;
+      }
+      pushInFlight = true;
+      updateCloudBadge('syncing');
+      let ok = false;
+      try {
+        const payload = buildSyncPayload();
+        if (!force) {
+          // push 前先比對雲端版本，避免舊裝置整包覆蓋較新的雲端資料
+          const cloud = await fetchCloudData();
+          if (cloud && Array.isArray(cloud.events)) {
+            const cloudVersion = cloud.updatedAt || '';
+            const baseline = appState.cloudVersionAt || '';
+            const cloudIsNewer = cloudVersion && (!baseline || cloudVersion > baseline);
+            const differs = contentSignature(cloud) !== contentSignature(payload);
+            if (cloudIsNewer && differs) {
+              const pullFirst = window.confirm(
+                `雲端有較新的資料（雲端版本 ${formatDisplayTimestamp(cloudVersion)}，本機基準 ${baseline ? formatDisplayTimestamp(baseline) : '尚未同步'}）。\n\n` +
+                '按「確定」：先拉取雲端資料（本機尚未同步的修改會被取代）。\n' +
+                '按「取消」：不覆蓋雲端，保留本機資料待處理。'
+              );
+              if (pullFirst) {
+                applyRemoteData(cloud);
+                updateCloudBadge('connected');
+                showToast('已改為拉取雲端最新資料');
+                ok = true;
+                return true;
+              }
+              const forceOverwrite = window.confirm(
+                '確定要強制用本機資料覆蓋雲端嗎？雲端較新的修改將會遺失（GAS 會先備份上一版）。'
+              );
+              if (!forceOverwrite) {
+                updateCloudBadge('error');
+                showToast('已取消上傳，雲端資料未被覆蓋');
+                return false;
+              }
+            }
+          }
+        }
         const nowIso = new Date().toISOString();
         const bodyObj = { ...payload, lastCloudSyncAt: nowIso };
-        await fetch(gasWebAppUrl, {
+        if (gasToken) bodyObj._token = gasToken;
+        const res = await fetchWithTimeout(cloudUrlWithToken(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(bodyObj)
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json().catch(() => null);
+        if (!result || result.ok !== true) {
+          throw new Error(result && result.error === 'unauthorized' ? 'unauthorized' : 'upload rejected');
+        }
         appState.lastCloudSyncAt = nowIso;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...bodyObj, updatedAt: appState.updatedAt }));
+        setCloudBaseline(payload.updatedAt);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, lastCloudSyncAt: nowIso, cloudVersionAt: appState.cloudVersionAt }));
+        } catch (err) { /* ignore */ }
         updateCloudBadge('connected');
-        if (notify) showToast('已上傳同步至 Google Sheets！');
+        if (notify) showToast('已上傳同步至雲端！');
+        ok = true;
+        return true;
       } catch (err) {
         console.error('雲端上傳失敗:', err);
         updateCloudBadge('error');
-        if (notify) showToast('雲端上傳失敗，請檢查網址是否正確');
+        pushPendingEdits = true;
+        if (err && err.message === 'unauthorized') {
+          showToast('雲端驗證失敗：Token 不正確，請到雲端設定確認');
+        } else if (notify) {
+          showToast('雲端上傳失敗，資料已保留在本機，稍後會再同步');
+        }
+        return false;
+      } finally {
+        pushInFlight = false;
+        if (ok && pushPendingEdits) {
+          pushPendingEdits = false;
+          scheduleCloudPush(pushPendingNotify);
+          pushPendingNotify = false;
+        }
       }
     }
 
+    async function pushToCloudSilent(payload, notify = false, force = false) {
+      if (!gasWebAppUrl) return false;
+      if (force) return flushCloudPush(notify, true);
+      scheduleCloudPush(notify);
+      return true;
+    }
+
     let toastTimer = null;
-    function showToast(msg) {
+    let toastUndoFn = null;
+    function hideToast() {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      if (!el) return;
+      el.classList.remove('opacity-100', 'translate-y-0');
+      el.classList.add('opacity-0', 'translate-y-2');
+      toastUndoFn = null;
+      const btn = document.getElementById('toastUndoBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+    function showToast(msg, undoFn = null) {
+      const el = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMsg');
+      const btn = document.getElementById('toastUndoBtn');
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      toastUndoFn = undoFn;
+      if (btn) btn.classList.toggle('hidden', !undoFn);
       el.classList.remove('opacity-0', 'translate-y-2');
       el.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100', 'translate-y-0');
-        el.classList.add('opacity-0', 'translate-y-2');
-      }, 2400);
+      toastTimer = setTimeout(hideToast, undoFn ? 5000 : 2400);
     }
 
     function esc(str) {
@@ -2412,7 +2669,7 @@ function doPost(e) {
           : '';
 
         return `
-          <div data-timeline-card-id="${ev.id}" ${cardCustomStyle} class="group rounded-xl border transition p-3 shadow-2xs ${
+          <div data-timeline-card-id="${esc(ev.id)}" ${cardCustomStyle} class="group rounded-xl border transition p-3 shadow-2xs ${
             ev.completed
               ? 'bg-slate-50/90 border-slate-200/80'
               : hasCustom
@@ -2423,14 +2680,14 @@ function doPost(e) {
               <div class="pt-0.5 flex items-center">
                 <input
                   type="checkbox"
-                  data-toggle-id="${ev.id}"
+                  data-toggle-id="${esc(ev.id)}"
                   class="chk-box"
                   ${ev.completed ? 'checked' : ''}
                   aria-label="標記完成 ${esc(ev.title)}"
                 />
               </div>
 
-              <div data-edit-id="${ev.id}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
+              <div data-edit-id="${esc(ev.id)}" class="edit-event-trigger flex-1 min-w-0 cursor-pointer space-y-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="text-xs font-extrabold text-indigo-700 tabular-nums">
                     ${esc(timeRange)}
@@ -2453,7 +2710,7 @@ function doPost(e) {
 
                 <div class="pt-1 flex items-center gap-2.5 text-[11px] text-slate-500">
                   <span class="font-medium text-indigo-600">✎ 編輯</span>
-                  <button type="button" data-quick-postpone="${ev.id}" class="quick-postpone-btn px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition cursor-pointer">
+                  <button type="button" data-quick-postpone="${esc(ev.id)}" class="quick-postpone-btn px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition cursor-pointer">
                     順延至明天
                   </button>
                 </div>
@@ -2530,10 +2787,10 @@ function doPost(e) {
               : `剩 ${daysLeft} 天`;
 
         return `
-          <div data-jump-alert-date="${ev.date}" class="jump-alert-row p-3 rounded-xl border ${isUrgent ? 'bg-rose-50/80 border-rose-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2 cursor-pointer hover:shadow-xs transition">
+          <div data-jump-alert-date="${esc(ev.date)}" class="jump-alert-row p-3 rounded-xl border ${isUrgent ? 'bg-rose-50/80 border-rose-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2 cursor-pointer hover:shadow-xs transition">
             <div class="min-w-0">
               <div class="text-xs font-bold ${ev.completed ? 'line-through text-slate-400' : 'text-ink'} truncate">${esc(ev.title)}</div>
-              <div class="text-[11px] text-slate-500">${ev.date}${ev.endDate && ev.endDate > ev.date ? ' ～ ' + ev.endDate : ''} ${ev.note ? '・' + esc(ev.note) : ''}</div>
+              <div class="text-[11px] text-slate-500">${esc(ev.date)}${ev.endDate && ev.endDate > ev.date ? ' ～ ' + esc(ev.endDate) : ''} ${ev.note ? '・' + esc(ev.note) : ''}</div>
             </div>
             <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
               ev.completed ? 'bg-emerald-100 text-emerald-700' : isUrgent ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
@@ -3262,11 +3519,24 @@ function doPost(e) {
       document.getElementById('deleteEventBtn')?.addEventListener('click', () => {
         const editId = document.getElementById('editEventId').value.trim();
         if (!editId) return;
+        const removedIndex = appState.events.findIndex(ev => ev.id === editId);
+        const removedEvent = removedIndex >= 0 ? appState.events[removedIndex] : null;
         appState.events = appState.events.filter(ev => ev.id !== editId);
         saveAppState();
         closeEventModal();
         renderAll();
-        showToast('已刪除此行程');
+        showToast('已刪除此行程', removedEvent ? () => {
+          appState.events.splice(Math.min(removedIndex, appState.events.length), 0, removedEvent);
+          saveAppState();
+          renderAll();
+          showToast('已復原行程');
+        } : null);
+      });
+
+      document.getElementById('toastUndoBtn')?.addEventListener('click', () => {
+        const fn = toastUndoFn;
+        hideToast();
+        if (fn) fn();
       });
 
       // 月曆與日期切換
@@ -3949,6 +4219,8 @@ function doPost(e) {
       // 雲端同步 Modal
       const openCloudModal = () => {
         document.getElementById('gasUrlInput').value = gasWebAppUrl || '';
+        const tokenInput = document.getElementById('gasTokenInput');
+        if (tokenInput) tokenInput.value = gasToken || '';
         updateSyncTimestampDisplays();
         const m = document.getElementById('cloudModal');
         m.classList.remove('hidden');
@@ -3973,6 +4245,9 @@ function doPost(e) {
         }
         gasWebAppUrl = url;
         localStorage.setItem(GAS_URL_KEY, url);
+        gasToken = document.getElementById('gasTokenInput')?.value.trim() || '';
+        if (gasToken) localStorage.setItem(GAS_TOKEN_KEY, gasToken);
+        else localStorage.removeItem(GAS_TOKEN_KEY);
         updateCloudBadge('syncing');
         await pullFromCloud(true);
       });
@@ -3985,13 +4260,21 @@ function doPost(e) {
         }
         gasWebAppUrl = url;
         localStorage.setItem(GAS_URL_KEY, url);
-        await pushToCloudSilent(buildSyncPayload(), true);
+        gasToken = document.getElementById('gasTokenInput')?.value.trim() || '';
+        if (gasToken) localStorage.setItem(GAS_TOKEN_KEY, gasToken);
+        else localStorage.removeItem(GAS_TOKEN_KEY);
+        await pushToCloudSilent(buildSyncPayload(), true, true);
       });
 
       document.getElementById('disconnectGasBtn')?.addEventListener('click', () => {
         gasWebAppUrl = '';
+        gasToken = '';
         localStorage.removeItem(GAS_URL_KEY);
+        localStorage.removeItem(GAS_TOKEN_KEY);
+        setCloudBaseline('');
         document.getElementById('gasUrlInput').value = '';
+        const tokenInput = document.getElementById('gasTokenInput');
+        if (tokenInput) tokenInput.value = '';
         updateCloudBadge('idle');
         showToast('已解除雲端綁定，切換為本機儲存');
       });
@@ -4018,19 +4301,33 @@ function doPost(e) {
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(String(ev.target?.result || '{}'));
-            if (!Array.isArray(parsed.events)) {
-              showToast('JSON 格式不符，找不到行程資料');
+            const isValidEvent = (item) => item && typeof item === 'object'
+              && typeof item.title === 'string'
+              && /^\d{4}-\d{2}-\d{2}$/.test(item.date || '');
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.events)
+              || !parsed.events.every(isValidEvent)) {
+              showToast('JSON 格式不符：行程資料不完整，未匯入');
+              e.target.value = '';
               return;
             }
+            const confirmed = window.confirm(
+              `將匯入 ${parsed.events.length} 筆行程，取代目前的 ${appState.events.length} 筆。\n` +
+              '匯入前會先自動下載目前資料的備份 JSON。確定匯入嗎？'
+            );
+            if (!confirmed) {
+              e.target.value = '';
+              return;
+            }
+            exportBackupJson();
             appState.events = parsed.events.map(item => ({
               ...item,
               endDate: item.endDate || item.date,
               customColor: isValidHexColor(item.customColor) ? item.customColor : ''
             }));
-            if (Array.isArray(parsed.categories) && parsed.categories.length > 0) appState.categories = parsed.categories;
-            if (Array.isArray(parsed.singleTemplates) && parsed.singleTemplates.length > 0) appState.singleTemplates = parsed.singleTemplates;
-            if (Array.isArray(parsed.dayModes) && parsed.dayModes.length > 0) appState.dayModes = parsed.dayModes;
-            if (Array.isArray(parsed.milestones) && parsed.milestones.length > 0) appState.milestones = parsed.milestones;
+            if (Array.isArray(parsed.categories)) appState.categories = parsed.categories;
+            if (Array.isArray(parsed.singleTemplates)) appState.singleTemplates = parsed.singleTemplates;
+            if (Array.isArray(parsed.dayModes)) appState.dayModes = parsed.dayModes;
+            if (Array.isArray(parsed.milestones)) appState.milestones = parsed.milestones;
             if (Array.isArray(parsed.books)) appState.books = parsed.books;
             if (Array.isArray(parsed.travelTodos)) appState.travelTodos = parsed.travelTodos;
             if (parsed.weeklyTargetHours) appState.weeklyTargetHours = Number(parsed.weeklyTargetHours);
@@ -4063,6 +4360,7 @@ function doPost(e) {
       });
 
       document.getElementById('confirmResetBtn')?.addEventListener('click', () => {
+        exportBackupJson();
         appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
         appState.singleTemplates = JSON.parse(JSON.stringify(DEFAULT_SINGLE_TEMPLATES));
         appState.dayModes = JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
@@ -4074,9 +4372,10 @@ function doPost(e) {
         appState.examAlertLeadDays = 14;
         appState.themeConfig = { ...DEFAULT_THEME_CONFIG };
         appState.filterCategory = 'all';
-        appState.selectedDate = '2026-12-12';
-        appState.currentYear = 2026;
-        appState.currentMonth = 11;
+        const today = new Date();
+        appState.selectedDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        appState.currentYear = today.getFullYear();
+        appState.currentMonth = today.getMonth();
 
         saveAppState();
         renderAll();
@@ -4087,14 +4386,35 @@ function doPost(e) {
       });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       loadAppState();
       setupEvents();
       applyLayoutMode(true);
       renderAll();
-      updateCloudBadge(gasWebAppUrl ? 'connected' : 'idle');
+      updateCloudBadge(gasWebAppUrl ? 'syncing' : 'idle');
       if (gasWebAppUrl) {
-        pullFromCloud(false);
+        syncLocked = true;
+        const overlay = document.getElementById('syncLockOverlay');
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+        let pulled = false;
+        try {
+          pulled = await pullFromCloud(false);
+        } finally {
+          syncLocked = false;
+          if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+          }
+        }
+        if (!pulled) {
+          showToast('雲端拉取失敗，先使用本機資料；同步狀態顯示異常時請檢查雲端設定');
+        } else if (pushPendingEdits) {
+          pushPendingEdits = false;
+          scheduleCloudPush(false);
+        }
       }
     });
   </script>
