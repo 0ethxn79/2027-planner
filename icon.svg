@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 2027備考行事曆 PWA 圖示：與 favicon 同款（深藍月曆＋靛藍標題列），全幅背景符合 maskable 安全區 -->
+  <rect x="0" y="0" width="512" height="512" fill="#0f172a"/>
+  <rect x="76" y="96" width="360" height="332" rx="44" fill="#1e293b"/>
+  <path d="M76 140a44 44 0 0 1 44-44h272a44 44 0 0 1 44 44v64H76z" fill="#4f46e5"/>
+  <circle cx="156" cy="96" r="17" fill="#ffffff"/>
+  <circle cx="356" cy="96" r="17" fill="#ffffff"/>
+  <rect x="116" y="244" width="76" height="52" rx="12" fill="#ffffff"/>
+  <rect x="220" y="244" width="132" height="52" rx="12" fill="#a5b4fc"/>
+  <rect x="116" y="328" width="132" height="52" rx="12" fill="#34d399"/>
+  <rect x="276" y="328" width="76" height="52" rx="12" fill="#475569"/>
+</svg>

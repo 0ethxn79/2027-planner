@@ -1,13 +1,12 @@
 // 2027備考行事曆 Service Worker
 // 策略：HTML network-first（有網路一定拿新版，離線用快取）；
 // Tailwind CDN stale-while-revalidate；其他同源靜態資源 cache-first。
-const CACHE_NAME = 'planner-cache-v14';
+const CACHE_NAME = 'planner-cache-v15';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
