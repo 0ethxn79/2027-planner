@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v18</title>
+  <title>2027備考行事曆 v19</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -99,7 +99,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v18</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v19</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -232,7 +232,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="text-xs sm:text-sm font-extrabold text-ink">📊 本週進度核對與運動檢核</h2>
-          <span id="weeklyRangeLabel" class="text-[11px] font-medium text-slateSub"></span>
+          <span id="weeklyRangeLabel" class="hidden sm:inline text-[11px] font-medium text-slateSub"></span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="rolloverStudyBtn" class="px-2.5 py-1 rounded-lg bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 text-xs font-semibold transition cursor-pointer">
@@ -249,13 +249,13 @@
 
     <!-- 分類篩選列 -->
     <section id="categoryFilterSection" class="order-3 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center justify-between gap-2 flex-nowrap sm:flex-wrap">
         <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0"></div>
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="openCategoryManagerBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             ⚙ 類別管理
           </button>
-          <span id="monthSummaryText" class="text-xs font-medium text-slateSub whitespace-nowrap"></span>
+          <span id="monthSummaryText" class="hidden sm:inline text-xs font-medium text-slateSub whitespace-nowrap"></span>
         </div>
       </div>
       <div id="searchStatusBar" class="hidden pt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
@@ -2744,7 +2744,7 @@ function doPost(e) {
         <button
           type="button"
           data-cat-filter="all"
-          class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+          class="cat-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
             allBtnActive ? 'bg-slate-900 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
           }"
         >
@@ -2759,7 +2759,7 @@ function doPost(e) {
           <button
             type="button"
             data-cat-filter="${esc(cat.id)}"
-            class="cat-filter-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap border ${
+            class="cat-filter-btn shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap border ${
               isActive
                 ? `${th.pillBg} border-transparent shadow-2xs`
                 : `bg-white text-slate-700 ${th.border} hover:bg-slate-50`
