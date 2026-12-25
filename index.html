@@ -144,9 +144,6 @@
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       #passwordLockOverlay > div { background: rgba(255,255,255,.95) !important; }
     }
-    #lockClock { color:#6B4A2A; }
-    #lockClockTime { font-size:30px; font-weight:800; letter-spacing:.04em; color:#4A3421; line-height:1.1; font-variant-numeric:tabular-nums; }
-    #lockClockDate { font-size:12px; font-weight:600; color:#7A5C3E; margin-top:2px; }
     #passwordLockOverlay #lockPasswordInput {
       background: rgba(255,255,255,.88); border:1px solid #E3CDB2; color:#3D2A18;
       box-shadow: inset 0 1px 3px rgba(74,48,24,.12); transition:border-color .18s, box-shadow .18s, background .18s;
@@ -1605,11 +1602,7 @@ function doPost(e) {
 
   <!-- 密碼鎖定畫面：解鎖前不渲染行程、不拉取雲端 -->
   <div id="passwordLockOverlay" class="fixed inset-0 z-[80] hidden items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl space-y-4">
-      <div id="lockClock" class="text-center">
-        <div id="lockClockTime">--:--</div>
-        <div id="lockClockDate"></div>
-      </div>
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl space-y-4 flex flex-col justify-center">
       <div class="text-center space-y-2">
         <div class="w-14 h-14 mx-auto rounded-2xl text-white flex items-center justify-center shadow" style="background:linear-gradient(135deg,#C77400,#E89B1C);box-shadow:0 8px 18px rgba(168,94,0,.38),inset 0 1px 0 rgba(255,255,255,.45)">
           <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2131,8 +2124,6 @@ function doPost(e) {
       const err = document.getElementById('lockErrorText');
       const showErr = (msg) => { err.textContent = msg; err.classList.remove('hidden'); };
       const shakeCard = () => { const card = input.closest('#passwordLockOverlay > div'); if (!card) return; card.classList.remove('lock-shake'); void card.offsetWidth; card.classList.add('lock-shake'); };
-      const tickClock = () => { const n = new Date(); const t = document.getElementById('lockClockTime'); const d = document.getElementById('lockClockDate'); if (t) t.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); if (d) d.textContent = n.getFullYear() + ' 年 ' + (n.getMonth()+1) + ' 月 ' + n.getDate() + ' 日 · 星期' + '日一二三四五六'[n.getDay()]; };
-      tickClock(); setInterval(tickClock, 10000);
       const capsHint = document.getElementById('lockCapsHint');
       const checkCaps = (e) => { if (capsHint && e.getModifierState) capsHint.classList.toggle('hidden', !e.getModifierState('CapsLock')); };
       input?.addEventListener('keydown', checkCaps);
