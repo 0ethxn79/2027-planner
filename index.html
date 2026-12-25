@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v22.5</title>
+  <title>2027備考行事曆 v22.6</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -80,7 +80,13 @@
     }
     body {
       background-color: var(--app-bg) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+    /* V22.6：淡色底一律深灰字、正常字重，避免彩色深字在小字級糊在一起 */
+    .event-badge-text { color: #1e293b !important; font-weight: 500; letter-spacing: 0; }
     .chk-box {
       width: 16px;
       height: 16px;
@@ -130,7 +136,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.5</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.6</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -1341,15 +1347,15 @@ function doPost(e) {
     const LOCK_KEY = 'omni_planner_lock_v1';
     const UNLOCK_SESSION_KEY = 'omni_planner_unlocked_v1';
 
-    // V22.5：全部分類色淡一階（solid/dot/pill 降一階明度、badge 文字降一階），淡色底改深字保可讀
+    // V22.6：淡色底配深灰字（slate-900）、正常字重，badge 文字加深一階保對比
     const THEME_STYLES = {
-      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-600', solidBar: 'bg-slate-400 text-slate-950', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-500 text-white' },
-      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-600', solidBar: 'bg-indigo-300 text-indigo-950', border: 'border-indigo-200/90', dot: 'bg-indigo-400', pillBg: 'bg-indigo-400 text-indigo-950' },
-      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-600', solidBar: 'bg-emerald-300 text-emerald-950', border: 'border-emerald-200/90', dot: 'bg-emerald-400', pillBg: 'bg-emerald-400 text-emerald-950' },
-      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', solidBar: 'bg-amber-300 text-amber-950', border: 'border-amber-200/90', dot: 'bg-amber-400', pillBg: 'bg-amber-400 text-amber-950' },
-      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-600', solidBar: 'bg-sky-300 text-sky-950', border: 'border-sky-200/90', dot: 'bg-sky-400', pillBg: 'bg-sky-400 text-sky-950' },
-      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-600', solidBar: 'bg-rose-300 text-rose-950', border: 'border-rose-200/90', dot: 'bg-rose-400', pillBg: 'bg-rose-400 text-rose-950' },
-      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-600', solidBar: 'bg-violet-300 text-violet-950', border: 'border-violet-200/90', dot: 'bg-violet-400', pillBg: 'bg-violet-400 text-violet-950' }
+      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-300 text-slate-900', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-300 text-slate-900' },
+      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-200 text-slate-900', border: 'border-indigo-200/90', dot: 'bg-indigo-400', pillBg: 'bg-indigo-200 text-slate-900' },
+      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-200 text-slate-900', border: 'border-emerald-200/90', dot: 'bg-emerald-400', pillBg: 'bg-emerald-200 text-slate-900' },
+      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', solidBar: 'bg-amber-200 text-slate-900', border: 'border-amber-200/90', dot: 'bg-amber-400', pillBg: 'bg-amber-200 text-slate-900' },
+      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', solidBar: 'bg-sky-200 text-slate-900', border: 'border-sky-200/90', dot: 'bg-sky-400', pillBg: 'bg-sky-200 text-slate-900' },
+      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', solidBar: 'bg-rose-200 text-slate-900', border: 'border-rose-200/90', dot: 'bg-rose-400', pillBg: 'bg-rose-200 text-slate-900' },
+      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', solidBar: 'bg-violet-200 text-slate-900', border: 'border-violet-200/90', dot: 'bg-violet-400', pillBg: 'bg-violet-200 text-slate-900' }
     };
 
     const DEFAULT_CATEGORY_LIST = [
@@ -3089,7 +3095,7 @@ function doPost(e) {
           const customStyle = hasCustom ? `style="background-color: ${lightenHexColor(ev.customColor)}; color: #1e293b;"` : '';
           const barClass = hasCustom ? 'text-slate-800' : cat.solidBar;
           return `
-            <div ${customStyle} class="px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'font-semibold'}">
+            <div ${customStyle} class="px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'event-badge-text'}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -3254,7 +3260,7 @@ function doPost(e) {
                   <span class="text-xs font-extrabold text-indigo-700 tabular-nums">
                     ${esc(timeRange)}
                   </span>
-                  <span ${badgeCustomStyle} class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border min-w-0 max-w-[60%] ${hasCustom ? '' : `${cat.badgeBg} ${cat.badgeText} ${cat.border}`}">
+                  <span ${badgeCustomStyle} class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border min-w-0 max-w-[60%] ${hasCustom ? '' : `${cat.badgeBg} ${cat.badgeText} ${cat.border}`}">
                     <span>${esc(cat.emoji)}</span>
                     <span class="truncate">${esc(cat.label)}</span>
                   </span>
