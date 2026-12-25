@@ -3043,6 +3043,9 @@ function doPost(e) {
       renderDayModeListInModal();
     }
 
+    const NATIONAL_HOLIDAYS_2027 = {"2027-01-01": "元旦", "2027-02-04": "小年夜", "2027-02-05": "除夕", "2027-02-06": "春節初一", "2027-02-07": "春節初二", "2027-02-08": "春節初三", "2027-02-09": "春節補假", "2027-02-10": "春節補假", "2027-02-28": "和平紀念日", "2027-03-01": "和平紀念日補假", "2027-04-04": "兒童節", "2027-04-05": "清明節", "2027-04-06": "兒童節補假", "2027-04-30": "勞動節補假", "2027-05-01": "勞動節", "2027-06-09": "端午節", "2027-09-15": "中秋節", "2027-09-28": "教師節", "2027-10-10": "國慶日", "2027-10-11": "國慶日補假", "2027-10-25": "台灣光復節", "2027-12-24": "行憲紀念日補假", "2027-12-25": "行憲紀念日", "2027-12-31": "2028元旦補假"};
+    const isNationalHolidayEvent = (e) => /^國定假日[：:]/.test(e.title || '');
+
     function renderCalendar() {
       const year = appState.currentYear;
       const month = appState.currentMonth;
@@ -3055,7 +3058,7 @@ function doPost(e) {
       const monthEvents = appState.events.filter(e => {
         const endD = e.endDate || e.date;
         const overlapsMonth = e.date.startsWith(monthPrefix) || endD.startsWith(monthPrefix) || (e.date < `${monthPrefix}-01` && endD > `${monthPrefix}-31`);
-        return overlapsMonth && matchesActiveFilters(e);
+        return overlapsMonth && !isNationalHolidayEvent(e) && matchesActiveFilters(e);
       });
       const doneMonthEvents = monthEvents.filter(e => e.completed).length;
       document.getElementById('monthSummaryText').textContent =
@@ -3079,7 +3082,7 @@ function doPost(e) {
         const isToday = dateStr === todayStr;
 
         const dayEvents = appState.events
-          .filter(e => isEventOnDate(e, dateStr) && matchesActiveFilters(e))
+          .filter(e => isEventOnDate(e, dateStr) && !isNationalHolidayEvent(e) && matchesActiveFilters(e))
           .sort((a, b) => {
             const aMulti = (a.endDate && a.endDate > a.date) || a.category === 'important' ? 0 : 1;
             const bMulti = (b.endDate && b.endDate > b.date) || b.category === 'important' ? 0 : 1;
@@ -3123,7 +3126,7 @@ function doPost(e) {
                 : 'hover:bg-slate-50/90'
             }"
           >
-            <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1 min-w-0">
               <span ${dayBadgeStyle} class="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 rounded-full text-[11px] sm:text-xs lg:text-sm font-bold flex items-center justify-center ${
                 isSelected || isToday
                   ? 'text-white'
@@ -3131,6 +3134,7 @@ function doPost(e) {
               }">
                 ${day}
               </span>
+              ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-rose-400 truncate leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
             <div class="space-y-[2px] overflow-hidden">
