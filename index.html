@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5.7</title>
+  <title>2027備考行事曆 v23.5.8</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -118,47 +118,62 @@
     html.planner-locked #passwordLockOverlay {
       display: flex !important;
     }
-    /* 鎖定畫面：藍灰玻璃擬態漸層＋毛玻璃卡片（功能不變） */
+    /* 鎖定畫面 V23.5.8：深藍靛藍漸層＋柔光＋微網格，毛玻璃卡 */
     #passwordLockOverlay {
       background:
-        radial-gradient(ellipse 60% 50% at 15% 10%, rgba(125,211,252,.55), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 85% 15%, rgba(165,180,252,.50), transparent 60%),
-        radial-gradient(ellipse 65% 55% at 50% 100%, rgba(94,234,212,.35), transparent 65%),
-        linear-gradient(135deg, #7FA8C9 0%, #5B84AE 45%, #3E6FA8 100%) !important;
+        radial-gradient(ellipse 55% 45% at 50% 38%, rgba(129,140,248,.38), transparent 65%),
+        radial-gradient(ellipse 40% 35% at 15% 85%, rgba(56,189,248,.22), transparent 65%),
+        radial-gradient(ellipse 40% 35% at 88% 12%, rgba(167,139,250,.25), transparent 65%),
+        linear-gradient(150deg, #0B1E3F 0%, #162E5E 45%, #2B2A6B 100%) !important;
+    }
+    #passwordLockOverlay::before {
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
+      background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+      background-size:36px 36px;
+      -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 75%);
+      mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 75%);
     }
     #passwordLockOverlay > div {
-      background: rgba(255,255,255,.55) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.65);
-      box-shadow: 0 24px 60px rgba(30,58,95,.35), inset 0 1px 0 rgba(255,255,255,.8);
+      position:relative; border-radius:18px !important;
+      background: rgba(255,255,255,.78) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255,255,255,.55);
+      box-shadow: 0 30px 70px rgba(2,8,30,.55), 0 8px 24px rgba(2,8,30,.35), inset 0 1px 0 rgba(255,255,255,.85);
     }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      #passwordLockOverlay > div { background: rgba(255,255,255,.92) !important; }
+      #passwordLockOverlay > div { background: rgba(255,255,255,.95) !important; }
     }
+    #lockClock { color:#334155; }
+    #lockClockTime { font-size:30px; font-weight:800; letter-spacing:.04em; color:#1E293B; line-height:1.1; font-variant-numeric:tabular-nums; }
+    #lockClockDate { font-size:12px; font-weight:600; color:#475569; margin-top:2px; }
     #passwordLockOverlay #lockPasswordInput {
-      background: rgba(255,255,255,.65);
-      border-color: rgba(255,255,255,.8);
-      box-shadow: inset 0 1px 3px rgba(30,58,95,.12);
+      background: rgba(255,255,255,.85); border:1px solid #CBD5E1; color:#0F172A;
+      box-shadow: inset 0 1px 3px rgba(15,23,42,.10); transition:border-color .18s, box-shadow .18s, background .18s;
     }
     #passwordLockOverlay #lockPasswordInput:focus {
-      background: rgba(255,255,255,.9);
-      border-color: #3E6FA8;
-      box-shadow: 0 0 0 3px rgba(62,111,168,.25);
+      background:#fff; border-color:#4F46E5; outline:none;
+      box-shadow: 0 0 0 3px rgba(79,70,229,.28);
     }
+    #lockCapsHint { font-size:11px; font-weight:700; color:#B45309; text-align:center; }
     #passwordLockOverlay #lockUnlockBtn {
-      background: linear-gradient(135deg, #4A7FB5, #2F5B8C);
-      box-shadow: 0 8px 20px rgba(47,91,140,.40), inset 0 1px 0 rgba(255,255,255,.35);
+      background: linear-gradient(135deg, #3B5BDB, #4338CA);
+      box-shadow: 0 10px 22px rgba(55,48,163,.38), inset 0 1px 0 rgba(255,255,255,.35);
+      transition: transform .15s, box-shadow .15s, filter .15s;
     }
-    #passwordLockOverlay #lockUnlockBtn:hover {
-      background: linear-gradient(135deg, #3E6FA8, #274E7A);
-    }
+    #passwordLockOverlay #lockUnlockBtn:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    #passwordLockOverlay #lockUnlockBtn:active { transform:translateY(0) scale(.985); }
+    #passwordLockOverlay #lockUnlockBtn:disabled { opacity:.65; transform:none; }
     #passwordLockOverlay #lockForgotBtn {
-      background: rgba(255,255,255,.45);
-      border-color: rgba(255,255,255,.7);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.55); border:1px solid rgba(148,163,184,.55); color:#334155;
+      transition: background .15s, transform .15s;
     }
+    #passwordLockOverlay #lockForgotBtn:hover { background:rgba(255,255,255,.9); }
+    #passwordLockOverlay #lockForgotBtn:active { transform:scale(.97); }
+    #lockHintLine { font-size:11px; color:#64748B; text-align:center; }
+    @keyframes lockShake { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(2px)} 30%,50%,70%{transform:translateX(-4px)} 40%,60%{transform:translateX(4px)} }
+    #passwordLockOverlay > div.lock-shake { animation: lockShake .45s ease; }
+    @media (prefers-reduced-motion: reduce) { #passwordLockOverlay > div.lock-shake{animation:none} }
 
     /* ===== V23 Design System ===== */
     :root{
@@ -415,7 +430,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.7</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.8</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -1591,6 +1606,10 @@ function doPost(e) {
   <!-- 密碼鎖定畫面：解鎖前不渲染行程、不拉取雲端 -->
   <div id="passwordLockOverlay" class="fixed inset-0 z-[80] hidden items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl space-y-4">
+      <div id="lockClock" class="text-center">
+        <div id="lockClockTime">--:--</div>
+        <div id="lockClockDate"></div>
+      </div>
       <div class="text-center space-y-2">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 text-white font-extrabold flex items-center justify-center shadow">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1604,9 +1623,11 @@ function doPost(e) {
       </div>
       <div class="space-y-2">
         <input type="password" id="lockPasswordInput" autocomplete="current-password" placeholder="輸入密碼" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center focus:outline-none focus:border-indigo-600" />
+        <p id="lockCapsHint" class="hidden">⚠️ Caps Lock 已開啟</p>
         <p id="lockErrorText" class="hidden text-xs text-rose-600 font-semibold text-center"></p>
         <button type="button" id="lockUnlockBtn" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer transition">解鎖</button>
       </div>
+      <p id="lockHintLine" class="hidden"></p>
       <div class="text-center">
         <button type="button" id="lockForgotBtn" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/80 hover:bg-slate-100 text-slate-600 hover:text-slate-800 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer">忘記密碼？</button>
       </div>
@@ -2105,6 +2126,14 @@ function doPost(e) {
       const btn = document.getElementById('lockUnlockBtn');
       const err = document.getElementById('lockErrorText');
       const showErr = (msg) => { err.textContent = msg; err.classList.remove('hidden'); };
+      const shakeCard = () => { const card = input.closest('#passwordLockOverlay > div'); if (!card) return; card.classList.remove('lock-shake'); void card.offsetWidth; card.classList.add('lock-shake'); };
+      const tickClock = () => { const n = new Date(); const t = document.getElementById('lockClockTime'); const d = document.getElementById('lockClockDate'); if (t) t.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); if (d) d.textContent = n.getFullYear() + ' 年 ' + (n.getMonth()+1) + ' 月 ' + n.getDate() + ' 日 · 星期' + '日一二三四五六'[n.getDay()]; };
+      tickClock(); setInterval(tickClock, 10000);
+      const capsHint = document.getElementById('lockCapsHint');
+      const checkCaps = (e) => { if (capsHint && e.getModifierState) capsHint.classList.toggle('hidden', !e.getModifierState('CapsLock')); };
+      input?.addEventListener('keydown', checkCaps);
+      input?.addEventListener('keyup', checkCaps);
+      input?.addEventListener('blur', () => capsHint?.classList.add('hidden'));
 
       const tryUnlock = async () => {
         const now = Date.now();
@@ -2113,7 +2142,7 @@ function doPost(e) {
           return;
         }
         const pw = input.value;
-        if (!pw) { showErr('請輸入密碼'); return; }
+        if (!pw) { showErr('請輸入密碼'); shakeCard(); return; }
         btn.disabled = true;
         const ok = await verifyLockPassword(pw);
         btn.disabled = false;
@@ -2126,6 +2155,7 @@ function doPost(e) {
           bootPlanner();
         } else {
           lockFailCount++;
+          shakeCard();
           input.value = '';
           input.focus();
           if (lockFailCount >= 3) {
