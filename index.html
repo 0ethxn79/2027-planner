@@ -368,7 +368,7 @@
 
 
     <!-- 目標里程碑與讀書時數儀表板 -->
-    <section id="dashboardSection" class="order-1 space-y-2.5">
+    <section id="dashboardSection" class="order-3 space-y-2.5">
       <div class="flex items-center justify-between">
         <h2 class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
           <span>🎯 核心目標倒數 ＆ 本週讀書時數</span>
@@ -381,7 +381,7 @@
     </section>
 
     <!-- 本週進度核對與運動檢核 -->
-    <section id="weeklyAuditSection" class="order-2 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3.5 sm:p-4 shadow-2xs space-y-3">
+    <section id="weeklyAuditSection" class="order-4 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3.5 sm:p-4 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="text-xs sm:text-sm font-extrabold text-ink">📊 本週進度核對與運動檢核</h2>
@@ -401,7 +401,7 @@
     </section>
 
     <!-- 分類篩選列 -->
-    <section id="categoryFilterSection" class="order-3 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
+    <section id="categoryFilterSection" class="order-1 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
       <div class="flex items-center justify-between gap-2 flex-nowrap sm:flex-wrap">
         <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0"></div>
         <div class="flex items-center gap-2 shrink-0">
@@ -420,7 +420,7 @@
     </section>
 
     <!-- 核心雙欄區：左側月曆 + 右側當日行程 -->
-    <div id="coreDualViewSection" class="order-4 grid grid-cols-12 gap-4 items-start">
+    <div id="coreDualViewSection" class="order-2 grid grid-cols-12 gap-4 items-start">
 
       <!-- 左側月曆 -->
       <section class="col-span-8 lg:col-span-9 theme-card-surface bg-white rounded-2xl border border-slate-200/85 shadow-2xs overflow-hidden">
@@ -505,6 +505,10 @@
     <section id="v23Section" class="order-5 v23-card space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div><div class="v23-title">工作台</div><div class="v23-sub" id="v23TodayLine"></div></div>
+        <button type="button" id="v23ToggleBtn" class="v23-btn" aria-expanded="false">展開工作台 ▾</button>
+      </div>
+      <div id="v23Collapsible" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5" id="v23Tabs">
           <button type="button" class="v23-btn active" data-v23tab="home">儀表板</button>
           <button type="button" class="v23-btn" data-v23tab="todos">待辦</button>
@@ -516,11 +520,12 @@
         </div>
       </div>
       <div id="v23Body"></div>
+      </div>
     </section>
   </main>
   <nav id="v23BottomNav" aria-label="手機導覽">
     <button type="button" data-v23nav="home">⌂<span>首頁</span></button>
-    <button type="button" data-v23nav="calendar">▦<span>月曆</span></button>
+    <button type="button" data-v23nav="calendar" class="active">▦<span>月曆</span></button>
     <button type="button" data-v23nav="add">＋<span>新增</span></button>
     <button type="button" data-v23nav="todos">✓<span>待辦</span></button>
     <button type="button" data-v23nav="data">◔<span>數據</span></button>
@@ -2731,14 +2736,15 @@ function doPost(e) {
 
       if (isDesktop) {
         slimBanner?.classList.add('hidden');
-        dashSection?.classList.remove('order-4');
-        dashSection?.classList.add('order-1');
-        auditSection?.classList.remove('order-5');
-        auditSection?.classList.add('order-2');
-        filterSection?.classList.remove('order-2');
-        filterSection?.classList.add('order-3');
-        coreSection?.classList.remove('order-3');
-        coreSection?.classList.add('order-4');
+        // V23.2：預設首頁月曆（篩選列＋月曆在前，儀表板／週檢核在後）
+        filterSection?.classList.remove('order-2','order-3');
+        filterSection?.classList.add('order-1');
+        coreSection?.classList.remove('order-3','order-4');
+        coreSection?.classList.add('order-2');
+        dashSection?.classList.remove('order-1','order-4');
+        dashSection?.classList.add('order-3');
+        auditSection?.classList.remove('order-2','order-5');
+        auditSection?.classList.add('order-4');
 
         dashGrid?.classList.remove('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
         dashGrid?.classList.add('grid-cols-2', 'md:grid-cols-4');
@@ -2755,13 +2761,13 @@ function doPost(e) {
       } else {
         slimBanner?.classList.remove('hidden');
         slimBanner?.classList.add('order-1');
-        filterSection?.classList.remove('order-3');
+        filterSection?.classList.remove('order-1','order-3');
         filterSection?.classList.add('order-2');
-        coreSection?.classList.remove('order-4');
+        coreSection?.classList.remove('order-2','order-4');
         coreSection?.classList.add('order-3');
-        dashSection?.classList.remove('order-1');
+        dashSection?.classList.remove('order-1','order-3');
         dashSection?.classList.add('order-4');
-        auditSection?.classList.remove('order-2');
+        auditSection?.classList.remove('order-2','order-4');
         auditSection?.classList.add('order-5');
 
         dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
@@ -5668,13 +5674,23 @@ function doPost(e) {
       }
       bindV23Dynamic();
     }
+    function setV23Expanded(open){
+      const box=document.getElementById('v23Collapsible'), btn=document.getElementById('v23ToggleBtn');
+      if(box) box.classList.toggle('hidden',!open);
+      if(btn){btn.textContent=open?'收起工作台 ▴':'展開工作台 ▾';btn.setAttribute('aria-expanded',String(open));}
+    }
     function bindV23(){
+      document.getElementById('v23ToggleBtn')?.addEventListener('click',()=>{
+        const box=document.getElementById('v23Collapsible');
+        setV23Expanded(box?.classList.contains('hidden'));
+      });
       document.getElementById('v23Tabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-v23tab]');if(b){v23Tab=b.dataset.v23tab;renderV23();}});
       document.getElementById('v23BottomNav')?.addEventListener('click',e=>{
         const b=e.target.closest('[data-v23nav]');if(!b)return;const k=b.dataset.v23nav;
         document.querySelectorAll('#v23BottomNav button').forEach(x=>x.classList.toggle('active',x===b));
         if(k==='add'){document.getElementById('openNewEventBtn')?.click();return;}
-        if(k==='calendar'){document.getElementById('coreDualViewSection')?.scrollIntoView({behavior:'smooth'});return;}
+        if(k==='calendar'||k==='home'){document.getElementById('coreDualViewSection')?.scrollIntoView({behavior:'smooth'});return;}
+        setV23Expanded(true);
         v23Tab=k;renderV23();document.getElementById('v23Section')?.scrollIntoView({behavior:'smooth'});
       });
       // 月曆拖曳：點住行程標籤拖到日期格移動（單日事件）
