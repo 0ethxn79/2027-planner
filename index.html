@@ -3412,7 +3412,7 @@ function doPost(e) {
               }">
                 ${day}
               </span>
-              ${dayEvents.length?`<span class="text-[10px] sm:text-[11px] font-semibold shrink-0" style="color:var(--text-3)">${dayEvents.length}項</span>`:''}
+              ${(()=>{const n=dayEvents.filter(e=>!isBackgroundEvent(e)).length;return n?`<span class="text-[10px] sm:text-[11px] font-semibold shrink-0" style="color:var(--text-3)">${n}項</span>`:''})()}
               ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-xs sm:text-[13px] lg:text-sm font-bold text-rose-400 truncate min-w-0 leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
