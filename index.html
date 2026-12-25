@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5.6</title>
+  <title>2027備考行事曆 v23.5.7</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -108,6 +108,9 @@
     .theme-card-surface {
       background-color: var(--app-card) !important;
     }
+    /* V23.5.7 彈窗開啟時鎖住背景捲動，關閉才恢復 */
+    html.modal-open, html.modal-open body { overflow: hidden !important; }
+    [id$="Modal"], #passwordLockOverlay, #syncLockOverlay { overscroll-behavior: contain; }
     /* 密碼鎖：鎖定時只顯示鎖定畫面，其餘內容不渲染 */
     html.planner-locked body > *:not(#passwordLockOverlay) {
       display: none !important;
@@ -371,7 +374,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.6</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.7</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -5832,6 +5835,22 @@ function doPost(e) {
       };
       ['v23SearchQ','v23SearchDate','v23SearchCat'].forEach(id=>{const el=document.getElementById(id);if(el)el.oninput=runSearch;});
     }
+
+
+    // V23.5.7 防呆：任一彈窗開啟時鎖背景捲動，全部關閉才恢復
+    (function setupModalScrollLock(){
+      const selector='[id$="Modal"], #passwordLockOverlay, #syncLockOverlay';
+      const sync=()=>{
+        const open=[...document.querySelectorAll(selector)].some(el=>!el.classList.contains('hidden') && getComputedStyle(el).display!=='none');
+        document.documentElement.classList.toggle('modal-open', open);
+      };
+      const start=()=>{
+        document.querySelectorAll(selector).forEach(el=>new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class','style']}));
+        sync();
+      };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);
+      else start();
+    })();
 
     document.addEventListener('DOMContentLoaded', () => {
       if (isPlannerLocked()) {
