@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v22.1</title>
+  <title>2027備考行事曆 v22.2</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -130,7 +130,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.1</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.2</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -3264,7 +3264,7 @@ function doPost(e) {
       const _now = new Date();
       const _todayStr = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
       const travelEvents = appState.events
-        .filter(ev => (ev.category === 'travel' || /旅遊|自由行|機票|廣島|關西|東京|首爾/.test(ev.title)) && (ev.endDate || ev.date) >= _todayStr)
+        .filter(ev => (ev.category === 'travel' || /旅遊|自由行|機票|廣島|關西|東京|首爾|演唱會|舞台劇/.test(ev.title)) && (ev.endDate || ev.date) >= _todayStr)
         .sort((a, b) => a.date.localeCompare(b.date));
 
       if (travelEvents.length === 0) {
@@ -3274,14 +3274,14 @@ function doPost(e) {
           const daysLeft = calcDaysLeft(ev.date);
           const badge = daysLeft > 0 ? `倒數 ${daysLeft} 天出發` : daysLeft === 0 ? '今天出發！' : '旅程進行中';
           return `
-            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+            <button type="button" data-travel-event-id="${esc(ev.id)}" class="w-full text-left p-3 rounded-xl bg-sky-50/70 border border-sky-200 hover:bg-sky-100/80 transition cursor-pointer" title="點一下跳轉當天">
              <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-ink truncate">${esc(ev.title)}</div>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold shrink-0">${badge}</span>
              </div>
-            </div>
+            </button>
           `;
         }).join('');
       }
@@ -4846,6 +4846,22 @@ function doPost(e) {
         const m = document.getElementById('travelModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
+      });
+
+      document.getElementById('travelTripsListContainer')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-travel-event-id]');
+        if (!btn) return;
+        const ev = appState.events.find(item => item.id === btn.getAttribute('data-travel-event-id'));
+        if (!ev) return;
+        const m = document.getElementById('travelModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        appState.selectedDate = ev.date;
+        const [yy, mm] = ev.date.split('-').map(Number);
+        appState.currentYear = yy;
+        appState.currentMonth = mm - 1;
+        renderAll();
+        openEventModal(ev);
       });
 
       document.getElementById('quickAddTripEventBtn')?.addEventListener('click', () => {
