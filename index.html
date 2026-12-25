@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5.8</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027備考行事曆 v23.5.9</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -444,6 +444,21 @@
         overflow-y: auto;
       }
     }
+
+    /* V23.5.9 手機日曆優先＋解鎖後版面重置：防 iOS 輸入自動放大與橫向溢出 */
+    html, body { max-width: 100%; overflow-x: clip; }
+    main, main > *, #coreDualViewSection > * { min-width: 0; }
+    #passwordLockOverlay #lockPasswordInput { font-size: 16px !important; }
+    @media (max-width: 1023px) {
+      input, select, textarea { font-size: 16px !important; }
+      /* JS 套用版面前的預設順序也讓日曆先出現，避免解鎖瞬間閃到工作台 */
+      #coreDualViewSection { order: 1; }
+      #categoryFilterSection { order: 2; }
+      #slimPaceBanner { order: 3; }
+      #dashboardSection { order: 4; }
+      #weeklyAuditSection { order: 5; }
+      #v23Section { order: 6; }
+    }
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -467,7 +482,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.8</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.9</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -2185,10 +2200,19 @@ function doPost(e) {
         if (ok) {
           lockFailCount = 0;
           sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
-          document.documentElement.classList.remove('planner-locked');
+          document.documentElement.classList.remove('planner-locked', 'modal-open');
           input.value = '';
           err.classList.add('hidden');
+          input.blur();
+          // 解鎖後重置縮放與捲動位置，避免 iOS 密碼輸入自動放大後版面溢出
+          const viewportMeta = document.querySelector('meta[name="viewport"]');
+          if (viewportMeta) {
+            viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover');
+            setTimeout(() => viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover'), 350);
+          }
+          window.scrollTo(0, 0);
           bootPlanner();
+          requestAnimationFrame(() => window.scrollTo(0, 0));
         } else {
           lockFailCount++;
           shakeCard();
@@ -2970,7 +2994,7 @@ function doPost(e) {
       if (isDesktop) {
         slimBanner?.classList.add('hidden');
         // 核心目標倒數＋本週核對固定在月曆上方（原本排版，勿再移走）
-        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);};
+        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);el.style.order=n;};
         setOrder(dashSection,1); setOrder(auditSection,2); setOrder(filterSection,3); setOrder(coreSection,4);
         setOrder(document.getElementById('v23Section'),5);
 
@@ -2988,8 +3012,9 @@ function doPost(e) {
         dayModeList?.classList.add('grid-cols-3');
       } else {
         slimBanner?.classList.remove('hidden');
-        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);};
-        setOrder(slimBanner,1); setOrder(dashSection,2); setOrder(auditSection,3); setOrder(filterSection,4); setOrder(coreSection,5);
+        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);el.style.order=n;};
+        // 手機／精簡版：日曆優先顯示在上方，其餘區塊往下排
+        setOrder(coreSection,1); setOrder(filterSection,2); setOrder(slimBanner,3); setOrder(dashSection,4); setOrder(auditSection,5);
         setOrder(document.getElementById('v23Section'),6);
 
         dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
