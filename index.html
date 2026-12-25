@@ -137,6 +137,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="eventSearchToggleBtn" class="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" title="搜尋行程" aria-label="搜尋行程" aria-expanded="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <button type="button" id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap shrink-0 cursor-pointer hover:bg-slate-200/70 transition" title="點擊設定 Google Sheets 雲端同步">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機
         </button>
@@ -183,6 +186,13 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+    <!-- 事件搜尋（V22.1 頂部展開） -->
+    <div id="eventSearchPanel" class="hidden border-t border-slate-100">
+      <div class="max-w-7xl lg:max-w-none mx-auto px-3 sm:px-6 lg:px-4 xl:px-5 py-2.5 space-y-2">
+        <input type="search" id="eventSearchInput" placeholder="🔍 搜尋行程（打剪頭髮、跆拳道、演唱會…）" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs focus:outline-none focus:border-indigo-300 focus:bg-white" />
+        <div id="eventSearchResults" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
       </div>
     </div>
   </header>
@@ -245,14 +255,6 @@
       <span class="text-[11px] font-semibold text-indigo-600 shrink-0">展開儀表板 ▾</span>
     </div>
 
-
-    <!-- 事件搜尋（V22.1） -->
-    <section id="todaySearchSection" class="theme-card-surface bg-white rounded-2xl border border-indigo-100 p-3.5 sm:p-4 shadow-2xs space-y-3">
-      <div class="space-y-2">
-        <input type="search" id="eventSearchInput" placeholder="🔍 搜尋行程（打剪頭髮、跆拳道、演唱會…）" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs focus:outline-none focus:border-indigo-300 focus:bg-white" />
-        <div id="eventSearchResults" class="space-y-1.5"></div>
-      </div>
-    </section>
 
     <!-- 目標里程碑與讀書時數儀表板 -->
     <section id="dashboardSection" class="order-1 space-y-2.5">
@@ -3921,6 +3923,13 @@ function doPost(e) {
 
       // V22.1 搜尋點擊
       document.getElementById('eventSearchInput')?.addEventListener('input', renderEventSearch);
+      document.getElementById('eventSearchToggleBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('eventSearchPanel');
+        const btn = document.getElementById('eventSearchToggleBtn');
+        const open = panel?.classList.toggle('hidden') === false;
+        btn?.setAttribute('aria-expanded', String(open));
+        if (open) document.getElementById('eventSearchInput')?.focus();
+      });
       document.getElementById('eventSearchResults')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-search-event-id]');
         if (!btn) return;
