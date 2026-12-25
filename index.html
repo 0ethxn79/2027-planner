@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v22.1</title>
+  <title>2027備考行事曆 v22</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -130,7 +130,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.1</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -279,71 +279,6 @@
     </section>
 
     <!-- 分類篩選列 -->
-
-    <!-- 醒目提醒橫幅：考試倒數＋今日讀書＋最近截止 -->
-    <div id="examFocusBanner" class="order-1 rounded-2xl bg-orange-100 border-2 border-orange-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm shadow-sm">
-      <div id="examFocusBannerContent" class="font-bold text-orange-950"></div>
-      <button type="button" id="examFocusBannerClose" class="px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white text-orange-900 text-xs font-bold cursor-pointer shrink-0">今天不再顯示 ✕</button>
-    </div>
-
-    <!-- 生活管理＋考試衝刺 -->
-    <section id="lifeSection" class="order-2 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3.5 sm:p-4 shadow-2xs space-y-4">
-      <h2 class="text-xs sm:text-sm font-extrabold text-ink">🏠 生活管理 ＆ 🎯 考試衝刺</h2>
-      <div id="lifeWarnings" class="space-y-1.5 text-xs"></div>
-      <div class="grid md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold text-slate-700">⚖️ 體重／飲食（目標 77kg・每日 2760kcal／蛋白 124g）</h3>
-          <div class="flex flex-wrap gap-1.5">
-            <input type="date" id="bodyDate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <input type="number" step="0.1" id="bodyWeight" placeholder="體重kg" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <input type="number" id="bodyKcal" placeholder="熱量kcal" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <input type="number" id="bodyProtein" placeholder="蛋白g" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <button type="button" id="addBodyBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">新增</button>
-          </div>
-          <div id="bodySummary" class="text-xs text-slate-600"></div>
-          <div id="bodyList" class="text-xs space-y-1"></div>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold text-slate-700">💰 月支出小計</h3>
-          <div class="flex flex-wrap gap-1.5">
-            <input type="date" id="expDate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <input type="number" id="expAmount" placeholder="金額" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <select id="expCategory" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
-              <option>餐飲</option><option>交通</option><option>購物</option><option>娛樂</option><option>學習</option><option>其他</option>
-            </select>
-            <button type="button" id="addExpBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">記一筆</button>
-          </div>
-          <div id="expSummary" class="text-xs text-slate-600"></div>
-          <div id="expList" class="text-xs space-y-1"></div>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold text-slate-700">🎯 JLPT N2 考試衝刺（2027-07-04）</h3>
-          <div id="examSummary" class="text-xs text-slate-700 space-y-1"></div>
-          <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-xs text-slate-600">單字已背</span>
-            <input type="number" id="vocabDone" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <span class="text-xs text-slate-600">／目標</span>
-            <input type="number" id="vocabGoal" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <button type="button" id="saveVocabBtn" class="px-2.5 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-600 text-white text-xs font-bold cursor-pointer">儲存</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <input type="date" id="mockDate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <input type="number" id="mockScore" placeholder="模考分數" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <button type="button" id="addMockBtn" class="px-2.5 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-600 text-white text-xs font-bold cursor-pointer">新增模考</button>
-          </div>
-          <div id="mockList" class="text-xs space-y-1"></div>
-        </div>
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold text-slate-700">📝 錯題本</h3>
-          <div class="flex gap-1.5">
-            <input type="text" id="wrongInput" placeholder="錯題／文法點，例如：～わけにはいかない" class="flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
-            <button type="button" id="addWrongBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">新增</button>
-          </div>
-          <div id="wrongList" class="text-xs space-y-1"></div>
-        </div>
-      </div>
-    </section>
-
     <section id="categoryFilterSection" class="order-3 theme-card-surface bg-white rounded-2xl border border-slate-200/85 p-3 shadow-2xs space-y-2">
       <div class="flex items-center justify-between gap-2 flex-nowrap sm:flex-wrap">
         <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0"></div>
@@ -1591,7 +1526,6 @@ function doPost(e) {
       milestones: [],
       books: [],
       travelTodos: [],
-      lifeLog: { body: [], expenses: [], vocabDone: 0, vocabGoal: 750, mocks: [], wrongs: [] },
       themeConfig: { ...DEFAULT_THEME_CONFIG },
       updatedAt: '',
       lastCloudSyncAt: '',
@@ -1725,7 +1659,6 @@ function doPost(e) {
             appState.travelTodos = Array.isArray(parsed.travelTodos)
               ? parsed.travelTodos
               : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
-            appState.lifeLog = normalizeLifeLog(parsed.lifeLog);
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
             appState.examAlertLeadDays = Number(parsed.examAlertLeadDays) || 14;
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
@@ -1953,7 +1886,6 @@ function doPost(e) {
         milestones: appState.milestones,
         books: appState.books,
         travelTodos: appState.travelTodos,
-        lifeLog: appState.lifeLog,
         weeklyTargetHours: appState.weeklyTargetHours,
         examAlertLeadDays: appState.examAlertLeadDays,
         themeConfig: appState.themeConfig,
@@ -2098,7 +2030,6 @@ function doPost(e) {
       if (Array.isArray(data.milestones)) appState.milestones = data.milestones;
       if (Array.isArray(data.books)) appState.books = data.books;
       if (Array.isArray(data.travelTodos)) appState.travelTodos = data.travelTodos;
-      if (data.lifeLog) appState.lifeLog = normalizeLifeLog(data.lifeLog);
       if (data.weeklyTargetHours) appState.weeklyTargetHours = Number(data.weeklyTargetHours);
       if (data.examAlertLeadDays) appState.examAlertLeadDays = Number(data.examAlertLeadDays);
       if (data.themeConfig && typeof data.themeConfig === 'object') {
@@ -3497,193 +3428,10 @@ function doPost(e) {
       }
     }
 
-
-    function normalizeLifeLog(x) {
-      const d = { body: [], expenses: [], vocabDone: 0, vocabGoal: 750, mocks: [], wrongs: [] };
-      if (!x || typeof x !== 'object') return d;
-      return {
-        body: Array.isArray(x.body) ? x.body : [],
-        expenses: Array.isArray(x.expenses) ? x.expenses : [],
-        vocabDone: Number(x.vocabDone) || 0,
-        vocabGoal: Number(x.vocabGoal) || 750,
-        mocks: Array.isArray(x.mocks) ? x.mocks : [],
-        wrongs: Array.isArray(x.wrongs) ? x.wrongs : []
-      };
-    }
-    function lifeTodayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-    function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
-    function eventHours(ev) {
-      const [sh, sm] = String(ev.start || '0:0').split(':').map(Number);
-      const [eh, em] = String(ev.end || '0:0').split(':').map(Number);
-      const h = (eh * 60 + em - sh * 60 - sm) / 60;
-      return h > 0 && h < 12 ? h : 0;
-    }
-    function lifeWarningsList() {
-      const today = lifeTodayStr();
-      const warns = [];
-      const train = appState.events.filter(e => /跆拳道|健身/.test(e.title || '')).sort((a,b)=>a.date.localeCompare(b.date));
-      const byDate = {};
-      train.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
-      Object.entries(byDate).forEach(([d, list]) => {
-        if (d >= today && list.length > 1) warns.push(`⚠️ ${d} 同日雙練（${list.map(e=>e.title).join('＋')}），身體需要休息`);
-      });
-      const tkd = train.filter(e => /跆拳道/.test(e.title || ''));
-      for (let i = 1; i < tkd.length; i++) {
-        const gap = daysBetween(tkd[i-1].date, tkd[i].date);
-        if (tkd[i].date >= today && gap < 3) warns.push(`⚠️ 跆拳道 ${tkd[i-1].date} → ${tkd[i].date} 只隔 ${gap} 天，建議至少隔 3 天`);
-      }
-      const trainDates = [...new Set(train.map(e => e.date))].sort();
-      let streak = 1;
-      for (let i = 1; i < trainDates.length; i++) {
-        streak = daysBetween(trainDates[i-1], trainDates[i]) === 1 ? streak + 1 : 1;
-        if (trainDates[i] >= today && streak >= 3) warns.push(`⚠️ ${trainDates[i]} 已連續訓練 ${streak} 天無休息日`);
-      }
-      const cuts = appState.events.filter(e => /剪頭髮/.test(e.title || '')).map(e => e.date).sort();
-      const lastCut = [...cuts].reverse().find(d => d <= today);
-      const nextCut = cuts.find(d => d > today);
-      if (lastCut && daysBetween(lastCut, today) > 7 && !nextCut) warns.push(`✂️ 距上次剪頭髮（${lastCut}）已 ${daysBetween(lastCut, today)} 天，超過每週一次，記得排`);
-      else if (nextCut) warns.push(`✂️ 下次剪頭髮：${nextCut}`);
-      return warns;
-    }
-    function deadlineList() {
-      const today = lifeTodayStr();
-      const out = [];
-      appState.events.forEach(e => {
-        const text = `${e.title || ''} ${e.note || ''}`;
-        if (!/取票|報名|截止/.test(text)) return;
-        const dates = text.match(/20\d{2}[-/]\d{1,2}[-/]\d{1,2}/g) || [];
-        let due = e.date;
-        dates.forEach(ds => { const norm = ds.replace(/\//g,'-').replace(/-(\d)(?=-|$)/g,'-0$1'); if (norm >= today && norm < due) due = norm; });
-        const left = daysBetween(today, due);
-        if (left >= 0 && left <= 30) out.push({ due, left, title: e.title });
-      });
-      (appState.milestones || []).forEach(m => {
-        const left = daysBetween(today, m.date);
-        if (/報名/.test(`${m.title} ${m.sub || ''}`) && left >= 0 && left <= 30) out.push({ due: m.date, left, title: m.title });
-      });
-      return out.sort((a,b)=>a.due.localeCompare(b.due)).slice(0, 5);
-    }
-    function renderLife() {
-      const log = appState.lifeLog = normalizeLifeLog(appState.lifeLog);
-      const today = lifeTodayStr();
-      // 醒目橫幅
-      const banner = document.getElementById('examFocusBanner');
-      const bContent = document.getElementById('examFocusBannerContent');
-      if (banner && bContent) {
-        const examDays = daysBetween(today, '2027-07-04');
-        const todayStudy = appState.events.filter(e => e.date === today && e.category === 'japanese');
-        const bookIds = [...new Set(todayStudy.map(e => e.bookId).filter(Boolean))];
-        const bookNames = bookIds.map(id => (appState.books.find(b => b.id === id) || {}).title).filter(Boolean);
-        const dl = deadlineList()[0];
-        bContent.textContent = `🎯 JLPT N2 倒數 ${examDays} 天` +
-          (todayStudy.length ? `｜📚 今天讀書 ${todayStudy.length} 段${bookNames.length ? '：' + bookNames.join('、') : ''}` : '｜📚 今天沒有排讀書') +
-          (dl ? `｜⏰ 最近截止 ${dl.due} ${dl.title}（剩 ${dl.left} 天）` : '');
-        const hidden = localStorage.getItem('planner_exam_banner_hidden') === today;
-        banner.classList.toggle('hidden', hidden);
-      }
-      // 警告＋截止
-      const wEl = document.getElementById('lifeWarnings');
-      if (wEl) {
-        const items = [...lifeWarningsList(),
-          ...deadlineList().map(d => `⏰ ${d.due}（剩 ${d.left} 天）${d.title}`)];
-        wEl.innerHTML = items.length
-          ? items.map(t => `<div class="rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-1.5 text-orange-900 font-semibold">${esc(t)}</div>`).join('')
-          : '<div class="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-emerald-800 font-semibold">✅ 訓練休息、剪頭髮、截止提醒都正常</div>';
-      }
-      // 體重飲食
-      const body = [...log.body].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      const last7 = body.slice(0, 7);
-      const avg = k => last7.length ? (last7.reduce((s,x)=>s+(Number(x[k])||0),0)/last7.length) : 0;
-      const bs = document.getElementById('bodySummary');
-      if (bs) bs.textContent = body.length
-        ? `最近 ${last7.length} 筆平均：體重 ${avg('weight').toFixed(1)}kg（目標 77，差 ${(77-avg('weight')).toFixed(1)}）・熱量 ${Math.round(avg('kcal'))}/2760kcal・蛋白 ${Math.round(avg('protein'))}/124g`
-        : '尚無紀錄，新增第一筆吧';
-      const bl = document.getElementById('bodyList');
-      if (bl) bl.innerHTML = body.slice(0,7).map((x,i)=>`<div class="flex justify-between"><span>${esc(x.date)}　${x.weight||'-'}kg　${x.kcal||'-'}kcal　蛋白${x.protein||'-'}g</span><button type="button" data-del-body="${esc(x.id||'')}" class="text-rose-500 font-bold cursor-pointer">✕</button></div>`).join('');
-      // 支出
-      const month = today.slice(0,7);
-      const monthExp = log.expenses.filter(x => String(x.date).startsWith(month));
-      const total = monthExp.reduce((s,x)=>s+(Number(x.amount)||0),0);
-      const byCat = {};
-      monthExp.forEach(x => byCat[x.category||'其他'] = (byCat[x.category||'其他']||0) + (Number(x.amount)||0));
-      const es = document.getElementById('expSummary');
-      if (es) es.textContent = `${month} 總額 NT$${total.toLocaleString()}` + (Object.keys(byCat).length ? '｜' + Object.entries(byCat).map(([k,v])=>`${k} $${v.toLocaleString()}`).join('・') : '');
-      const el = document.getElementById('expList');
-      if (el) el.innerHTML = [...log.expenses].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7)
-        .map(x=>`<div class="flex justify-between"><span>${esc(x.date)}　${esc(x.category||'其他')}　NT$${(Number(x.amount)||0).toLocaleString()}</span><button type="button" data-del-exp="${esc(x.id||'')}" class="text-rose-500 font-bold cursor-pointer">✕</button></div>`).join('');
-      // 考試衝刺
-      const examDays = daysBetween(today, '2027-07-04');
-      const futureStudy = appState.events.filter(e => e.category === 'japanese' && e.date >= today && e.date <= '2027-07-04');
-      const studyHours = futureStudy.reduce((s,e)=>s+eventHours(e),0);
-      const vocabLeft = Math.max(0, log.vocabGoal - log.vocabDone);
-      const xs = document.getElementById('examSummary');
-      if (xs) xs.innerHTML =
-        `<div>倒數 <b>${examDays}</b> 天｜已排讀書 ${futureStudy.length} 段共 ${studyHours.toFixed(1)} 小時（平均每天 ${(studyHours/Math.max(1,examDays)).toFixed(2)} 小時）</div>` +
-        `<div>單字 ${log.vocabDone}/${log.vocabGoal}（${log.vocabGoal?Math.round(log.vocabDone/log.vocabGoal*100):0}%），剩 ${vocabLeft} 個，每日配速約 ${Math.ceil(vocabLeft/Math.max(1,examDays))} 個</div>`;
-      const vd = document.getElementById('vocabDone'); if (vd && document.activeElement !== vd) vd.value = log.vocabDone;
-      const vg = document.getElementById('vocabGoal'); if (vg && document.activeElement !== vg) vg.value = log.vocabGoal;
-      const mocks = [...log.mocks].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      const ml = document.getElementById('mockList');
-      if (ml) ml.innerHTML = mocks.slice(0,7).map((x,i)=>{
-        const prev = mocks[i+1];
-        const trend = prev ? (Number(x.score) > Number(prev.score) ? ' 📈' : Number(x.score) < Number(prev.score) ? ' 📉' : ' ➖') : '';
-        return `<div class="flex justify-between"><span>${esc(x.date)}　${x.score} 分${trend}</span><button type="button" data-del-mock="${esc(x.id||'')}" class="text-rose-500 font-bold cursor-pointer">✕</button></div>`;
-      }).join('') || '<div class="text-slate-400">尚無模考紀錄</div>';
-      const wl = document.getElementById('wrongList');
-      if (wl) wl.innerHTML = [...log.wrongs].reverse().slice(0,10)
-        .map(x=>`<div class="flex justify-between gap-2"><span>${esc(x.date||'')}　${esc(x.text||'')}</span><button type="button" data-del-wrong="${esc(x.id||'')}" class="text-rose-500 font-bold cursor-pointer shrink-0">✕</button></div>`).join('')
-        || '<div class="text-slate-400">尚無錯題</div>';
-      ['bodyDate','expDate','mockDate'].forEach(id => { const i = document.getElementById(id); if (i && !i.value) i.value = today; });
-    }
-    function lifeMutate(fn) { fn(appState.lifeLog = normalizeLifeLog(appState.lifeLog)); saveAppState(); renderLife(); }
-    function setupLifeEvents() {
-      const val = id => document.getElementById(id)?.value;
-      document.getElementById('examFocusBannerClose')?.addEventListener('click', () => {
-        localStorage.setItem('planner_exam_banner_hidden', lifeTodayStr()); renderLife();
-      });
-      document.getElementById('addBodyBtn')?.addEventListener('click', () => {
-        if (!val('bodyWeight') && !val('bodyKcal')) { showToast('至少填體重或熱量'); return; }
-        lifeMutate(log => log.body.push({ id: `bd-${Date.now()}`, date: val('bodyDate') || lifeTodayStr(), weight: Number(val('bodyWeight'))||null, kcal: Number(val('bodyKcal'))||null, protein: Number(val('bodyProtein'))||null }));
-        showToast('已新增體重/飲食紀錄');
-      });
-      document.getElementById('addExpBtn')?.addEventListener('click', () => {
-        if (!Number(val('expAmount'))) { showToast('請填金額'); return; }
-        lifeMutate(log => log.expenses.push({ id: `ex-${Date.now()}`, date: val('expDate') || lifeTodayStr(), amount: Number(val('expAmount')), category: val('expCategory') || '其他' }));
-        document.getElementById('expAmount').value = '';
-        showToast('已記一筆支出');
-      });
-      document.getElementById('saveVocabBtn')?.addEventListener('click', () => {
-        lifeMutate(log => { log.vocabDone = Number(val('vocabDone'))||0; log.vocabGoal = Number(val('vocabGoal'))||750; });
-        showToast('單字進度已儲存');
-      });
-      document.getElementById('addMockBtn')?.addEventListener('click', () => {
-        if (!val('mockScore')) { showToast('請填模考分數'); return; }
-        lifeMutate(log => log.mocks.push({ id: `mk-${Date.now()}`, date: val('mockDate') || lifeTodayStr(), score: Number(val('mockScore')) }));
-        showToast('已新增模考成績');
-      });
-      document.getElementById('addWrongBtn')?.addEventListener('click', () => {
-        const text = (val('wrongInput') || '').trim();
-        if (!text) { showToast('請輸入錯題/文法點'); return; }
-        lifeMutate(log => log.wrongs.push({ id: `wr-${Date.now()}`, date: lifeTodayStr(), text }));
-        document.getElementById('wrongInput').value = '';
-        showToast('已加入錯題本');
-      });
-      document.getElementById('lifeSection')?.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-del-body],[data-del-exp],[data-del-mock],[data-del-wrong]');
-        if (!b) return;
-        lifeMutate(log => {
-          if (b.dataset.delBody) log.body = log.body.filter(x => x.id !== b.dataset.delBody);
-          if (b.dataset.delExp) log.expenses = log.expenses.filter(x => x.id !== b.dataset.delExp);
-          if (b.dataset.delMock) log.mocks = log.mocks.filter(x => x.id !== b.dataset.delMock);
-          if (b.dataset.delWrong) log.wrongs = log.wrongs.filter(x => x.id !== b.dataset.delWrong);
-        });
-      });
-    }
-
     function renderAll() {
       // 各區塊獨立 try/catch：單一區塊渲染錯誤不連鎖中斷其他區塊與同步狀態更新
       const steps = [
-        renderConflictBanner, renderLife, renderTopDashboard, renderWeeklyAudit,
+        renderConflictBanner, renderTopDashboard, renderWeeklyAudit,
         renderCategoryFilters, renderDayModeButtons, renderCalendar,
         renderDayTimeline, updateSyncTimestampDisplays,
         () => applyCustomTheme(false)
@@ -4631,7 +4379,6 @@ function doPost(e) {
         document.getElementById('dashboardSection')?.scrollIntoView({ behavior: 'smooth' });
       });
 
-      setupLifeEvents();
       document.getElementById('jumpDashboardBtn')?.addEventListener('click', () => {
         appState.dashboardOpen = true;
         renderTopDashboard();
@@ -5425,7 +5172,6 @@ function doPost(e) {
             if (Array.isArray(parsed.milestones)) appState.milestones = parsed.milestones;
             if (Array.isArray(parsed.books)) appState.books = parsed.books;
             if (Array.isArray(parsed.travelTodos)) appState.travelTodos = parsed.travelTodos;
-            if (parsed.lifeLog) appState.lifeLog = normalizeLifeLog(parsed.lifeLog);
             if (parsed.weeklyTargetHours) appState.weeklyTargetHours = Number(parsed.weeklyTargetHours);
             if (parsed.examAlertLeadDays) appState.examAlertLeadDays = Number(parsed.examAlertLeadDays);
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
