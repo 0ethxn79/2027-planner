@@ -303,35 +303,35 @@
     .bg-amber-400{background:var(--cat-personal)!important}.bg-sky-400{background:var(--cat-travel)!important}
     .bg-rose-400{background:var(--cat-important)!important}.bg-slate-400{background:var(--cat-work)!important}
 
-    /* ===== V23.4 Cream Glass 奶油白玻璃擬態（只改視覺，不動排版順序） ===== */
+    /* ===== V23.4 Glassmorphism 純藍灰玻璃擬態（無奶油色） ===== */
     :root{
-      --bg-primary:#F6F0E4; --bg-secondary:#EFE6D6; --bg-card:rgba(255,253,248,.66);
-      --border-color:rgba(214,201,178,.55);
+      --bg-primary:#E8F0F8; --bg-secondary:#DCE8F3; --bg-card:rgba(255,255,255,.58);
+      --border-color:rgba(148,175,205,.45);
       --glass-border:rgba(255,255,255,.72);
-      --glass-shadow:0 8px 28px rgba(146,124,92,.10),inset 0 1px 0 rgba(255,255,255,.75);
+      --glass-shadow:0 8px 28px rgba(70,105,145,.14),inset 0 1px 0 rgba(255,255,255,.8);
       --shadow:var(--glass-shadow);
     }
     body{background:
-      radial-gradient(720px 460px at 8% -6%,rgba(241,214,178,.75),transparent 62%),
-      radial-gradient(640px 420px at 96% 4%,rgba(205,219,204,.55),transparent 60%),
-      radial-gradient(760px 520px at 55% 108%,rgba(222,205,226,.42),transparent 62%),
-      linear-gradient(160deg,#F8F2E6 0%,#F4EDDE 48%,#EFE7D7 100%)!important;
+      radial-gradient(720px 460px at 8% -6%,rgba(147,197,253,.65),transparent 62%),
+      radial-gradient(640px 420px at 96% 4%,rgba(165,243,252,.5),transparent 60%),
+      radial-gradient(760px 520px at 55% 108%,rgba(196,181,253,.38),transparent 62%),
+      linear-gradient(160deg,#EAF3FC 0%,#DCEAF7 48%,#CFE2F2 100%)!important;
       background-attachment:fixed!important;color:var(--text-primary)}
-    header{background:rgba(255,251,243,.68)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--glass-border)!important;box-shadow:0 6px 24px rgba(146,124,92,.08)}
+    header{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--glass-border)!important;box-shadow:0 6px 24px rgba(70,105,145,.12)}
     section,aside,.theme-card-surface,.v23-card{background:var(--bg-card)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--glass-border)!important;box-shadow:var(--glass-shadow)!important}
-    .theme-panel-header{background:rgba(255,253,248,.55)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-    #v23BottomNav{background:rgba(255,251,243,.72);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-top:1px solid var(--glass-border)}
-    [id$="Modal"]>div{background:rgba(255,253,248,.86)!important;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--glass-border);box-shadow:0 18px 48px rgba(120,100,72,.16),inset 0 1px 0 rgba(255,255,255,.8)!important}
-    .cal-cell{background:rgba(255,253,248,.48)}.cal-cell:hover{background:rgba(255,251,243,.82)!important}
-    .cal-cell-empty,.cal-cell-empty:hover{background:rgba(239,230,214,.55)!important}
-    .morandi-event{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-    .morandi-card{background:rgba(255,255,255,.70)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:var(--glass-border)!important}
+    .theme-panel-header{background:rgba(255,255,255,.45)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    #v23BottomNav{background:rgba(255,255,255,.6);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-top:1px solid var(--glass-border)}
+    [id$="Modal"]>div{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid var(--glass-border);box-shadow:0 18px 48px rgba(60,90,130,.2),inset 0 1px 0 rgba(255,255,255,.8)!important}
+    .cal-cell{background:rgba(255,255,255,.42)}.cal-cell:hover{background:rgba(255,255,255,.75)!important}
+    .cal-cell-empty,.cal-cell-empty:hover{background:rgba(203,220,238,.45)!important}
+    .morandi-event{background:rgba(255,255,255,.88)!important;color:#1E2E42!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .morandi-card{background:rgba(255,255,255,.85)!important;color:#1E2E42!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:var(--glass-border)!important}
     .morandi-chip{background:rgba(255,255,255,.66)!important;border-color:var(--glass-border)!important}
     input,select,textarea{background:rgba(255,255,255,.78)}
     .v23-btn{background:rgba(255,255,255,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
     .cat-radio-card{background:rgba(255,255,255,.70)}
     input.peer:checked + .cat-radio-card{background:rgba(255,255,255,.92)}
-    @supports not (backdrop-filter:blur(1px)){section,aside,.v23-card{background:rgba(255,253,248,.94)!important}}
+    @supports not (backdrop-filter:blur(1px)){section,aside,.v23-card{background:rgba(240,247,253,.95)!important}}
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -2359,6 +2359,14 @@ function doPost(e) {
         if (data && Array.isArray(data.events)) {
           // pull 衝突保護：本機有未同步修改且與雲端內容不同時，不直接覆蓋
           const differs = contentSignature(data) !== contentSignature(buildSyncPayload());
+          const localCount = Array.isArray(appState.events) ? appState.events.length : 0;
+          // 本機空資料或比雲端少5筆以上：視為舊/空裝置，直接拉雲端，不跳衝突對話框卡住空畫面
+          if (data.events.length - localCount >= 5) {
+            applyRemoteData(data);
+            updateCloudBadge('connected');
+            if (notify) showToast('已從雲端同步最新排程！');
+            return true;
+          }
           if (!options.force && hasUnsyncedLocalEdits() && differs) {
             const uploadLocal = window.confirm(
               `本機有尚未同步的修改（本機 ${formatDisplayTimestamp(appState.updatedAt)}，雲端版本 ${data.updatedAt ? formatDisplayTimestamp(data.updatedAt) : '未知'}），直接拉取會蓋掉本機修改。\n\n` +
