@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v22.4</title>
+  <title>2027備考行事曆 v22.5</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -130,7 +130,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.5</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -780,15 +780,15 @@
             <input type="color" id="eventCustomColorInput" value="#4f46e5" class="w-8 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-preset-hex="#4f46e5" class="preset-color-btn w-5 h-5 rounded-full bg-indigo-600 ring-1 ring-black/10 cursor-pointer" title="靛青藍"></button>
-            <button type="button" data-preset-hex="#0284c7" class="preset-color-btn w-5 h-5 rounded-full bg-sky-600 ring-1 ring-black/10 cursor-pointer" title="天空藍"></button>
-            <button type="button" data-preset-hex="#059669" class="preset-color-btn w-5 h-5 rounded-full bg-emerald-600 ring-1 ring-black/10 cursor-pointer" title="翡翠綠"></button>
-            <button type="button" data-preset-hex="#d97706" class="preset-color-btn w-5 h-5 rounded-full bg-amber-600 ring-1 ring-black/10 cursor-pointer" title="琥珀橘"></button>
-            <button type="button" data-preset-hex="#e11d48" class="preset-color-btn w-5 h-5 rounded-full bg-rose-600 ring-1 ring-black/10 cursor-pointer" title="玫瑰紅"></button>
-            <button type="button" data-preset-hex="#7c3aed" class="preset-color-btn w-5 h-5 rounded-full bg-violet-600 ring-1 ring-black/10 cursor-pointer" title="紫羅蘭"></button>
-            <button type="button" data-preset-hex="#db2777" class="preset-color-btn w-5 h-5 rounded-full bg-pink-600 ring-1 ring-black/10 cursor-pointer" title="桃紅"></button>
-            <button type="button" data-preset-hex="#0d9488" class="preset-color-btn w-5 h-5 rounded-full bg-teal-600 ring-1 ring-black/10 cursor-pointer" title="藍綠"></button>
-            <button type="button" data-preset-hex="#334155" class="preset-color-btn w-5 h-5 rounded-full bg-slate-700 ring-1 ring-black/10 cursor-pointer" title="深石板灰"></button>
+            <button type="button" data-preset-hex="#6366f1" class="preset-color-btn w-5 h-5 rounded-full bg-indigo-500 ring-1 ring-black/10 cursor-pointer" title="靛青藍"></button>
+            <button type="button" data-preset-hex="#0ea5e9" class="preset-color-btn w-5 h-5 rounded-full bg-sky-500 ring-1 ring-black/10 cursor-pointer" title="天空藍"></button>
+            <button type="button" data-preset-hex="#10b981" class="preset-color-btn w-5 h-5 rounded-full bg-emerald-500 ring-1 ring-black/10 cursor-pointer" title="翡翠綠"></button>
+            <button type="button" data-preset-hex="#f59e0b" class="preset-color-btn w-5 h-5 rounded-full bg-amber-500 ring-1 ring-black/10 cursor-pointer" title="琥珀橘"></button>
+            <button type="button" data-preset-hex="#f43f5e" class="preset-color-btn w-5 h-5 rounded-full bg-rose-500 ring-1 ring-black/10 cursor-pointer" title="玫瑰紅"></button>
+            <button type="button" data-preset-hex="#8b5cf6" class="preset-color-btn w-5 h-5 rounded-full bg-violet-500 ring-1 ring-black/10 cursor-pointer" title="紫羅蘭"></button>
+            <button type="button" data-preset-hex="#ec4899" class="preset-color-btn w-5 h-5 rounded-full bg-pink-500 ring-1 ring-black/10 cursor-pointer" title="桃紅"></button>
+            <button type="button" data-preset-hex="#14b8a6" class="preset-color-btn w-5 h-5 rounded-full bg-teal-500 ring-1 ring-black/10 cursor-pointer" title="藍綠"></button>
+            <button type="button" data-preset-hex="#475569" class="preset-color-btn w-5 h-5 rounded-full bg-slate-600 ring-1 ring-black/10 cursor-pointer" title="深石板灰"></button>
             <span id="customColorHexLabel" class="ml-auto text-[11px] font-mono text-slate-500">預設分類色</span>
           </div>
         </div>
@@ -1341,14 +1341,15 @@ function doPost(e) {
     const LOCK_KEY = 'omni_planner_lock_v1';
     const UNLOCK_SESSION_KEY = 'omni_planner_unlocked_v1';
 
+    // V22.5：全部分類色淡一階（solid/dot/pill 降一階明度、badge 文字降一階），淡色底改深字保可讀
     const THEME_STYLES = {
-      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-700 text-white', border: 'border-slate-200/90', dot: 'bg-slate-600', pillBg: 'bg-slate-800 text-white' },
-      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-600 text-white', border: 'border-indigo-200/90', dot: 'bg-indigo-600', pillBg: 'bg-indigo-600 text-white' },
-      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-600 text-white', border: 'border-emerald-200/90', dot: 'bg-emerald-600', pillBg: 'bg-emerald-600 text-white' },
-      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', solidBar: 'bg-amber-600 text-white', border: 'border-amber-200/90', dot: 'bg-amber-600', pillBg: 'bg-amber-600 text-white' },
-      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', solidBar: 'bg-sky-600 text-white', border: 'border-sky-200/90', dot: 'bg-sky-600', pillBg: 'bg-sky-600 text-white' },
-      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', solidBar: 'bg-rose-600 text-white', border: 'border-rose-200/90', dot: 'bg-rose-600', pillBg: 'bg-rose-600 text-white' },
-      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', solidBar: 'bg-violet-600 text-white', border: 'border-violet-200/90', dot: 'bg-violet-600', pillBg: 'bg-violet-600 text-white' }
+      slate: { badgeBg: 'bg-slate-100', badgeText: 'text-slate-600', solidBar: 'bg-slate-400 text-slate-950', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-500 text-white' },
+      indigo: { badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-600', solidBar: 'bg-indigo-300 text-indigo-950', border: 'border-indigo-200/90', dot: 'bg-indigo-400', pillBg: 'bg-indigo-400 text-indigo-950' },
+      emerald: { badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-600', solidBar: 'bg-emerald-300 text-emerald-950', border: 'border-emerald-200/90', dot: 'bg-emerald-400', pillBg: 'bg-emerald-400 text-emerald-950' },
+      amber: { badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', solidBar: 'bg-amber-300 text-amber-950', border: 'border-amber-200/90', dot: 'bg-amber-400', pillBg: 'bg-amber-400 text-amber-950' },
+      sky: { badgeBg: 'bg-sky-50', badgeText: 'text-sky-600', solidBar: 'bg-sky-300 text-sky-950', border: 'border-sky-200/90', dot: 'bg-sky-400', pillBg: 'bg-sky-400 text-sky-950' },
+      rose: { badgeBg: 'bg-rose-50', badgeText: 'text-rose-600', solidBar: 'bg-rose-300 text-rose-950', border: 'border-rose-200/90', dot: 'bg-rose-400', pillBg: 'bg-rose-400 text-rose-950' },
+      violet: { badgeBg: 'bg-violet-50', badgeText: 'text-violet-600', solidBar: 'bg-violet-300 text-violet-950', border: 'border-violet-200/90', dot: 'bg-violet-400', pillBg: 'bg-violet-400 text-violet-950' }
     };
 
     const DEFAULT_CATEGORY_LIST = [
@@ -1617,6 +1618,15 @@ function doPost(e) {
 
     function isValidHexColor(hex) {
       return typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
+    }
+
+    // V22.5：事件自訂色顯示時淡一階（混白 28% 提高明度、降低飽和），不改雲端儲存值
+    function lightenHexColor(hex, ratio = 0.28) {
+      if (!isValidHexColor(hex)) return hex;
+      const n = parseInt(hex.trim().slice(1), 16);
+      const mix = (c) => Math.round(c + (255 - c) * ratio);
+      const r = mix((n >> 16) & 255), g = mix((n >> 8) & 255), b = mix(n & 255);
+      return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
     }
 
     function loadAppState() {
@@ -3076,8 +3086,8 @@ function doPost(e) {
           const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
           const hasCustom = isValidHexColor(ev.customColor);
         const isBg = isBackgroundEvent(ev);
-          const customStyle = hasCustom ? `style="background-color: ${ev.customColor}; color: #ffffff;"` : '';
-          const barClass = hasCustom ? 'text-white' : cat.solidBar;
+          const customStyle = hasCustom ? `style="background-color: ${lightenHexColor(ev.customColor)}; color: #1e293b;"` : '';
+          const barClass = hasCustom ? 'text-slate-800' : cat.solidBar;
           return `
             <div ${customStyle} class="px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'font-semibold'}">
               ${esc(cleanTitle || ev.title)}
@@ -3213,10 +3223,10 @@ function doPost(e) {
         const rangeBadge = isMulti ? `（區間：${ev.date.slice(5)} ～ ${ev.endDate.slice(5)}）` : '';
         const hasCustom = isValidHexColor(ev.customColor);
         const cardCustomStyle = hasCustom && !ev.completed
-          ? `style="border-color: ${ev.customColor}; border-left-width: 4px; background-color: ${ev.customColor}0D;"`
+          ? `style="border-color: ${lightenHexColor(ev.customColor)}; border-left-width: 4px; background-color: ${lightenHexColor(ev.customColor)}26;"`
           : '';
         const badgeCustomStyle = hasCustom
-          ? `style="background-color: ${ev.customColor}; color: #ffffff; border-color: ${ev.customColor};"`
+          ? `style="background-color: ${lightenHexColor(ev.customColor)}; color: #1e293b; border-color: ${lightenHexColor(ev.customColor)};"`
           : '';
         const isBg = isBackgroundEvent(ev);
 
