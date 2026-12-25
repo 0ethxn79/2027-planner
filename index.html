@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5.3</title>
+  <title>2027備考行事曆 v23.5.4</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -371,7 +371,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.3</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.4</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -5582,7 +5582,23 @@ function doPost(e) {
       const justBound = consumeBindParam();
       loadAppState();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('sw.js').catch(() => { /* 離線快取註冊失敗不影響使用 */ });
+        // PWA 自動更新：新版 SW 接管後自動重新整理一次，不用移除桌面圖示重裝
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swReloaded) return;
+          swReloaded = true;
+          location.reload();
+        });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            const checkUpdate = () => reg.update().catch(() => {});
+            checkUpdate(); // 開啟就查新版，不等瀏覽器 24 小時排程
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') checkUpdate();
+            });
+            setInterval(checkUpdate, 30 * 60 * 1000);
+          })
+          .catch(() => { /* 離線快取註冊失敗不影響使用 */ });
       }
       updateLockUi(); // 有設密碼時「立即鎖定」載入就顯示，不等點已連線開同步視窗
       setupEvents();
