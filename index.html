@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5.4</title>
+  <title>2027備考行事曆 v23.5.5</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -371,7 +371,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.5</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -410,6 +410,7 @@
               <span>🎨 自定義行事曆配色</span>
               <span id="gearThemeDot" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: var(--app-primary);"></span>
             </button>
+            <button type="button" id="toggleLayoutModeBtn" class="w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center transition cursor-pointer">🖥️ 自動(展開版)</button>
             <div class="my-1 border-t border-slate-100"></div>
             <div class="px-3 py-1 text-[11px] font-bold text-slate-400">
               📦 資料匯出與管理
@@ -453,9 +454,6 @@
       </button>
       <button type="button" id="openExamAlertModalBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 text-rose-700 border border-rose-100 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
         🚨 報名／考試提醒
-      </button>
-      <button type="button" id="toggleLayoutModeBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-        🖥️ 自動(展開版)
       </button>
       <button type="button" id="openCloudModalBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
         ☁️ 雲端設定
