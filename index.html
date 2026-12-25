@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.2</title>
+  <title>2027備考行事曆 v23.3</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -216,6 +216,91 @@
     input.peer:focus-visible + .cat-radio-card{outline:2px solid var(--primary);outline-offset:1px}
     .preset-color-btn{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px var(--border);cursor:pointer}
     .preset-color-btn:hover{transform:scale(1.12)}
+
+    /* ===== V23.3 Cream Minimal 奶油白極簡（只改視覺，不動排版順序） ===== */
+    :root{
+      --bg-primary:#F7F5F0; --bg-secondary:#F1EFE9; --bg-card:#FFFFFF;
+      --text-primary:#343A40; --text-secondary:#747A80; --text-muted:#9A9DA0;
+      --border-color:#E9E6DF;
+      --accent-primary:#8798AC; --accent-hover:#72859A; --accent-light:#EEF1F4;
+      --success:#8FA58F; --warning:#C1A477; --danger:#C28F8F; --info:#8DA6BA;
+      /* 相容既有變數名，統一指向 Cream 系統 */
+      --bg:var(--bg-primary); --card:var(--bg-card);
+      --text:var(--text-primary); --text-2:var(--text-secondary); --text-3:var(--text-muted);
+      --primary:var(--accent-primary); --primary-hover:var(--accent-hover); --primary-light:var(--accent-light);
+      --border:var(--border-color);
+      --app-bg:var(--bg-primary); --app-card:var(--bg-card); --app-primary:var(--accent-primary);
+      --app-primary-hover:var(--accent-hover); --app-primary-soft:var(--accent-light);
+      --app-header-from:#FFFFFF; --app-header-to:#FFFFFF;
+      --shadow:0 1px 2px rgba(52,58,64,.03),0 4px 14px rgba(52,58,64,.03);
+      --radius:14px;
+      /* 分類色：只作左色條／小圓點，不作整卡背景 */
+      --cat-work:#8998A8; --cat-study:#9A91AD; --cat-sport:#8FA58F;
+      --cat-travel:#C1A080; --cat-important:#BC8E8E; --cat-personal:#B5A77F; --cat-other:#A0A0A0;
+      --cat-work-mark:var(--cat-work); --cat-study-mark:var(--cat-study); --cat-sport-mark:var(--cat-sport);
+      --cat-travel-mark:var(--cat-travel); --cat-important-mark:var(--cat-important); --cat-personal-mark:var(--cat-personal);
+      --cat-work-bg:#FFFFFF; --cat-study-bg:#FFFFFF; --cat-sport-bg:#FFFFFF;
+      --cat-travel-bg:#FFFFFF; --cat-important-bg:#FFFFFF; --cat-personal-bg:#FFFFFF;
+      --cat-work-text:var(--text-primary); --cat-study-text:var(--text-primary); --cat-sport-text:var(--text-primary);
+      --cat-travel-text:var(--text-primary); --cat-important-text:var(--text-primary); --cat-personal-text:var(--text-primary);
+    }
+    body{background:var(--bg-primary)!important;color:var(--text-primary);font-family:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+    header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--border-color)!important}
+    section,aside,.theme-card-surface,.v23-card{background:var(--bg-card)!important;border-color:var(--border-color)!important;border-radius:14px!important;box-shadow:var(--shadow)!important}
+    .theme-panel-header{background:#FFFFFF!important;color:var(--text-primary)!important;border-bottom:1px solid var(--border-color)}
+    /* 中性面：舊藍灰底改奶油暖灰 */
+    .bg-slate-100,.bg-slate-100\/90,.bg-slate-50,.bg-slate-50\/60,.bg-slate-50\/40,.bg-slate-50\/30,.bg-slate-50\/90{background:var(--bg-secondary)!important}
+    .bg-slate-200,.bg-slate-300{background:#E7E3D9!important}
+    .bg-indigo-50,.bg-indigo-50\/90,.bg-indigo-50\/60,.bg-indigo-100,.bg-sky-50,.bg-sky-50\/90,.bg-sky-100{background:var(--accent-light)!important}
+    .bg-emerald-50,.bg-emerald-100{background:#EFF3EE!important}
+    .bg-amber-50,.bg-amber-50\/90,.bg-amber-50\/95,.bg-amber-100{background:#F6F1E7!important}
+    .bg-rose-50,.bg-rose-50\/90,.bg-rose-50\/95,.bg-rose-100{background:#F7EEEE!important}
+    .bg-violet-50{background:#F1EFF4!important}
+    .hover\:bg-slate-50:hover,.hover\:bg-slate-100:hover,.hover\:bg-slate-200:hover,.hover\:bg-slate-200\/80:hover,.hover\:bg-slate-200\/70:hover,
+    .hover\:bg-indigo-50:hover,.hover\:bg-indigo-100:hover{background:var(--accent-light)!important}
+    .border-slate-200,.border-slate-200\/85,.border-slate-200\/90,.border-slate-200\/80,.border-slate-200\/70,.border-slate-100,.border-slate-300,
+    .border-indigo-100,.border-indigo-200,.border-indigo-200\/80,.border-rose-200,.border-rose-200\/90,.border-rose-300,
+    .border-emerald-200,.border-emerald-200\/70,.border-amber-100,.border-amber-200,.border-amber-300,
+    .border-sky-100,.border-violet-200\/90{border-color:var(--border-color)!important}
+    .text-indigo-700,.text-indigo-600,.text-indigo-300,.text-sky-700{color:var(--accent-hover)!important}
+    .text-emerald-700{color:#6E856E!important}.text-amber-700,.text-amber-800,.text-amber-900{color:#9A8256!important}
+    .text-rose-600,.text-rose-700,.text-rose-500,.text-rose-800,.text-rose-900{color:#A87373!important}
+    .text-violet-700{color:#7E7396!important}
+    .theme-primary-btn,.bg-indigo-600,.bg-indigo-500,.v23-btn-primary{background:var(--accent-primary)!important;color:#fff!important;border-color:var(--accent-primary)!important}
+    .theme-primary-btn:hover,.bg-indigo-600:hover,.bg-indigo-500:hover,.hover\:bg-indigo-700:hover,.hover\:bg-indigo-400:hover,.v23-btn-primary:hover{background:var(--accent-hover)!important}
+    .bg-emerald-600,.bg-emerald-500{background:var(--success)!important}
+    .bg-rose-600,.bg-rose-500{background:var(--danger)!important}
+    .bg-slate-900,.bg-slate-800{background:#4A5058!important}
+    .bg-gradient-to-br{background:var(--accent-primary)!important}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-primary);outline-offset:1px}
+    input,select,textarea{color:var(--text-primary);border-color:var(--border-color)!important;background:#fff}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent-primary)!important;box-shadow:0 0 0 3px var(--accent-light)}
+    .v23-btn{background:#fff;color:var(--text-primary);border-color:var(--border-color)}
+    .v23-btn:hover,.v23-btn.active{background:var(--accent-light);color:var(--accent-hover);border-color:var(--border-color)}
+    .v23-chip{background:var(--accent-light);color:var(--accent-hover)}
+    .v23-bar{background:var(--bg-secondary)}.v23-bar>i{background:var(--accent-primary)}
+    #v23BottomNav{background:rgba(255,255,255,.97);border-top:1px solid var(--border-color)}
+    #v23BottomNav button{color:var(--text-secondary)}
+    #v23BottomNav button.active{color:var(--accent-hover);background:var(--accent-light)}
+    /* 月曆／週曆／日清單行程：白底＋左 3px 細色條 */
+    .cal-cell{background:#fff}.cal-cell:hover{background:var(--bg-primary)!important}
+    .morandi-event{background:#FFFFFF!important;color:var(--text-primary)!important;border-left:3px solid var(--cat-mark);border-radius:6px!important;font-weight:500;box-shadow:none!important}
+    .morandi-card{background:#FFFFFF!important;border:1px solid var(--border-color)!important;border-left:3px solid var(--cat-mark)!important;border-radius:8px!important;box-shadow:none!important}
+    .morandi-chip{background:#FFFFFF!important;color:var(--text-secondary)!important;border:1px solid var(--border-color)!important}
+    .morandi-chip .morandi-dot,.morandi-dot{background:var(--cat-mark)}
+    .event-badge-text{color:var(--text-primary)!important;font-weight:500}
+    /* 新增／編輯視窗 */
+    [id$="Modal"]>div{background:#FFFFFF!important;border-radius:16px!important;border:1px solid var(--border-color);box-shadow:0 12px 36px rgba(52,58,64,.10)!important}
+    .cat-radio-card{background:#fff;border:1px solid var(--border-color);color:var(--text-secondary)}
+    .cat-radio-card:hover{border-color:var(--cat-mark);background:#fff}
+    input.peer:checked + .cat-radio-card{background:#fff;color:var(--text-primary);border-color:var(--cat-mark);box-shadow:0 0 0 2px var(--cat-mark)}
+    input.peer:focus-visible + .cat-radio-card{outline:2px solid var(--accent-primary);outline-offset:1px}
+    .preset-color-btn{box-shadow:inset 0 0 0 2px #fff,0 0 0 1px var(--border-color)}
+    .bg-indigo-200,.bg-violet-200{background:#E3DFEA!important}.bg-emerald-200{background:#DFE7DF!important}
+    .bg-amber-200{background:#EAE3D2!important}.bg-sky-200{background:#EEE3D6!important}.bg-rose-200{background:#EBDDDD!important}
+    .bg-indigo-400,.bg-violet-400{background:var(--cat-study)!important}.bg-emerald-400{background:var(--cat-sport)!important}
+    .bg-amber-400{background:var(--cat-personal)!important}.bg-sky-400{background:var(--cat-travel)!important}
+    .bg-rose-400{background:var(--cat-important)!important}.bg-slate-400{background:var(--cat-work)!important}
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -239,7 +324,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.2</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.3</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -920,12 +1005,12 @@
             <input type="color" id="eventCustomColorInput" value="#4f46e5" class="w-8 h-6 rounded border border-slate-300 bg-white cursor-pointer" />
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-preset-hex="#8195AA" class="preset-color-btn" style="background:#8195AA" title="工作・藍灰"></button>
-            <button type="button" data-preset-hex="#A18DBF" class="preset-color-btn" style="background:#A18DBF" title="學習・淡紫"></button>
-            <button type="button" data-preset-hex="#85A58B" class="preset-color-btn" style="background:#85A58B" title="運動・淡綠"></button>
-            <button type="button" data-preset-hex="#D5A477" class="preset-color-btn" style="background:#D5A477" title="旅遊・淡橘"></button>
-            <button type="button" data-preset-hex="#C88C8C" class="preset-color-btn" style="background:#C88C8C" title="重要・淡紅"></button>
-            <button type="button" data-preset-hex="#C4AD70" class="preset-color-btn" style="background:#C4AD70" title="個人・淡黃"></button>
+            <button type="button" data-preset-hex="#8998A8" class="preset-color-btn" style="background:#8998A8" title="工作・藍灰"></button>
+            <button type="button" data-preset-hex="#9A91AD" class="preset-color-btn" style="background:#9A91AD" title="學習・淡紫"></button>
+            <button type="button" data-preset-hex="#8FA58F" class="preset-color-btn" style="background:#8FA58F" title="運動・淡綠"></button>
+            <button type="button" data-preset-hex="#C1A080" class="preset-color-btn" style="background:#C1A080" title="旅遊・淡橘"></button>
+            <button type="button" data-preset-hex="#BC8E8E" class="preset-color-btn" style="background:#BC8E8E" title="重要・淡紅"></button>
+            <button type="button" data-preset-hex="#B5A77F" class="preset-color-btn" style="background:#B5A77F" title="個人・淡黃"></button>
             <button type="button" data-preset-hex="#94A3B8" class="preset-color-btn" style="background:#94A3B8" title="灰藍"></button>
             <button type="button" data-preset-hex="#7FA3A0" class="preset-color-btn" style="background:#7FA3A0" title="霧綠"></button>
             <button type="button" data-preset-hex="#B08D7A" class="preset-color-btn" style="background:#B08D7A" title="奶茶棕"></button>
@@ -1485,16 +1570,16 @@ function doPost(e) {
     const LOCK_KEY = 'omni_planner_lock_v1';
     const UNLOCK_SESSION_KEY = 'omni_planner_unlocked_v1';
 
-    // V23.2 Morandi 低飽和分類色：既有 theme 值不變，舊資料自動映射新色彩
+    // V23.3 Cream Minimal 分類色（左色條／圓點）：既有 theme 值不變，舊資料自動映射新色彩
     // slate=工作 / indigo・violet=學習 / emerald=運動 / sky=旅遊 / rose=重要事件 / amber=個人生活
     const THEME_STYLES = {
-      slate:   { morandi: 'work',      bg: '#E8EDF3', text: '#526477', mark: '#8195AA', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-300 text-slate-900', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-300 text-slate-900' },
-      indigo:  { morandi: 'study',     bg: '#EEEAF6', text: '#71618E', mark: '#A18DBF', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-200 text-slate-900', border: 'border-indigo-200/90', dot: 'bg-indigo-400', pillBg: 'bg-indigo-200 text-slate-900' },
-      emerald: { morandi: 'sport',     bg: '#E7F0E9', text: '#54765E', mark: '#85A58B', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-200 text-slate-900', border: 'border-emerald-200/90', dot: 'bg-emerald-400', pillBg: 'bg-emerald-200 text-slate-900' },
-      amber:   { morandi: 'personal',  bg: '#F5F0DF', text: '#8C794A', mark: '#C4AD70', badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', solidBar: 'bg-amber-200 text-slate-900', border: 'border-amber-200/90', dot: 'bg-amber-400', pillBg: 'bg-amber-200 text-slate-900' },
-      sky:     { morandi: 'travel',    bg: '#F8EEE3', text: '#9A7048', mark: '#D5A477', badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', solidBar: 'bg-sky-200 text-slate-900', border: 'border-sky-200/90', dot: 'bg-sky-400', pillBg: 'bg-sky-200 text-slate-900' },
-      rose:    { morandi: 'important', bg: '#F5E8E8', text: '#9A6262', mark: '#C88C8C', badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', solidBar: 'bg-rose-200 text-slate-900', border: 'border-rose-200/90', dot: 'bg-rose-400', pillBg: 'bg-rose-200 text-slate-900' },
-      violet:  { morandi: 'study',     bg: '#EEEAF6', text: '#71618E', mark: '#A18DBF', badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', solidBar: 'bg-violet-200 text-slate-900', border: 'border-violet-200/90', dot: 'bg-violet-400', pillBg: 'bg-violet-200 text-slate-900' }
+      slate:   { morandi: 'work',      bg: '#FFFFFF', text: '#343A40', mark: '#8998A8', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-300 text-slate-900', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-300 text-slate-900' },
+      indigo:  { morandi: 'study',     bg: '#FFFFFF', text: '#343A40', mark: '#9A91AD', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', solidBar: 'bg-indigo-200 text-slate-900', border: 'border-indigo-200/90', dot: 'bg-indigo-400', pillBg: 'bg-indigo-200 text-slate-900' },
+      emerald: { morandi: 'sport',     bg: '#FFFFFF', text: '#343A40', mark: '#8FA58F', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', solidBar: 'bg-emerald-200 text-slate-900', border: 'border-emerald-200/90', dot: 'bg-emerald-400', pillBg: 'bg-emerald-200 text-slate-900' },
+      amber:   { morandi: 'personal',  bg: '#FFFFFF', text: '#343A40', mark: '#B5A77F', badgeBg: 'bg-amber-50', badgeText: 'text-amber-700', solidBar: 'bg-amber-200 text-slate-900', border: 'border-amber-200/90', dot: 'bg-amber-400', pillBg: 'bg-amber-200 text-slate-900' },
+      sky:     { morandi: 'travel',    bg: '#FFFFFF', text: '#343A40', mark: '#C1A080', badgeBg: 'bg-sky-50', badgeText: 'text-sky-700', solidBar: 'bg-sky-200 text-slate-900', border: 'border-sky-200/90', dot: 'bg-sky-400', pillBg: 'bg-sky-200 text-slate-900' },
+      rose:    { morandi: 'important', bg: '#FFFFFF', text: '#343A40', mark: '#BC8E8E', badgeBg: 'bg-rose-50', badgeText: 'text-rose-700', solidBar: 'bg-rose-200 text-slate-900', border: 'border-rose-200/90', dot: 'bg-rose-400', pillBg: 'bg-rose-200 text-slate-900' },
+      violet:  { morandi: 'study',     bg: '#FFFFFF', text: '#343A40', mark: '#9A91AD', badgeBg: 'bg-violet-50', badgeText: 'text-violet-700', solidBar: 'bg-violet-200 text-slate-900', border: 'border-violet-200/90', dot: 'bg-violet-400', pillBg: 'bg-violet-200 text-slate-900' }
     };
 
     const DEFAULT_CATEGORY_LIST = [
@@ -1778,11 +1863,11 @@ function doPost(e) {
       return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
     }
 
-    // V23.2：分類 Morandi 色（CSS Variables 為唯一來源）；自訂色保留原值，
+    // V23.3：分類 Cream 色（CSS Variables 為唯一來源）；自訂色保留原值，
     // 顯示時底色混白淡化、左側標記用原色，不改儲存資料
     function morandiVars(cat, customColor) {
       if (isValidHexColor(customColor)) {
-        return `--cat-bg:${lightenHexColor(customColor, 0.72)};--cat-text:#253247;--cat-mark:${customColor}`;
+        return `--cat-bg:#FFFFFF;--cat-text:#343A40;--cat-mark:${customColor}`;
       }
       const key = (cat && cat.morandi) || 'work';
       return `--cat-bg:var(--cat-${key}-bg);--cat-text:var(--cat-${key}-text);--cat-mark:var(--cat-${key}-mark)`;
@@ -3723,7 +3808,7 @@ function doPost(e) {
       updateEventPreview();
     }
 
-    // V23.2：新增／編輯視窗即時行程預覽（分類色＋自訂色＋標題＋時間）
+    // V23.3：新增／編輯視窗即時行程預覽（分類色＋自訂色＋標題＋時間）
     function updateEventPreview() {
       const box = document.getElementById('eventPreviewBox');
       if (!box) return;
