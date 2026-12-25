@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v22.6</title>
-  <meta name="theme-color" content="#0f172a" />
+  <title>2027備考行事曆 v23.0</title>
+  <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -16,14 +16,16 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='48' rx='10' fill='%230f172a'/%3E%3Crect x='6' y='10' width='52' height='16' rx='10' fill='%234f46e5'/%3E%3Ccircle cx='20' cy='10' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='10' r='3.5' fill='%23ffffff'/%3E%3Crect x='15' y='33' width='11' height='8' rx='2' fill='%23ffffff'/%3E%3Crect x='30' y='33' width='19' height='8' rx='2' fill='%23a5b4fc'/%3E%3Crect x='15' y='45' width='19' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E"
   />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            ink: '#0f172a',
-            slateSub: '#64748b'
+            ink: '#253247',
+            slateSub: '#64748B'
           }
         }
       }
@@ -113,6 +115,86 @@
     html.planner-locked #passwordLockOverlay {
       display: flex !important;
     }
+
+    /* ===== V23 Design System ===== */
+    :root{
+      --bg:#F8FAFC; --card:#FFFFFF; --text:#253247; --text-2:#64748B; --text-3:#94A3B8;
+      --primary:#4779B8; --primary-hover:#3A679E; --primary-light:#EAF1FA; --border:#E2E8F0;
+      --success:#36856A; --warning:#C18A45; --danger:#C46B6B; --info:#5486B5;
+      --app-bg:var(--bg); --app-card:var(--card); --app-primary:var(--primary);
+      --app-primary-hover:var(--primary-hover); --app-primary-soft:var(--primary-light);
+      --app-header-from:#FFFFFF; --app-header-to:#FFFFFF;
+      --shadow:0 1px 2px rgba(37,50,71,.04),0 4px 16px rgba(37,50,71,.04);
+      --radius:14px;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg)!important;color:var(--text);font-family:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.55;padding-bottom:76px}
+    @media(min-width:1024px){body{padding-bottom:0}}
+    h1{font-size:28px;font-weight:700} h2{font-size:22px;font-weight:700} h3{font-size:18px;font-weight:600}
+    header h1{font-size:16px!important} section h2{font-size:16px!important;font-weight:600!important}
+    .text-ink{color:var(--text)!important}.text-slateSub{color:var(--text-2)!important}
+    /* cards */
+    section,aside,.theme-card-surface{background:var(--card)!important;border-color:var(--border)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important}
+    .rounded-2xl{border-radius:var(--radius)!important}.rounded-xl{border-radius:10px!important}
+    .border-slate-200,.border-slate-200\/85,.border-slate-200\/90,.border-slate-200\/80,.border-slate-200\/70,.border-slate-100,.border-slate-300{border-color:var(--border)!important}
+    .shadow-xl,.shadow-2xs,.shadow-xs{box-shadow:var(--shadow)!important}
+    /* buttons unified */
+    button{font-family:inherit;min-height:34px;border-radius:10px!important;transition:background .15s,color .15s,border-color .15s}
+    button:disabled{opacity:.45;cursor:not-allowed!important}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+    .theme-primary-btn,.bg-indigo-600,.bg-indigo-500{background:var(--primary)!important;color:#fff!important}
+    .theme-primary-btn:hover,.bg-indigo-600:hover,.bg-indigo-500:hover,.hover\:bg-indigo-700:hover,.hover\:bg-indigo-400:hover{background:var(--primary-hover)!important}
+    .bg-indigo-50,.bg-indigo-50\/90,.bg-indigo-50\/60,.bg-indigo-100{background:var(--primary-light)!important}
+    .text-indigo-700,.text-indigo-600,.text-indigo-300{color:var(--primary)!important}
+    .border-indigo-100,.border-indigo-200,.border-indigo-200\/80,.border-indigo-600{border-color:#C9D9EE!important}
+    .hover\:bg-indigo-50:hover,.hover\:bg-indigo-100:hover{background:var(--primary-light)!important}
+    /* dark surfaces -> light premium */
+    .theme-panel-header{background:#FFFFFF!important;color:var(--text)!important;border-bottom:1px solid var(--border)}
+    .bg-slate-900,.bg-slate-800{background:#334155!important}
+    .bg-gradient-to-br{background:var(--primary)!important}
+    /* semantic remap low saturation */
+    .bg-rose-600,.bg-rose-500{background:var(--danger)!important}.text-rose-600,.text-rose-700,.text-rose-500,.text-rose-800,.text-rose-900{color:#A85454!important}
+    .bg-rose-50,.bg-rose-50\/90,.bg-rose-50\/95,.bg-rose-100{background:#FBF0F0!important}.border-rose-200,.border-rose-200\/90,.border-rose-300{border-color:#EBCACA!important}
+    .bg-emerald-600,.bg-emerald-500{background:var(--success)!important}.text-emerald-700{color:var(--success)!important}
+    .bg-emerald-50,.bg-emerald-100{background:#EAF4F0!important}.border-emerald-200,.border-emerald-200\/70{border-color:#C4DDD2!important}
+    .bg-amber-50,.bg-amber-50\/90,.bg-amber-50\/95,.bg-amber-100{background:#FAF3E8!important}.text-amber-700,.text-amber-800,.text-amber-900{color:#9A6E35!important}
+    .border-amber-100,.border-amber-200,.border-amber-300{border-color:#EAD9BE!important}
+    .bg-sky-50,.bg-sky-50\/90,.bg-sky-100{background:#EDF3FA!important}.text-sky-700{color:var(--info)!important}.border-sky-100{border-color:#CFDEEE!important}
+    .bg-slate-100,.bg-slate-100\/90,.bg-slate-50,.bg-slate-50\/60,.bg-slate-50\/40,.bg-slate-50\/30,.bg-slate-50\/90{background:#F1F5F9!important}
+    .bg-slate-200,.bg-slate-300{background:#DCE5EF!important}
+    .text-slate-400{color:var(--text-3)!important}.text-slate-500,.text-slate-600{color:var(--text-2)!important}
+    .text-slate-700,.text-slate-800,.text-slate-900{color:var(--text)!important}
+    .hover\:bg-slate-50:hover,.hover\:bg-slate-100:hover,.hover\:bg-slate-200:hover,.hover\:bg-slate-200\/80:hover,.hover\:bg-slate-200\/70:hover{background:#EAF1FA!important}
+    /* inputs */
+    input,select,textarea{font-family:inherit;font-size:14px;color:var(--text);border-color:var(--border)!important;border-radius:10px!important;background:#fff}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--primary-light)}
+    /* calendar */
+    .cal-cell{background:#fff}.cal-cell:hover{background:#F8FAFC!important}
+    .event-badge-text{color:var(--text)!important;font-weight:500}
+    .bg-violet-50{background:#F1EDFA!important}.bg-violet-200{background:#DDD3F2!important}.text-violet-700{color:#6D5CA8!important}.border-violet-200\/90{border-color:#DDD3F2!important}.bg-violet-400{background:#A794D6!important}
+    .bg-indigo-200{background:#D3E0F1!important}.bg-emerald-200{background:#CBE3D8!important}.bg-amber-200{background:#F0DFC2!important}
+    .bg-sky-200{background:#F5DCC4!important}.bg-rose-200{background:#F2D2D2!important}.bg-slate-300{background:#D7E0EB!important}
+    .bg-indigo-400{background:#7FA3CC!important}.bg-emerald-400{background:#6FAE96!important}.bg-amber-400{background:#D3AC72!important}
+    .bg-sky-400{background:#D89A68!important}.bg-rose-400{background:#D08A8A!important}.bg-slate-400{background:#94A3B8!important}
+    /* modal */
+    [id$="Modal"]>div{border-radius:16px!important;border:1px solid var(--border);box-shadow:0 12px 40px rgba(37,50,71,.12)!important}
+    /* V23 components */
+    .v23-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+    .v23-title{font-size:16px;font-weight:600;color:var(--text)}
+    .v23-sub{font-size:12.5px;color:var(--text-2)}
+    .v23-btn{min-height:36px;padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+    .v23-btn:hover{background:var(--primary-light);color:var(--primary)}
+    .v23-btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .v23-btn-primary:hover{background:var(--primary-hover);color:#fff}
+    .v23-btn.active{background:var(--primary-light);color:var(--primary);border-color:#C9D9EE}
+    .v23-input{min-height:36px;padding:6px 10px;border:1px solid var(--border);font-size:14px;width:100%}
+    .v23-bar{height:8px;background:#EDF2F7;border-radius:99px;overflow:hidden}.v23-bar>i{display:block;height:100%;background:var(--primary);border-radius:99px}
+    .v23-chip{display:inline-flex;padding:2px 8px;border-radius:99px;background:var(--primary-light);color:var(--primary);font-size:12px;font-weight:600}
+    #v23BottomNav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    #v23BottomNav button{min-height:48px;background:transparent;border:0;color:var(--text-2);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    #v23BottomNav button.active{color:var(--primary);background:var(--primary-light)}
+    @media(min-width:1024px){#v23BottomNav{display:none}}
+    @media(max-width:640px){main{padding-left:12px!important;padding-right:12px!important}h1{font-size:22px}}
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -136,7 +218,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v22.6</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.0</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -395,7 +477,31 @@
       </aside>
 
     </div>
+
+    <!-- V23 工作台 -->
+    <section id="v23Section" class="order-5 v23-card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div><div class="v23-title">工作台</div><div class="v23-sub" id="v23TodayLine"></div></div>
+        <div class="flex flex-wrap gap-1.5" id="v23Tabs">
+          <button type="button" class="v23-btn active" data-v23tab="home">儀表板</button>
+          <button type="button" class="v23-btn" data-v23tab="todos">待辦</button>
+          <button type="button" class="v23-btn" data-v23tab="records">每日紀錄</button>
+          <button type="button" class="v23-btn" data-v23tab="habits">目標習慣</button>
+          <button type="button" class="v23-btn" data-v23tab="data">數據中心</button>
+          <button type="button" class="v23-btn" data-v23tab="remind">提醒</button>
+          <button type="button" class="v23-btn" data-v23tab="search">搜尋中心</button>
+        </div>
+      </div>
+      <div id="v23Body"></div>
+    </section>
   </main>
+  <nav id="v23BottomNav" aria-label="手機導覽">
+    <button type="button" data-v23nav="home">⌂<span>首頁</span></button>
+    <button type="button" data-v23nav="calendar">▦<span>月曆</span></button>
+    <button type="button" data-v23nav="add">＋<span>新增</span></button>
+    <button type="button" data-v23nav="todos">✓<span>待辦</span></button>
+    <button type="button" data-v23nav="data">◔<span>數據</span></button>
+  </nav>
 
   <!-- 整週複製／批次排班 Modal -->
   <div id="batchShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
@@ -1426,14 +1532,14 @@ function doPost(e) {
     ];
 
     const DEFAULT_THEME_CONFIG = {
-      bg: '#f6f8fb',
-      card: '#ffffff',
-      primary: '#4f46e5',
-      header: '#0f172a'
+      bg: '#F8FAFC',
+      card: '#FFFFFF',
+      primary: '#4779B8',
+      header: '#253247'
     };
 
     const THEME_PRESETS = {
-      indigo: { bg: '#f6f8fb', card: '#ffffff', primary: '#4f46e5', header: '#0f172a' },
+      indigo: { bg: '#F8FAFC', card: '#FFFFFF', primary: '#4779B8', header: '#253247' },
       sakura: { bg: '#fff5f7', card: '#ffffff', primary: '#e11d48', header: '#4c0519' },
       matcha: { bg: '#f3f8f4', card: '#ffffff', primary: '#059669', header: '#064e3b' },
       ocean: { bg: '#f0f8ff', card: '#ffffff', primary: '#0284c7', header: '#0c4a6e' },
@@ -1535,6 +1641,10 @@ function doPost(e) {
       books: [],
       travelTodos: [],
       travelChecklists: {},
+      todos: [],
+      records: [],
+      habits: [],
+      goals: [],
       themeConfig: { ...DEFAULT_THEME_CONFIG },
       updatedAt: '',
       lastCloudSyncAt: '',
@@ -1678,6 +1788,10 @@ function doPost(e) {
               ? parsed.travelTodos
               : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
             appState.travelChecklists = (parsed.travelChecklists && typeof parsed.travelChecklists === 'object') ? parsed.travelChecklists : {};
+            appState.todos = Array.isArray(parsed.todos) ? parsed.todos : [];
+            appState.records = Array.isArray(parsed.records) ? parsed.records : [];
+            appState.habits = Array.isArray(parsed.habits) ? parsed.habits : [];
+            appState.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
             appState.examAlertLeadDays = Number(parsed.examAlertLeadDays) || 14;
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
@@ -1906,6 +2020,10 @@ function doPost(e) {
         books: appState.books,
         travelTodos: appState.travelTodos,
         travelChecklists: appState.travelChecklists,
+        todos: appState.todos,
+        records: appState.records,
+        habits: appState.habits,
+        goals: appState.goals,
         weeklyTargetHours: appState.weeklyTargetHours,
         examAlertLeadDays: appState.examAlertLeadDays,
         themeConfig: appState.themeConfig,
@@ -2053,6 +2171,10 @@ function doPost(e) {
       if (Array.isArray(data.books)) appState.books = data.books;
       if (Array.isArray(data.travelTodos)) appState.travelTodos = data.travelTodos;
       if (data.travelChecklists && typeof data.travelChecklists === 'object') appState.travelChecklists = data.travelChecklists;
+      if (Array.isArray(data.todos)) appState.todos = data.todos;
+      if (Array.isArray(data.records)) appState.records = data.records;
+      if (Array.isArray(data.habits)) appState.habits = data.habits;
+      if (Array.isArray(data.goals)) appState.goals = data.goals;
       if (data.weeklyTargetHours) appState.weeklyTargetHours = Number(data.weeklyTargetHours);
       if (data.examAlertLeadDays) appState.examAlertLeadDays = Number(data.examAlertLeadDays);
       if (data.themeConfig && typeof data.themeConfig === 'object') {
@@ -3098,7 +3220,7 @@ function doPost(e) {
           const customStyle = hasCustom ? `style="background-color: ${lightenHexColor(ev.customColor)}; color: #1e293b;"` : '';
           const barClass = hasCustom ? 'text-slate-800' : cat.solidBar;
           return `
-            <div ${customStyle} class="px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'event-badge-text'}">
+            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${customStyle} class="px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${barClass} ${ev.completed ? 'opacity-45 line-through' : 'event-badge-text'}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -3134,6 +3256,7 @@ function doPost(e) {
               }">
                 ${day}
               </span>
+              ${dayEvents.length?`<span class="text-[9px] font-semibold" style="color:var(--text-3)">${dayEvents.length}項</span>`:''}
               ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-rose-400 truncate leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
@@ -3481,7 +3604,7 @@ function doPost(e) {
       const steps = [
         renderConflictBanner, renderEventSearch, renderTopDashboard, renderWeeklyAudit,
         renderCategoryFilters, renderDayModeButtons, renderCalendar,
-        renderDayTimeline, updateSyncTimestampDisplays,
+        renderDayTimeline, renderV23, updateSyncTimestampDisplays,
         () => applyCustomTheme(false)
       ];
       steps.forEach(fn => {
@@ -5231,7 +5354,11 @@ function doPost(e) {
               ['dayModes', (x) => isObj(x) && typeof x.label === 'string' && Array.isArray(x.slots)],
               ['milestones', (x) => isObj(x) && typeof x.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')],
               ['books', (x) => isObj(x) && typeof x.title === 'string'],
-              ['travelTodos', (x) => isObj(x) && typeof x.title === 'string']
+              ['travelTodos', (x) => isObj(x) && typeof x.title === 'string'],
+              ['todos', (x) => isObj(x) && typeof x.title === 'string'],
+              ['records', (x) => isObj(x) && typeof x.date === 'string'],
+              ['habits', (x) => isObj(x) && typeof x.title === 'string'],
+              ['goals', (x) => isObj(x) && typeof x.title === 'string']
             ];
             const badCollection = validCollections.find(([key, check]) =>
               parsed[key] !== undefined && (!Array.isArray(parsed[key]) || !parsed[key].every(check)));
@@ -5263,6 +5390,8 @@ function doPost(e) {
             if (Array.isArray(parsed.milestones)) appState.milestones = parsed.milestones;
             if (Array.isArray(parsed.books)) appState.books = parsed.books;
             if (Array.isArray(parsed.travelTodos)) appState.travelTodos = parsed.travelTodos;
+            ['todos','records','habits','goals'].forEach(k=>{ if(Array.isArray(parsed[k])){ const seen=new Set(); appState[k]=parsed[k].filter(x=>{const id=x.id||JSON.stringify(x); if(seen.has(id)) return false; seen.add(id); return true;}); }});
+            { const seen=new Set(); appState.events=appState.events.filter(x=>{const id=x.id||(x.date+x.title+x.start); if(seen.has(id)) return false; seen.add(id); return true;}); }
             if (parsed.weeklyTargetHours) appState.weeklyTargetHours = Number(parsed.weeklyTargetHours);
             if (parsed.examAlertLeadDays) appState.examAlertLeadDays = Number(parsed.examAlertLeadDays);
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
@@ -5360,6 +5489,196 @@ function doPost(e) {
       }
       renderConflictBanner();
       checkImportantNotifications();
+    }
+
+
+    /* ===== V23 工作台（todos/records/habits/goals 相容舊 JSON） ===== */
+    let v23Tab='home', v23Bound=false, v23View='month';
+    const v23Id=()=>'v23-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+    const v23Today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+    const v23Dur=e=>{const[a,b]=[e.start,e.end].map(t=>{const[h,m]=String(t||'').split(':').map(Number);return isNaN(h)?0:h*60+(m||0);});return Math.max(0,b-a);};
+    const v23Save=()=>{saveAppState();renderV23();};
+    function v23Stats(){
+      const t=v23Today(), ev=appState.events.filter(e=>!isNationalHolidayEvent(e));
+      const inRange=(e,a,b)=>e.date>=a&&e.date<=b;
+      const wk=getWeekDates(t), mon=t.slice(0,7), yr=t.slice(0,4);
+      const study=arr=>arr.filter(e=>['japanese','guide'].includes(e.category)).reduce((s,e)=>s+v23Dur(e),0)/60;
+      const done=arr=>arr.length?Math.round(arr.filter(e=>e.completed).length/arr.length*100):0;
+      return {t,ev,today:ev.filter(e=>isEventOnDate(e,t)),week:ev.filter(e=>inRange(e,wk[0],wk[6])),
+        month:ev.filter(e=>e.date.startsWith(mon)),year:ev.filter(e=>e.date.startsWith(yr)),
+        studyWeek:study(ev.filter(e=>inRange(e,wk[0],wk[6]))),studyMonth:study(ev.filter(e=>e.date.startsWith(mon))),
+        doneToday:done(ev.filter(e=>isEventOnDate(e,t))),doneMonth:done(ev.filter(e=>e.date.startsWith(mon)))};
+    }
+    function renderV23(){
+      const body=document.getElementById('v23Body'); if(!body) return;
+      if(!v23Bound){v23Bound=true;bindV23();}
+      const st=v23Stats(), t=st.t;
+      const line=document.getElementById('v23TodayLine');
+      if(line) line.textContent=`${t} ${getWeekdayZh(t)}・今日 ${st.today.length} 項行程・完成率 ${st.doneToday}%・自動儲存 ${appState.updatedAt?formatDisplayTimestamp(appState.updatedAt):'—'}`;
+      document.querySelectorAll('[data-v23tab]').forEach(b=>b.classList.toggle('active',b.dataset.v23tab===v23Tab));
+      const upcoming=st.ev.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+      const exam=(appState.milestones||[]).filter(m=>m.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
+      const examDays=exam?Math.ceil((new Date(exam.date)-new Date(t))/864e5):null;
+      const listEv=arr=>arr.length?arr.map(e=>`<button type="button" class="v23-btn w-full text-left" data-v23jump="${e.date}">${e.date} ${e.start||''} ${esc(e.title)}</button>`).join(''):'<div class="v23-sub">目前沒有資料</div>';
+      if(v23Tab==='home'){
+        const viewDates=v23View==='day'?[appState.selectedDate]:v23View==='week'?getWeekDates(appState.selectedDate):[];
+        body.innerHTML=`
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${[['今日行程',st.today.length+' 項'],['今日完成率',st.doneToday+'%'],['本週讀書',st.studyWeek.toFixed(1)+' 小時'],['考試倒數',exam?examDays+' 天':'—']].map(x=>`<div class="v23-card"><div class="v23-sub">${x[0]}</div><div style="font-size:22px;font-weight:700">${x[1]}</div>${x[0]==='考試倒數'&&exam?`<div class="v23-sub">${esc(exam.title)} ${exam.date}</div>`:''}</div>`).join('')}
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          <button type="button" class="v23-btn v23-btn-primary" id="v23QuickAdd">＋ 快速新增行程</button>
+          ${['month','week','day'].map(v=>`<button type="button" class="v23-btn ${v23View===v?'active':''}" data-v23view="${v}">${{month:'月檢視',week:'週檢視',day:'日檢視'}[v]}</button>`).join('')}
+          <span class="v23-chip">本週 ${st.week.length} 項</span><span class="v23-chip">本月完成率 ${st.doneMonth}%</span>
+        </div>
+        ${v23View!=='month'?`<div class="grid md:grid-cols-2 gap-2 mt-3">${viewDates.map(d=>`<div class="v23-card"><div class="v23-title">${d} ${getWeekdayZh(d)}</div><div class="space-y-1 mt-2">${listEv(st.ev.filter(e=>isEventOnDate(e,d)))}</div></div>`).join('')}</div>`:''}
+        <div class="grid md:grid-cols-2 gap-3 mt-3">
+          <div><div class="v23-title mb-2">今日行程</div><div class="space-y-1">${listEv(st.today)}</div></div>
+          <div><div class="v23-title mb-2">近期事件</div><div class="space-y-1">${listEv(upcoming)}</div></div>
+        </div>`;
+      }
+      if(v23Tab==='todos'){
+        const todos=[...(appState.todos||[])].sort((a,b)=>(a.done-b.done)||String(a.due||'9999').localeCompare(String(b.due||'9999')));
+        body.innerHTML=`
+        <form id="v23TodoForm" class="grid md:grid-cols-5 gap-2">
+          <input class="v23-input md:col-span-2" name="title" required placeholder="待辦事項">
+          <select class="v23-input" name="priority"><option>中</option><option>高</option><option>低</option></select>
+          <input class="v23-input" type="date" name="due">
+          <input class="v23-input" name="category" placeholder="分類／子任務（逗號分隔）">
+          <button class="v23-btn v23-btn-primary md:col-span-5">新增待辦</button>
+        </form>
+        <div class="space-y-2 mt-3">${todos.length?todos.map(x=>`
+          <div class="v23-card flex flex-wrap items-center gap-2" style="padding:10px 14px">
+            <input type="checkbox" data-v23todo="${x.id}" ${x.done?'checked':''}>
+            <span style="flex:1;${x.done?'text-decoration:line-through;opacity:.55':''}">${esc(x.title)}${x.subtasks?`<span class="v23-sub">（${esc(x.subtasks)}）</span>`:''}</span>
+            <span class="v23-chip">${esc(x.priority||'中')}</span>
+            <span class="v23-sub" style="${x.due&&x.due<t&&!x.done?'color:var(--danger);font-weight:700':''}">${x.due||'未排程'}${x.due&&x.due<t&&!x.done?' 逾期':''}</span>
+            <button type="button" class="v23-btn" data-v23todo-del="${x.id}">刪除</button>
+          </div>`).join(''):'<div class="v23-sub">尚無待辦，先新增一項。</div>'}</div>`;
+      }
+      if(v23Tab==='records'){
+        const recs=[...(appState.records||[])].sort((a,b)=>b.date.localeCompare(a.date));
+        body.innerHTML=`
+        <form id="v23RecordForm" class="grid md:grid-cols-4 gap-2">
+          <input class="v23-input" type="date" name="date" value="${appState.selectedDate}" required>
+          <input class="v23-input" type="number" name="studyMin" min="0" placeholder="學習分鐘">
+          <input class="v23-input md:col-span-2" name="note" required placeholder="今日心得／備忘／完成事項">
+          <button class="v23-btn v23-btn-primary md:col-span-4">儲存紀錄</button>
+        </form>
+        <input class="v23-input mt-3" id="v23RecordSearch" placeholder="搜尋紀錄">
+        <div class="space-y-2 mt-3" id="v23RecordList">${recs.map(r=>`<div class="v23-card" data-v23rec="${esc((r.date+r.note).toLowerCase())}" style="padding:10px 14px"><b>${r.date}</b> <span class="v23-chip">學習 ${r.studyMin||0} 分</span><div>${esc(r.note)}</div></div>`).join('')||'<div class="v23-sub">尚無紀錄。</div>'}</div>`;
+      }
+      if(v23Tab==='habits'){
+        const streak=h=>{let n=0,d=new Date(t);const set=new Set(h.checkins||[]);while(set.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1);}return n;};
+        body.innerHTML=`
+        <form id="v23HabitForm" class="grid md:grid-cols-4 gap-2">
+          <input class="v23-input" name="title" required placeholder="習慣／目標名稱">
+          <select class="v23-input" name="period"><option>每週</option><option>每月</option><option>每年</option><option>每日</option></select>
+          <input class="v23-input" type="number" name="target" min="1" value="3" required placeholder="目標次數">
+          <button class="v23-btn v23-btn-primary">新增</button>
+        </form>
+        <div class="grid md:grid-cols-2 gap-3 mt-3">${(appState.habits||[]).map(h=>{const c=(h.checkins||[]).length,pct=Math.min(100,Math.round(c/(h.target||1)*100));return `
+          <div class="v23-card"><div class="flex justify-between gap-2"><b>${esc(h.title)}</b><span class="v23-chip">${esc(h.period||'每週')}</span></div>
+          <div class="v23-sub mt-1">已打卡 ${c}/${h.target}・連續 ${streak(h)} 天</div>
+          <div class="v23-bar mt-2"><i style="width:${pct}%"></i></div>
+          <div class="flex gap-1.5 mt-3"><button type="button" class="v23-btn v23-btn-primary" data-v23checkin="${h.id}">${(h.checkins||[]).includes(t)?'今日已打卡':'今日打卡'}</button>
+          <button type="button" class="v23-btn" data-v23habit-del="${h.id}">刪除</button></div></div>`;}).join('')||'<div class="v23-sub">尚無習慣／目標。</div>'}</div>`;
+      }
+      if(v23Tab==='data'){
+        const cats={}; st.month.forEach(e=>cats[e.category]=(cats[e.category]||0)+1);
+        const habitRate=(appState.habits||[]).length?Math.round(appState.habits.reduce((s,h)=>s+Math.min(1,(h.checkins||[]).length/(h.target||1)),0)/appState.habits.length*100):0;
+        body.innerHTML=`
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${[['今日',st.today.length],['本週',st.week.length],['本月',st.month.length],['今年',st.year.length]].map(x=>`<div class="v23-card"><div class="v23-sub">${x[0]}行程</div><div style="font-size:22px;font-weight:700">${x[1]}</div></div>`).join('')}
+        </div>
+        <div class="grid md:grid-cols-2 gap-3 mt-3">
+          <div class="v23-card"><div class="v23-title">本月分類比例</div>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="mt-2"><div class="flex justify-between text-sm"><span>${esc(getCategoryById(k).label)}</span><span>${v}（${st.month.length?Math.round(v/st.month.length*100):0}%）</span></div><div class="v23-bar"><i style="width:${st.month.length?v/st.month.length*100:0}%"></i></div></div>`).join('')||'<div class="v23-sub">本月尚無資料</div>'}</div>
+          <div class="v23-card"><div class="v23-title">完成與學習</div>
+            <div class="v23-sub mt-2">本月完成率 ${st.doneMonth}%・本週讀書 ${st.studyWeek.toFixed(1)} 小時・本月讀書 ${st.studyMonth.toFixed(1)} 小時・習慣達成率 ${habitRate}%</div>
+            <div class="v23-bar mt-2"><i style="width:${st.doneMonth}%"></i></div>
+            <div class="v23-title mt-4">年度回顧</div><div class="v23-sub">今年共 ${st.year.length} 項行程，完成 ${st.year.filter(e=>e.completed).length} 項；紀錄 ${(appState.records||[]).length} 篇，待辦完成 ${(appState.todos||[]).filter(x=>x.done).length}/${(appState.todos||[]).length}。</div>
+          </div>
+        </div>`;
+      }
+      if(v23Tab==='remind'){
+        const soon=st.ev.filter(e=>e.date>=t&&e.date<=addDaysToDateStr(t,14)).sort((a,b)=>a.date.localeCompare(b.date));
+        const overdue=(appState.todos||[]).filter(x=>!x.done&&x.due&&x.due<t);
+        body.innerHTML=`<div class="grid md:grid-cols-2 gap-3">
+          <div><div class="v23-title mb-2">14 天內提醒</div><div class="space-y-1">${listEv(soon)}</div></div>
+          <div><div class="v23-title mb-2">逾期／未排程待辦</div><div class="space-y-1">${overdue.concat((appState.todos||[]).filter(x=>!x.done&&!x.due)).map(x=>`<div class="v23-card" style="padding:10px 14px">${esc(x.title)}<span class="v23-sub"> ${x.due||'未排程'}</span></div>`).join('')||'<div class="v23-sub">沒有逾期事項</div>'}</div></div></div>`;
+      }
+      if(v23Tab==='search'){
+        body.innerHTML=`
+        <div class="grid md:grid-cols-3 gap-2">
+          <input class="v23-input" id="v23SearchQ" placeholder="全域搜尋行程／待辦／紀錄">
+          <input class="v23-input" type="date" id="v23SearchDate">
+          <select class="v23-input" id="v23SearchCat"><option value="">全部分類</option>${appState.categories.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('')}</select>
+        </div><div class="space-y-1 mt-3" id="v23SearchResults"><div class="v23-sub">輸入關鍵字開始搜尋</div></div>`;
+      }
+      bindV23Dynamic();
+    }
+    function bindV23(){
+      document.getElementById('v23Tabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-v23tab]');if(b){v23Tab=b.dataset.v23tab;renderV23();}});
+      document.getElementById('v23BottomNav')?.addEventListener('click',e=>{
+        const b=e.target.closest('[data-v23nav]');if(!b)return;const k=b.dataset.v23nav;
+        document.querySelectorAll('#v23BottomNav button').forEach(x=>x.classList.toggle('active',x===b));
+        if(k==='add'){document.getElementById('openNewEventBtn')?.click();return;}
+        if(k==='calendar'){document.getElementById('coreDualViewSection')?.scrollIntoView({behavior:'smooth'});return;}
+        v23Tab=k;renderV23();document.getElementById('v23Section')?.scrollIntoView({behavior:'smooth'});
+      });
+      // 月曆拖曳：點住行程標籤拖到日期格移動（單日事件）
+      const grid=document.getElementById('calendarGrid');
+      if(grid){
+        grid.addEventListener('dragstart',e=>{const id=e.target.closest('[data-v23drag]')?.dataset.v23drag;if(id)e.dataTransfer.setData('text/plain',id);});
+        grid.addEventListener('dragover',e=>{if(e.target.closest('[data-cal-date]'))e.preventDefault();});
+        grid.addEventListener('drop',e=>{
+          const cell=e.target.closest('[data-cal-date]');const id=e.dataTransfer.getData('text/plain');
+          const ev=appState.events.find(x=>x.id===id);if(!cell||!ev)return;e.preventDefault();
+          const span=Math.round((new Date(ev.endDate||ev.date)-new Date(ev.date))/864e5);
+          ev.date=cell.dataset.calDate;ev.endDate=addDaysToDateStr(ev.date,span);
+          appState.selectedDate=ev.date;saveAppState();renderAll();showToast('行程已移動至 '+ev.date);
+        });
+      }
+    }
+    function bindV23Dynamic(){
+      document.querySelectorAll('[data-v23jump]').forEach(b=>b.onclick=()=>{
+        const d=b.dataset.v23jump;appState.selectedDate=d;
+        appState.currentYear=Number(d.slice(0,4));appState.currentMonth=Number(d.slice(5,7))-1;renderAll();
+        document.getElementById('coreDualViewSection')?.scrollIntoView({behavior:'smooth'});
+      });
+      document.querySelectorAll('[data-v23view]').forEach(b=>b.onclick=()=>{v23View=b.dataset.v23view;renderV23();});
+      const qa=document.getElementById('v23QuickAdd');if(qa)qa.onclick=()=>document.getElementById('openNewEventBtn')?.click();
+      const tf=document.getElementById('v23TodoForm');
+      if(tf)tf.onsubmit=e=>{e.preventDefault();const f=new FormData(tf);
+        appState.todos.push({id:v23Id(),title:String(f.get('title')).trim(),priority:f.get('priority'),due:f.get('due')||'',subtasks:String(f.get('category')||''),done:false});v23Save();};
+      document.querySelectorAll('[data-v23todo]').forEach(c=>c.onchange=()=>{const x=appState.todos.find(y=>y.id===c.dataset.v23todo);if(x)x.done=c.checked;v23Save();});
+      document.querySelectorAll('[data-v23todo-del]').forEach(b=>b.onclick=()=>{appState.todos=appState.todos.filter(x=>x.id!==b.dataset.v23todoDel);v23Save();});
+      const rf=document.getElementById('v23RecordForm');
+      if(rf)rf.onsubmit=e=>{e.preventDefault();const f=new FormData(rf);
+        appState.records.push({id:v23Id(),date:f.get('date'),studyMin:Number(f.get('studyMin'))||0,note:String(f.get('note')).trim()});v23Save();};
+      const rs=document.getElementById('v23RecordSearch');
+      if(rs)rs.oninput=()=>document.querySelectorAll('[data-v23rec]').forEach(el=>el.style.display=el.dataset.v23rec.includes(rs.value.toLowerCase())?'':'none');
+      const hf=document.getElementById('v23HabitForm');
+      if(hf)hf.onsubmit=e=>{e.preventDefault();const f=new FormData(hf);
+        appState.habits.push({id:v23Id(),title:String(f.get('title')).trim(),period:f.get('period'),target:Number(f.get('target'))||1,checkins:[]});v23Save();};
+      document.querySelectorAll('[data-v23checkin]').forEach(b=>b.onclick=()=>{const h=appState.habits.find(x=>x.id===b.dataset.v23checkin);const t=v23Today();
+        if(h&&!(h.checkins||[]).includes(t)){h.checkins=[...(h.checkins||[]),t];v23Save();}});
+      document.querySelectorAll('[data-v23habit-del]').forEach(b=>b.onclick=()=>{appState.habits=appState.habits.filter(x=>x.id!==b.dataset.v23habitDel);v23Save();});
+      const runSearch=()=>{
+        const q=(document.getElementById('v23SearchQ')?.value||'').toLowerCase();
+        const d=document.getElementById('v23SearchDate')?.value||'';
+        const cat=document.getElementById('v23SearchCat')?.value||'';
+        const out=document.getElementById('v23SearchResults');if(!out)return;
+        const evs=appState.events.filter(e=>(!q||(e.title+(e.note||'')).toLowerCase().includes(q))&&(!d||isEventOnDate(e,d))&&(!cat||e.category===cat)).slice(0,30);
+        const tds=(appState.todos||[]).filter(x=>!q||x.title.toLowerCase().includes(q));
+        const rcs=(appState.records||[]).filter(x=>!q||x.note.toLowerCase().includes(q));
+        out.innerHTML=evs.map(e=>`<button type="button" class="v23-btn w-full text-left" data-v23jump="${e.date}">${e.date} ${esc(e.title)}</button>`).join('')
+          +tds.map(x=>`<div class="v23-card" style="padding:10px 14px">待辦：${esc(x.title)}</div>`).join('')
+          +rcs.map(x=>`<div class="v23-card" style="padding:10px 14px">紀錄 ${x.date}：${esc(x.note)}</div>`).join('')
+          ||'<div class="v23-sub">查無結果</div>';
+        out.querySelectorAll('[data-v23jump]').forEach(b=>b.onclick=()=>{const dd=b.dataset.v23jump;appState.selectedDate=dd;appState.currentYear=Number(dd.slice(0,4));appState.currentMonth=Number(dd.slice(5,7))-1;renderAll();});
+      };
+      ['v23SearchQ','v23SearchDate','v23SearchCat'].forEach(id=>{const el=document.getElementById(id);if(el)el.oninput=runSearch;});
     }
 
     document.addEventListener('DOMContentLoaded', () => {
