@@ -284,6 +284,7 @@
     #v23BottomNav button.active{color:var(--accent-hover);background:var(--accent-light)}
     /* 月曆／週曆／日清單行程：白底＋左 3px 細色條 */
     .cal-cell{background:#fff}.cal-cell:hover{background:var(--bg-primary)!important}
+    .cal-cell-empty,.cal-cell-empty:hover{background:var(--bg-secondary)!important;cursor:default}
     .morandi-event{background:#FFFFFF!important;color:var(--text-primary)!important;border-left:3px solid var(--cat-mark);border-radius:6px!important;font-weight:500;box-shadow:none!important}
     .morandi-card{background:#FFFFFF!important;border:1px solid var(--border-color)!important;border-left:3px solid var(--cat-mark)!important;border-radius:8px!important;box-shadow:none!important}
     .morandi-chip{background:#FFFFFF!important;color:var(--text-secondary)!important;border:1px solid var(--border-color)!important}
@@ -3320,6 +3321,11 @@ function doPost(e) {
       for (let cellIdx = 0; cellIdx < totalGridCells; cellIdx++) {
         const cellDate = new Date(year, month, 1 - firstDayOfMonth + cellIdx);
         const inCurrentMonth = cellDate.getMonth() === month;
+        if (!inCurrentMonth) {
+          // V23.3.1 方式3：只顯示本月週數，月初/月尾空格不顯示上下月日期，格線完整
+          cellsHtml += `<div aria-hidden="true" class="cal-cell cal-cell-empty p-1 sm:p-1.5 lg:p-2 flex flex-col justify-start gap-1" style="background:var(--bg-secondary,#F1EFE9)"></div>`;
+          continue;
+        }
         const day = cellDate.getDate();
         const dateStr = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const isSelected = dateStr === appState.selectedDate;
