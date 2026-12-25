@@ -1535,6 +1535,7 @@ function doPost(e) {
       milestones: [],
       books: [],
       travelTodos: [],
+      travelChecklists: {},
       themeConfig: { ...DEFAULT_THEME_CONFIG },
       updatedAt: '',
       lastCloudSyncAt: '',
@@ -1668,6 +1669,7 @@ function doPost(e) {
             appState.travelTodos = Array.isArray(parsed.travelTodos)
               ? parsed.travelTodos
               : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+            appState.travelChecklists = (parsed.travelChecklists && typeof parsed.travelChecklists === 'object') ? parsed.travelChecklists : {};
             appState.weeklyTargetHours = Number(parsed.weeklyTargetHours) || 8;
             appState.examAlertLeadDays = Number(parsed.examAlertLeadDays) || 14;
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
@@ -1895,6 +1897,7 @@ function doPost(e) {
         milestones: appState.milestones,
         books: appState.books,
         travelTodos: appState.travelTodos,
+        travelChecklists: appState.travelChecklists,
         weeklyTargetHours: appState.weeklyTargetHours,
         examAlertLeadDays: appState.examAlertLeadDays,
         themeConfig: appState.themeConfig,
@@ -2039,6 +2042,7 @@ function doPost(e) {
       if (Array.isArray(data.milestones)) appState.milestones = data.milestones;
       if (Array.isArray(data.books)) appState.books = data.books;
       if (Array.isArray(data.travelTodos)) appState.travelTodos = data.travelTodos;
+      if (data.travelChecklists && typeof data.travelChecklists === 'object') appState.travelChecklists = data.travelChecklists;
       if (data.weeklyTargetHours) appState.weeklyTargetHours = Number(data.weeklyTargetHours);
       if (data.examAlertLeadDays) appState.examAlertLeadDays = Number(data.examAlertLeadDays);
       if (data.themeConfig && typeof data.themeConfig === 'object') {
@@ -3266,8 +3270,10 @@ function doPost(e) {
 
     function renderTravelModalContent() {
       const tripsContainer = document.getElementById('travelTripsListContainer');
+      const _now = new Date();
+      const _todayStr = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
       const travelEvents = appState.events
-        .filter(ev => ev.category === 'travel' || /旅遊|自由行|機票|廣島|關西|東京|首爾/.test(ev.title))
+        .filter(ev => (ev.category === 'travel' || /旅遊|自由行|機票|廣島|關西|東京|首爾/.test(ev.title)) && (ev.endDate || ev.date) >= _todayStr)
         .sort((a, b) => a.date.localeCompare(b.date));
 
       if (travelEvents.length === 0) {
@@ -3275,15 +3281,22 @@ function doPost(e) {
       } else {
         tripsContainer.innerHTML = travelEvents.map(ev => {
           const daysLeft = calcDaysLeft(ev.date);
-          const badge = daysLeft > 0 ? `倒數 ${daysLeft} 天出發` : daysLeft === 0 ? '今天出發！' : `已出發 ${Math.abs(daysLeft)} 天`;
+          const badge = daysLeft > 0 ? `倒數 ${daysLeft} 天出發` : daysLeft === 0 ? '今天出發！' : '旅程進行中';
           const rangeText = ev.endDate && ev.endDate > ev.date ? `${ev.date} ～ ${ev.endDate}` : ev.date;
           return `
-            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-between gap-3">
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-ink truncate">${esc(ev.title)}</div>
                 <div class="text-[11px] text-slate-600">${esc(rangeText)} ${ev.note ? '・' + esc(ev.note) : ''}</div>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold shrink-0">${badge}</span>
+             </div>
+            <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+              ${['護照證件','機票','住宿','交通票','行李打包','換匯','網卡/eSIM'].map((label, ci) => {
+                const done = !!(appState.travelChecklists && appState.travelChecklists[ev.id] && appState.travelChecklists[ev.id][ci]);
+                return `<label class="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium ${done ? 'line-through text-slate-400' : 'text-slate-700'}"><input type="checkbox" class="chk-box trip-check-chk" data-trip-id="${esc(ev.id)}" data-trip-check-idx="${ci}" ${done ? 'checked' : ''} />${label}</label>`;
+              }).join('')}
             </div>
           `;
         }).join('');
@@ -4861,6 +4874,18 @@ function doPost(e) {
         m.classList.add('hidden');
         m.classList.remove('flex');
         openEventModal(null, 'travel');
+      });
+
+      document.getElementById('travelTripsListContainer')?.addEventListener('change', (e) => {
+        const chk = e.target.closest('.trip-check-chk');
+        if (!chk) return;
+        const tripId = chk.getAttribute('data-trip-id');
+        const ci = Number(chk.getAttribute('data-trip-check-idx'));
+        if (!appState.travelChecklists || typeof appState.travelChecklists !== 'object') appState.travelChecklists = {};
+        if (!Array.isArray(appState.travelChecklists[tripId])) appState.travelChecklists[tripId] = [];
+        appState.travelChecklists[tripId][ci] = chk.checked;
+        saveAppState();
+        renderTravelModalContent();
       });
 
       document.getElementById('travelTodosChecklistContainer')?.addEventListener('change', (e) => {
