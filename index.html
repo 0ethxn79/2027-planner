@@ -2736,15 +2736,10 @@ function doPost(e) {
 
       if (isDesktop) {
         slimBanner?.classList.add('hidden');
-        // V23.2：預設首頁月曆（篩選列＋月曆在前，儀表板／週檢核在後）
-        filterSection?.classList.remove('order-2','order-3');
-        filterSection?.classList.add('order-1');
-        coreSection?.classList.remove('order-3','order-4');
-        coreSection?.classList.add('order-2');
-        dashSection?.classList.remove('order-1','order-4');
-        dashSection?.classList.add('order-3');
-        auditSection?.classList.remove('order-2','order-5');
-        auditSection?.classList.add('order-4');
+        // 核心目標倒數＋本週核對固定在月曆上方（原本排版，勿再移走）
+        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);};
+        setOrder(dashSection,1); setOrder(auditSection,2); setOrder(filterSection,3); setOrder(coreSection,4);
+        setOrder(document.getElementById('v23Section'),5);
 
         dashGrid?.classList.remove('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
         dashGrid?.classList.add('grid-cols-2', 'md:grid-cols-4');
@@ -2760,15 +2755,9 @@ function doPost(e) {
         dayModeList?.classList.add('grid-cols-3');
       } else {
         slimBanner?.classList.remove('hidden');
-        slimBanner?.classList.add('order-1');
-        filterSection?.classList.remove('order-1','order-3');
-        filterSection?.classList.add('order-2');
-        coreSection?.classList.remove('order-2','order-4');
-        coreSection?.classList.add('order-3');
-        dashSection?.classList.remove('order-1','order-3');
-        dashSection?.classList.add('order-4');
-        auditSection?.classList.remove('order-2','order-4');
-        auditSection?.classList.add('order-5');
+        const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);};
+        setOrder(slimBanner,1); setOrder(dashSection,2); setOrder(auditSection,3); setOrder(filterSection,4); setOrder(coreSection,5);
+        setOrder(document.getElementById('v23Section'),6);
 
         dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
         dashGrid?.classList.add('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
