@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.3</title>
+  <title>2027備考行事曆 v23.3.1</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -217,7 +217,7 @@
     .preset-color-btn{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px var(--border);cursor:pointer}
     .preset-color-btn:hover{transform:scale(1.12)}
 
-    /* ===== V23.3 Cream Minimal 奶油白極簡（只改視覺，不動排版順序） ===== */
+    /* ===== V23.3.1 Cream Minimal 奶油白極簡（只改視覺，不動排版順序） ===== */
     :root{
       --bg-primary:#F7F5F0; --bg-secondary:#F1EFE9; --bg-card:#FFFFFF;
       --text-primary:#343A40; --text-secondary:#747A80; --text-muted:#9A9DA0;
@@ -324,7 +324,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.3</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.3.1</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -1570,7 +1570,7 @@ function doPost(e) {
     const LOCK_KEY = 'omni_planner_lock_v1';
     const UNLOCK_SESSION_KEY = 'omni_planner_unlocked_v1';
 
-    // V23.3 Cream Minimal 分類色（左色條／圓點）：既有 theme 值不變，舊資料自動映射新色彩
+    // V23.3.1 Cream Minimal 分類色（左色條／圓點）：既有 theme 值不變，舊資料自動映射新色彩
     // slate=工作 / indigo・violet=學習 / emerald=運動 / sky=旅遊 / rose=重要事件 / amber=個人生活
     const THEME_STYLES = {
       slate:   { morandi: 'work',      bg: '#FFFFFF', text: '#343A40', mark: '#8998A8', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', solidBar: 'bg-slate-300 text-slate-900', border: 'border-slate-200/90', dot: 'bg-slate-400', pillBg: 'bg-slate-300 text-slate-900' },
@@ -1863,7 +1863,7 @@ function doPost(e) {
       return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
     }
 
-    // V23.3：分類 Cream 色（CSS Variables 為唯一來源）；自訂色保留原值，
+    // V23.3.1：分類 Cream 色（CSS Variables 為唯一來源）；自訂色保留原值，
     // 顯示時底色混白淡化、左側標記用原色，不改儲存資料
     function morandiVars(cat, customColor) {
       if (isValidHexColor(customColor)) {
@@ -3316,12 +3316,12 @@ function doPost(e) {
 
       let cellsHtml = '';
 
-      for (let i = 0; i < firstDayOfMonth; i++) {
-        cellsHtml += `<div class="cal-cell bg-slate-50/60 p-1"></div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const totalGridCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
+      for (let cellIdx = 0; cellIdx < totalGridCells; cellIdx++) {
+        const cellDate = new Date(year, month, 1 - firstDayOfMonth + cellIdx);
+        const inCurrentMonth = cellDate.getMonth() === month;
+        const day = cellDate.getDate();
+        const dateStr = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const isSelected = dateStr === appState.selectedDate;
         const isToday = dateStr === todayStr;
 
@@ -3361,7 +3361,7 @@ function doPost(e) {
           <div
             data-cal-date="${dateStr}"
             ${cellSelectStyle}
-            class="cal-cell p-1 sm:p-1.5 lg:p-2 transition cursor-pointer flex flex-col justify-start gap-1 ${
+            class="cal-cell p-1 sm:p-1.5 lg:p-2 transition cursor-pointer flex flex-col justify-start gap-1 ${inCurrentMonth ? '' : 'opacity-40 bg-slate-50/60'} ${
               isSelected
                 ? ''
                 : 'hover:bg-slate-50/90'
@@ -3389,14 +3389,6 @@ function doPost(e) {
             </div>
           </div>
         `;
-      }
-
-      const totalCells = firstDayOfMonth + daysInMonth;
-      const remainder = totalCells % 7;
-      if (remainder !== 0) {
-        for (let i = 0; i < 7 - remainder; i++) {
-          cellsHtml += `<div class="cal-cell bg-slate-50/60 p-1"></div>`;
-        }
       }
 
       document.getElementById('calendarGrid').innerHTML = cellsHtml;
@@ -3808,7 +3800,7 @@ function doPost(e) {
       updateEventPreview();
     }
 
-    // V23.3：新增／編輯視窗即時行程預覽（分類色＋自訂色＋標題＋時間）
+    // V23.3.1：新增／編輯視窗即時行程預覽（分類色＋自訂色＋標題＋時間）
     function updateEventPreview() {
       const box = document.getElementById('eventPreviewBox');
       if (!box) return;
