@@ -4861,7 +4861,10 @@ function doPost(e) {
         appState.currentYear = yy;
         appState.currentMonth = mm - 1;
         renderAll();
-        openEventModal(ev);
+        // 只跳轉當天：捲到月曆該日格子（selectedDate 已高亮），不開啟編輯
+        requestAnimationFrame(() => {
+          document.querySelector(`[data-cal-date="${ev.date}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
       });
 
       document.getElementById('quickAddTripEventBtn')?.addEventListener('click', () => {
