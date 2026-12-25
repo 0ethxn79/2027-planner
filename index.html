@@ -5837,7 +5837,7 @@ function doPost(e) {
     }
 
 
-    // V23.5.7 防呆：任一彈窗開啟時鎖背景捲動，全部關閉才恢復
+    // V23.5.7 防呆：任一彈窗開啟時鎖背景捲動，全部關閉才恢復；點非彈窗背景自動關閉
     (function setupModalScrollLock(){
       const selector='[id$="Modal"], #passwordLockOverlay, #syncLockOverlay';
       const sync=()=>{
@@ -5846,6 +5846,16 @@ function doPost(e) {
       };
       const start=()=>{
         document.querySelectorAll(selector).forEach(el=>new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class','style']}));
+        // 點背景（彈窗容器本身）自動關閉；行程編輯中先確認，避免未儲存遺失
+        document.querySelectorAll('[id$="Modal"]').forEach(modal=>{
+          modal.addEventListener('click',e=>{
+            if(e.target!==modal) return;
+            if(modal.id==='eventModal' && !confirm('行程可能尚未儲存，確定關閉嗎？')) return;
+            const closeBtn=modal.querySelector('[id^="close"][id$="ModalBtn"]');
+            if(closeBtn) closeBtn.click();
+            else { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+          });
+        });
         sync();
       };
       if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);
