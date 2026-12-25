@@ -3359,11 +3359,7 @@ function doPost(e) {
       for (let cellIdx = 0; cellIdx < totalGridCells; cellIdx++) {
         const cellDate = new Date(year, month, 1 - firstDayOfMonth + cellIdx);
         const inCurrentMonth = cellDate.getMonth() === month;
-        if (!inCurrentMonth) {
-          // V23.4 方式3：只顯示本月週數，月初/月尾空格不顯示上下月日期，格線完整
-          cellsHtml += `<div aria-hidden="true" class="cal-cell cal-cell-empty p-1 sm:p-1.5 lg:p-2 flex flex-col justify-start gap-1" style="background:var(--bg-secondary,#F1EFE9)"></div>`;
-          continue;
-        }
+        // V23.4：照V22.2完整格數，月初/月尾以上下月日期淡字補滿（行程照常顯示可點），無空白格
         const day = cellDate.getDate();
         const dateStr = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const isSelected = dateStr === appState.selectedDate;
