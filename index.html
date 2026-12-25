@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.4</title>
+  <title>2027備考行事曆 v23.5</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -360,7 +360,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -556,7 +556,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-7 bg-slate-50/90 border-b border-slate-200/80 text-center py-2 lg:py-2.5 text-[11px] lg:text-xs font-bold text-slate-500">
+        <div class="grid grid-cols-7 bg-slate-50/90 border-b border-slate-200/80 text-center py-2 lg:py-2.5 text-xs lg:text-sm font-bold text-slate-500">
           <div class="text-rose-500/80">日</div>
           <div>一</div>
           <div>二</div>
@@ -3366,7 +3366,7 @@ function doPost(e) {
           const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
           const isBg = isBackgroundEvent(ev);
           return `
-            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[10px] lg:text-[11px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
+            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[11px] sm:text-xs lg:text-[13px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -3395,21 +3395,21 @@ function doPost(e) {
             }"
           >
             <div class="flex items-center gap-1 min-w-0">
-              <span ${dayBadgeStyle} class="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 rounded-full text-[11px] sm:text-xs lg:text-sm font-bold flex items-center justify-center ${
+              <span ${dayBadgeStyle} class="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-[13px] sm:text-sm lg:text-base font-bold shrink-0 flex items-center justify-center ${
                 isSelected || isToday
                   ? 'text-white'
                   : 'text-slate-700'
               }">
                 ${day}
               </span>
-              ${dayEvents.length?`<span class="text-[9px] font-semibold" style="color:var(--text-3)">${dayEvents.length}項</span>`:''}
-              ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-[11px] sm:text-[12px] lg:text-[13px] font-bold text-rose-400 truncate leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
+              ${dayEvents.length?`<span class="text-[10px] sm:text-[11px] font-semibold shrink-0" style="color:var(--text-3)">${dayEvents.length}項</span>`:''}
+              ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-xs sm:text-[13px] lg:text-sm font-bold text-rose-400 truncate min-w-0 leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
             <div class="space-y-[2px] overflow-hidden">
               ${visibleBadges}
               ${moreCount > 0 ? `
-                <div class="text-[10px] lg:text-[11px] font-bold text-slate-500 pl-0.5 leading-tight">
+                <div class="text-[11px] sm:text-xs lg:text-[13px] font-bold text-slate-500 pl-0.5 leading-tight">
                   +${moreCount} 項
                 </div>
               ` : ''}
