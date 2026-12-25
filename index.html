@@ -5514,6 +5514,7 @@ function doPost(e) {
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('sw.js').catch(() => { /* 離線快取註冊失敗不影響使用 */ });
       }
+      updateLockUi(); // 有設密碼時「立即鎖定」載入就顯示，不等點已連線開同步視窗
       setupEvents();
       applyLayoutMode(true);
       renderAll();
