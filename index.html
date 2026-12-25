@@ -414,6 +414,37 @@
     .theme-panel-header .day-mode-btn:hover{background:#FFFFFF!important}
     .theme-panel-header .day-mode-btn:disabled{opacity:.45;cursor:not-allowed}
     .theme-panel-header #weekStripBar button{color:#243A52}
+  
+    /* V23.5.8 手機修正：頂欄兩列不擠標題、立即鎖定移入齒輪、鎖定卡片置中 */
+    #lockNowGearBtn { display: none !important; }
+    @media (max-width: 767px) {
+      .header-main-row { flex-wrap: wrap; row-gap: 8px; }
+      .header-title-block { flex: 1 1 100%; min-width: 0; }
+      .header-title-block h1 { white-space: nowrap; }
+      .header-actions { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-start; }
+      .header-actions > * { flex-shrink: 0; }
+      .header-actions #cloudStatusBadge,
+      .header-actions #syncNowBtn,
+      .header-actions #openNewEventBtn { padding-left: 8px; padding-right: 8px; }
+      #lockNowBtn { display: none !important; }
+      #lockNowGearBtn:not(.hidden) { display: flex !important; }
+    }
+    @media (max-aspect-ratio: 3/4), (max-width: 767px) {
+      #passwordLockOverlay {
+        background-color: #E9DAC3 !important;
+        background-position: center, center, 88% 0 !important;
+        background-size: cover, cover, auto 68% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+      }
+      #passwordLockOverlay > div {
+        width: min(92vw, 24rem) !important;
+        max-height: calc(100dvh - 32px);
+        margin: auto;
+        overflow-y: auto;
+      }
+    }
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -429,8 +460,8 @@
 
   <!-- 頂部導覽列 -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 shadow-2xs">
-    <div class="max-w-7xl lg:max-w-none mx-auto px-3 sm:px-6 lg:px-4 xl:px-5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <div class="header-main-row max-w-7xl lg:max-w-none mx-auto px-3 sm:px-6 lg:px-4 xl:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="header-title-block flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs">
           2027
         </div>
@@ -443,7 +474,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="header-actions flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button type="button" id="eventSearchToggleBtn" class="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 flex items-center justify-center transition cursor-pointer shrink-0" title="搜尋行程" aria-label="搜尋行程" aria-expanded="false">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
         </button>
@@ -476,6 +507,7 @@
               <span>🎨 自定義行事曆配色</span>
               <span id="gearThemeDot" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: var(--app-primary);"></span>
             </button>
+            <button type="button" id="lockNowGearBtn" class="hidden w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 items-center transition cursor-pointer">🔒 立即鎖定</button>
             <button type="button" id="toggleLayoutModeBtn" class="w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center transition cursor-pointer">🖥️ 自動(展開版)</button>
             <div class="my-1 border-t border-slate-100"></div>
             <div class="px-3 py-1 text-[11px] font-bold text-slate-400">
@@ -2200,6 +2232,7 @@ function doPost(e) {
       document.getElementById('lockCurrentInput')?.classList.toggle('hidden', !has);
       document.getElementById('lockRemoveBtn')?.classList.toggle('hidden', !has);
       document.getElementById('lockNowBtn')?.classList.toggle('hidden', !has);
+      document.getElementById('lockNowGearBtn')?.classList.toggle('hidden', !has);
       const setBtn = document.getElementById('lockSetBtn');
       if (setBtn) setBtn.textContent = has ? '變更密碼' : '設定開啟密碼';
     }
@@ -2241,10 +2274,12 @@ function doPost(e) {
         updateLockUi();
         showToast('開啟密碼已移除');
       });
-      document.getElementById('lockNowBtn')?.addEventListener('click', () => {
+      const lockNow = () => {
         sessionStorage.removeItem(UNLOCK_SESSION_KEY);
         location.reload();
-      });
+      };
+      document.getElementById('lockNowBtn')?.addEventListener('click', lockNow);
+      document.getElementById('lockNowGearBtn')?.addEventListener('click', lockNow);
     }
 
     function buildSyncPayload() {
