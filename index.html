@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027備考行事曆 v23.5</title>
+  <title>2027備考行事曆 v23.5.2</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -337,6 +337,17 @@
     .milestone-card .text-violet-700{color:#6D4FA1!important}
     .milestone-card .text-amber-700{color:#9A6B1F!important}
     .milestone-card .text-sky-700{color:#2470A0!important}
+    /* V23.5.2 右側日清單上方對比：玻璃淺底配深色字 */
+    .theme-panel-header{color:#1E2E42!important}
+    .theme-panel-header #selectedDateTitle{color:#16283C!important}
+    .theme-panel-header #selectedDayBadge{background:rgba(62,111,168,.16)!important;color:#2F5B8C!important}
+    .theme-panel-header #prevDayMobileBtn,.theme-panel-header #nextDayMobileBtn{background:rgba(255,255,255,.75)!important;color:#2F5B8C!important;border:1px solid rgba(62,111,168,.35)}
+    .theme-panel-header #toggleDayModeBarBtn{color:#2F4A66!important}
+    .theme-panel-header #openDayModeManagerBtn{color:#2F5B8C!important}
+    .theme-panel-header .day-mode-btn{background:rgba(255,255,255,.78)!important;color:#243A52!important;border-color:rgba(62,111,168,.35)!important}
+    .theme-panel-header .day-mode-btn:hover{background:#FFFFFF!important}
+    .theme-panel-header .day-mode-btn:disabled{opacity:.45;cursor:not-allowed}
+    .theme-panel-header #weekStripBar button{color:#243A52}
   </style>
   <script>
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
@@ -360,7 +371,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.2</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -3190,9 +3201,10 @@ function doPost(e) {
       container.classList.remove('hidden');
       if (icon) icon.textContent = '▾';
 
+      const hasEvents = appState.events.some(ev => ev.date <= appState.selectedDate && (ev.endDate || ev.date) >= appState.selectedDate);
       container.innerHTML = appState.dayModes.map((dm, idx) => `
         <button
-          type="button"
+          type="button" ${hasEvents ? 'disabled title="當天已有行程，無法套用範本"' : ''}
           data-day-mode-idx="${idx}"
           class="day-mode-btn px-2.5 lg:px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-[0.99] border border-white/15 text-[11px] font-semibold text-white transition cursor-pointer text-left truncate"
           title="${esc(dm.label)} (${esc(dm.hint || '')})"
@@ -3741,6 +3753,8 @@ function doPost(e) {
       const dm = appState.dayModes[modeIdx];
       if (!dm || !Array.isArray(dm.slots)) return;
       const dateStr = appState.selectedDate;
+      const existing = appState.events.filter(ev => ev.date <= dateStr && (ev.endDate || ev.date) >= dateStr);
+      if (existing.length) { showToast(`⚠️ ${dateStr} 已有 ${existing.length} 筆行程，無法套用整天範本（防覆蓋）`); return; }
 
       appState.events = appState.events.filter(ev => {
         if (ev.date !== dateStr || (ev.endDate && ev.endDate > ev.date)) return true;
