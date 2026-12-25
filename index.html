@@ -238,6 +238,8 @@
           ＋ 新增行程
         </button>
 
+        <button type="button" id="lockNowBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">立即鎖定</button>
+
         <!-- 右上角小齒輪設定選單 -->
         <div class="relative" id="gearMenuWrapper">
           <button type="button" id="gearMenuToggleBtn" class="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 flex items-center justify-center transition cursor-pointer" title="更多設定、資料備份與外觀配色" aria-label="設定選單">
@@ -1089,7 +1091,6 @@
           <div class="flex flex-wrap gap-1.5">
             <button type="button" id="lockSetBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">設定開啟密碼</button>
             <button type="button" id="lockRemoveBtn" class="hidden px-3 py-1.5 rounded-lg bg-white border border-rose-300 hover:bg-rose-50 text-rose-700 text-[11px] font-semibold cursor-pointer">移除密碼</button>
-            <button type="button" id="lockNowBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">立即鎖定</button>
           </div>
         </div>
       </div>
@@ -3257,7 +3258,7 @@ function doPost(e) {
                 ${day}
               </span>
               ${dayEvents.length?`<span class="text-[9px] font-semibold" style="color:var(--text-3)">${dayEvents.length}項</span>`:''}
-              ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-rose-400 truncate leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
+              ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-[11px] sm:text-[12px] lg:text-[13px] font-bold text-rose-400 truncate leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
             <div class="space-y-[2px] overflow-hidden">
