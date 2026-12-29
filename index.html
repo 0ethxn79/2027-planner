@@ -32,23 +32,20 @@
     };
   </script>
   <style>
+    /* V23.7.1 修正：一開啟不用滾動就看到整月。格高由 JS 依日曆實際
+       頂部位置與視窗高度動態計算（fitCalendarToViewport），此處只給
+       尚未計算前的後備高度，並裁切溢出避免把格子撐高。 */
     .cal-cell {
-      min-height: 78px;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    #calendarGrid {
+      grid-auto-rows: 78px;
     }
     @media (min-width: 768px) {
-      .cal-cell {
-        min-height: 100px;
-      }
-    }
-    /* 桌面版滿版：格子加高，利用視窗高度（手機版不變） */
-    @media (min-width: 1024px) {
-      .cal-cell {
-        min-height: min(196px, max(132px, calc((100vh - 380px) / 6)));
-      }
-    }
-    @media (min-width: 1536px) {
-      .cal-cell {
-        min-height: min(220px, max(152px, calc((100vh - 380px) / 6)));
+      #calendarGrid {
+        grid-auto-rows: calc((100dvh - 230px) / 6);
       }
     }
     /* v21 桌面版雙欄比例：月曆 72% + 右側日面板 28%（紅線位置；手機版不變）。
@@ -3626,6 +3623,18 @@ function doPost(e) {
     const NATIONAL_HOLIDAYS_2027 = {"2027-01-01": "元旦", "2027-02-04": "小年夜", "2027-02-05": "除夕", "2027-02-06": "春節初一", "2027-02-07": "春節初二", "2027-02-08": "春節初三", "2027-02-09": "春節補假", "2027-02-10": "春節補假", "2027-02-28": "和平紀念日", "2027-03-01": "和平紀念日補假", "2027-04-04": "兒童節", "2027-04-05": "清明節", "2027-04-06": "兒童節補假", "2027-04-30": "勞動節補假", "2027-05-01": "勞動節", "2027-06-09": "端午節", "2027-09-15": "中秋節", "2027-09-28": "教師節", "2027-10-10": "國慶日", "2027-10-11": "國慶日補假", "2027-10-25": "台灣光復節", "2027-12-24": "行憲紀念日補假", "2027-12-25": "行憲紀念日", "2027-12-31": "2028元旦補假"};
     const isNationalHolidayEvent = (e) => /^國定假日[：:]/.test(e.title || '');
 
+    // V23.7.1：一開啟不用滾動看到整月——依日曆格線在頁面中的實際
+    // 頂部位置，算出每列可用的高度（扣掉視窗底部留白），整月列數
+    // 平均分配；視窗太矮時保留最低可讀高度（此時才需要滾動）。
+    function calendarFitCellHeight(rows) {
+      const grid = document.getElementById('calendarGrid');
+      if (!grid || !rows) return null;
+      const top = grid.getBoundingClientRect().top + window.scrollY;
+      const available = window.innerHeight - top - 10;
+      if (available <= 0) return null;
+      return Math.max(56, Math.min(190, Math.floor(available / rows)));
+    }
+
     function renderCalendar() {
       const year = appState.currentYear;
       const month = appState.currentMonth;
@@ -3648,11 +3657,18 @@ function doPost(e) {
       const todayStr = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
 
       const isMobileViewport = window.innerWidth < 768;
-      const maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
+      const totalGridCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
+      const gridRows = totalGridCells / 7;
+      const fitCellHeight = calendarFitCellHeight(gridRows);
+      // 格高變矮時少顯示幾筆，避免行程標籤被裁切（其餘以 +N 項表示）
+      let maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
+      if (!isMobileViewport && fitCellHeight) {
+        if (fitCellHeight < 112) maxVisible = Math.min(maxVisible, 2);
+        else if (fitCellHeight < 142) maxVisible = Math.min(maxVisible, 3);
+      }
 
       let cellsHtml = '';
 
-      const totalGridCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
       for (let cellIdx = 0; cellIdx < totalGridCells; cellIdx++) {
         const cellDate = new Date(year, month, 1 - firstDayOfMonth + cellIdx);
         const inCurrentMonth = cellDate.getMonth() === month;
@@ -3728,7 +3744,9 @@ function doPost(e) {
         `;
       }
 
-      document.getElementById('calendarGrid').innerHTML = cellsHtml;
+      const calendarGridEl = document.getElementById('calendarGrid');
+      calendarGridEl.innerHTML = cellsHtml;
+      if (fitCellHeight) calendarGridEl.style.gridAutoRows = `${fitCellHeight}px`;
     }
 
     function renderWeekStrip() {
@@ -5036,6 +5054,7 @@ function doPost(e) {
       document.getElementById('toggleDashboardBtn')?.addEventListener('click', () => {
         appState.dashboardOpen = !appState.dashboardOpen;
         renderTopDashboard();
+        renderCalendar();
       });
 
       document.getElementById('slimPaceBanner')?.addEventListener('click', () => {
@@ -5053,6 +5072,7 @@ function doPost(e) {
       document.getElementById('toggleWeeklyAuditBtn')?.addEventListener('click', () => {
         appState.weeklyAuditOpen = !appState.weeklyAuditOpen;
         renderWeeklyAudit();
+        renderCalendar();
       });
 
       document.getElementById('jumpWeeklyAuditBtn')?.addEventListener('click', () => {
