@@ -1,7 +1,7 @@
 // 2027備考行事曆 Service Worker
 // 策略：HTML network-first（有網路一定拿新版，離線用快取）；
 // Tailwind CDN stale-while-revalidate；其他同源靜態資源 cache-first。
-const CACHE_NAME = 'planner-cache-v23.5.9';
+const CACHE_NAME = 'planner-cache-v23.6.1';
 const PRECACHE = [
   './',
   './index.html',
@@ -48,13 +48,13 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
     );
     return;
   }
 
-  // Tailwind CDN：stale-while-revalidate，離線也能套用樣式
-  if (url.hostname === 'cdn.tailwindcss.com') {
+  // CDN（Tailwind/QR/字型）：stale-while-revalidate，離線也能套用樣式與字型
+  if (['cdn.tailwindcss.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(req);

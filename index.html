@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.5.9</title>
+  <title>2027備考行事曆 v23.6.1</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -482,7 +482,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.5.9</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.6.1</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -536,6 +536,9 @@
             <button type="button" id="importJsonBtn" class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition cursor-pointer">
               <span>📥</span><span>匯入 JSON 備份</span>
             </button>
+            <button type="button" id="restoreSnapshotBtn" class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition cursor-pointer">
+              <span>🕘</span><span>本機快照還原</span>
+            </button>
           </div>
         </div>
       </div>
@@ -543,7 +546,7 @@
     <!-- 事件搜尋（V22.1 頂部展開） -->
     <div id="eventSearchPanel" class="hidden border-t border-slate-100">
       <div class="max-w-7xl lg:max-w-none mx-auto px-3 sm:px-6 lg:px-4 xl:px-5 py-2.5 space-y-2">
-        <input type="search" id="eventSearchInput" placeholder="🔍 搜尋行程（打剪頭髮、跆拳道、演唱會…）" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs focus:outline-none focus:border-indigo-300 focus:bg-white" />
+        <input type="search" id="eventSearchInput" placeholder="🔍 搜尋行程（關鍵字、日期 2027-01-23，可空格多詞）" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs focus:outline-none focus:border-indigo-300 focus:bg-white" />
         <div id="eventSearchResults" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
       </div>
     </div>
@@ -2346,6 +2349,7 @@ function doPost(e) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, cloudVersionAt: appState.cloudVersionAt }));
         localSaveWarned = false;
+        maybeSnapshotLocal(payload); // V23.6.1 本機滾動快照（節流、失敗不影響儲存）
       } catch (err) {
         console.error('儲存失敗:', err);
         if (!localSaveWarned) {
@@ -2372,6 +2376,11 @@ function doPost(e) {
         return;
       }
       syncBtn.classList.remove('hidden');
+      if (!navigator.onLine) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0 cursor-pointer';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' + (hasUnsyncedLocalEdits() ? '離線·待同步' : '離線');
+        return;
+      }
       if (status === 'syncing') {
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0 cursor-pointer';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>同步中';
@@ -2499,6 +2508,7 @@ function doPost(e) {
 
     async function pullFromCloud(notify = false, options = {}) {
       if (!gasWebAppUrl) return false;
+      if (!navigator.onLine) { updateCloudBadge('error'); if (notify) showToast('目前離線，先使用本機資料；恢復連線後會自動同步'); return false; }
       updateCloudBadge('syncing');
       try {
         const data = await fetchCloudData();
@@ -2564,6 +2574,7 @@ function doPost(e) {
 
     function scheduleCloudPush(notify = false) {
       if (!gasWebAppUrl) return;
+      if (!navigator.onLine) { pushPendingEdits = true; if (notify) pushPendingNotify = true; updateCloudBadge('error'); return; }
       if (conflictPending) {
         // 衝突擱置中：編輯只存本機，不自動 push、不重跳對話框
         pushPendingEdits = true;
@@ -2585,6 +2596,7 @@ function doPost(e) {
 
     async function flushCloudPush(notify = false, force = false) {
       if (!gasWebAppUrl) return false;
+      if (!navigator.onLine) { pushPendingEdits = true; updateCloudBadge('error'); if (notify) showToast('目前離線，修改已存本機，恢復連線後自動上傳'); return false; }
       if (pushInFlight) {
         pushPendingEdits = true;
         if (notify) pushPendingNotify = true;
@@ -3871,17 +3883,26 @@ function doPost(e) {
       const input = document.getElementById('eventSearchInput');
       const box = document.getElementById('eventSearchResults');
       if (!input || !box) return;
-      const q = input.value.trim().toLowerCase();
-      if (!q) { box.innerHTML = ''; return; }
-      const hits = appState.events.filter(e => {
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) { box.innerHTML = ''; return; }
+      const allHits = appState.events.filter(e => {
         const cat = getCategoryById(e.category);
-        return [e.title, e.note, cat && cat.label].some(t => String(t || '').toLowerCase().includes(q));
-      }).sort((a, b) => a.date === b.date ? compareEventsByTimePoint(a, b) : (a.date < b.date ? -1 : 1)).slice(0, 30);
-      box.innerHTML = hits.length ? hits.map(ev => `
+        const hay = [e.title, e.note, cat && cat.label, e.date, e.endDate, e.start, e.end]
+          .map(t => String(t || '').toLowerCase()).join(' ');
+        return terms.every(t => hay.includes(t));
+      }).sort((a, b) => a.date === b.date ? compareEventsByTimePoint(a, b) : (a.date < b.date ? -1 : 1));
+      const hits = allHits.slice(0, 50);
+      box.innerHTML = hits.length
+        ? `<p class="text-[11px] text-slate-400 px-1">共 ${allHits.length} 筆${allHits.length > hits.length ? `，顯示前 ${hits.length} 筆，請加關鍵字縮小範圍` : ''}</p>` + hits.map(ev => {
+          const cat = getCategoryById(ev.category);
+          return `
         <button type="button" data-search-event-id="${esc(ev.id)}" class="w-full text-left flex items-center gap-2.5 rounded-xl border border-slate-100 bg-white hover:bg-indigo-50/60 px-3 py-2 transition cursor-pointer">
-          <span class="text-xs font-extrabold text-indigo-700 tabular-nums shrink-0">${esc(ev.date.slice(5))} ${esc(ev.start || '全天')}</span>
-          <span class="text-xs font-semibold text-ink truncate">${esc(ev.title)}</span>
-        </button>`).join('')
+          <span class="text-xs font-extrabold text-indigo-700 tabular-nums shrink-0">${esc(ev.date)} ${esc(ev.start || '全天')}</span>
+          <span class="min-w-0">
+            <span class="block text-xs font-semibold text-ink truncate">${esc(ev.title)}</span>
+            <span class="block text-[11px] text-slate-400 truncate">${esc(cat ? cat.label : '')}${ev.note ? ' · ' + esc(ev.note) : ''}</span>
+          </span>
+        </button>`; }).join('')
         : '<p class="text-xs text-slate-400 py-1">找不到符合的行程</p>';
     }
 
@@ -5524,6 +5545,7 @@ function doPost(e) {
       document.getElementById('syncNowBtn')?.addEventListener('click', () => pullFromCloud(true));
 
       document.getElementById('conflictPullBtn')?.addEventListener('click', async () => {
+        snapshotLocalNow(buildSyncPayload(), true); // 拉取覆蓋本機前先留快照
         await pullFromCloud(true, { force: true });
       });
       document.getElementById('conflictBackupPullBtn')?.addEventListener('click', async () => {
@@ -5531,10 +5553,15 @@ function doPost(e) {
         await pullFromCloud(true, { force: true });
       });
       document.getElementById('conflictForcePushBtn')?.addEventListener('click', async () => {
-        if (!window.confirm('確定強制用本機資料覆蓋雲端嗎？雲端較新的修改將遺失（GAS 會先備份上一版）。')) return;
+        if (!window.confirm(`確定強制用本機 ${appState.events.length} 筆行程覆蓋雲端嗎？雲端較新的修改將遺失。\n\n執行前會先下載本機備份 JSON 並存本機快照。`)) return;
+        const typed = window.prompt('最後確認：請輸入「強制上傳」四個字才會執行，其他輸入一律取消。');
+        if (typed !== '強制上傳') { showToast('已取消強制上傳，雲端未被覆蓋'); return; }
+        snapshotLocalNow(buildSyncPayload(), true);
+        exportBackupJson();
         const ok = await flushCloudPush(true, true);
         if (ok) showToast('已強制上傳本機資料，衝突已解決');
       });
+      document.getElementById('restoreSnapshotBtn')?.addEventListener('click', restoreLocalSnapshot);
 
       document.getElementById('toggleNotifyBtn')?.addEventListener('click', async () => {
         if (!('Notification' in window)) return;
@@ -5691,6 +5718,7 @@ function doPost(e) {
               e.target.value = '';
               return;
             }
+            snapshotLocalNow(buildSyncPayload(), true);
             exportBackupJson();
             appState.events = parsed.events.map(item => ({
               ...item,
@@ -5723,6 +5751,62 @@ function doPost(e) {
       });
 
     }
+
+
+    // ===== V23.6.1：本機快照還原＋離線重連（不動版面）=====
+    var SNAPSHOT_KEY_V2361 = 'omni_planner_snapshots_v2361';
+    var lastSnapshotAtV2361 = 0;
+    function readLocalSnapshots() {
+      try { const a = JSON.parse(localStorage.getItem(SNAPSHOT_KEY_V2361) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.data && Array.isArray(x.data.events)) : []; }
+      catch (e) { return []; }
+    }
+    function snapshotLocalNow(payload, force) {
+      try {
+        if (!payload || !Array.isArray(payload.events) || !payload.events.length) return false;
+        const list = readLocalSnapshots();
+        const sig = contentSignature(payload);
+        if (!force && list.length && list[0].sig === sig) return false;
+        list.unshift({ at: new Date().toISOString(), count: payload.events.length, sig, data: payload });
+        while (list.length > 5) list.pop();
+        try { localStorage.setItem(SNAPSHOT_KEY_V2361, JSON.stringify(list)); }
+        catch (e) { list.pop(); localStorage.setItem(SNAPSHOT_KEY_V2361, JSON.stringify(list)); }
+        lastSnapshotAtV2361 = Date.now();
+        return true;
+      } catch (e) { return false; }
+    }
+    function maybeSnapshotLocal(payload) {
+      if (Date.now() - lastSnapshotAtV2361 < 10 * 60 * 1000) return;
+      snapshotLocalNow(payload, false);
+    }
+    async function restoreLocalSnapshot() {
+      const list = readLocalSnapshots();
+      if (!list.length) { showToast('這台裝置還沒有本機快照（編輯後會自動建立，最多保留 5 份）'); return; }
+      const lines = list.map((x, i) => `${i + 1}. ${formatDisplayTimestamp(x.at)}（${x.count} 筆行程）`).join('\n');
+      const pick = window.prompt(`選擇要還原的本機快照，輸入編號：\n${lines}\n\n還原前會先把目前資料存成新快照。`);
+      const idx = Number(pick) - 1;
+      if (!Number.isInteger(idx) || !list[idx]) { if (pick !== null) showToast('已取消還原'); return; }
+      if (!window.confirm(`確定還原 ${formatDisplayTimestamp(list[idx].at)} 的快照（${list[idx].count} 筆），取代目前 ${appState.events.length} 筆嗎？`)) return;
+      snapshotLocalNow(buildSyncPayload(), true);
+      applyRemoteData(JSON.parse(JSON.stringify(list[idx].data)));
+      saveAppState(true); // 只存本機，不自動上傳
+      renderAll();
+      if (gasWebAppUrl && navigator.onLine && window.confirm('已還原到本機。要立刻上傳覆蓋雲端嗎？\n\n按「確定」：強制上傳（雲端較新修改會被取代）。\n按「取消」：只留本機，之後同步時會跳衝突保護再決定。')) {
+        const ok = await flushCloudPush(true, true);
+        if (ok) showToast('已還原並上傳雲端');
+      } else {
+        showToast('已還原到本機，未上傳雲端');
+      }
+    }
+    window.addEventListener('offline', () => { updateCloudBadge('error'); showToast('已離線：編輯會存在本機，恢復連線後自動同步'); });
+    window.addEventListener('online', async () => {
+      showToast('已恢復連線，正在同步…');
+      if (!gasWebAppUrl || conflictPending) { updateCloudBadge(conflictPending ? 'error' : 'idle'); return; }
+      if (pushPendingEdits || hasUnsyncedLocalEdits()) { pushPendingEdits = false; await flushCloudPush(true, false); }
+      else await pullFromCloud(false);
+    });
+    window.addEventListener('beforeunload', (e) => {
+      if (gasWebAppUrl && (conflictPending || pushPendingEdits || hasUnsyncedLocalEdits())) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     let plannerBooted = false;
     async function bootPlanner() {
