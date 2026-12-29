@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.7</title>
+  <title>2027備考行事曆 v23.7.1</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -453,11 +453,12 @@
       input, select, textarea { font-size: 16px !important; }
       /* JS 套用版面前的預設順序也讓日曆先出現，避免解鎖瞬間閃到工作台 */
       #coreDualViewSection { order: 1; }
-      #categoryFilterSection { order: 2; }
-      #slimPaceBanner { order: 3; }
-      #dashboardSection { order: 4; }
-      #weeklyAuditSection { order: 5; }
-      #v23Section { order: 6; }
+      #urgentExamBanner { order: 2; }
+      #categoryFilterSection { order: 3; }
+      #slimPaceBanner { order: 4; }
+      #dashboardSection { order: 5; }
+      #weeklyAuditSection { order: 6; }
+      #v23Section { order: 7; }
     }
   </style>
   <script>
@@ -491,7 +492,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.1</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -3155,6 +3156,7 @@ function doPost(e) {
         slimBanner?.classList.add('hidden');
         // 核心目標倒數＋本週核對固定在月曆上方（原本排版，勿再移走）
         const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);el.style.order=n;};
+        document.getElementById('urgentExamBanner').style.order=0;
         setOrder(dashSection,1); setOrder(auditSection,2); setOrder(filterSection,3); setOrder(coreSection,4);
         setOrder(document.getElementById('v23Section'),5);
 
@@ -3174,8 +3176,8 @@ function doPost(e) {
         slimBanner?.classList.remove('hidden');
         const setOrder=(el,n)=>{if(!el)return;el.classList.remove('order-1','order-2','order-3','order-4','order-5','order-6');el.classList.add('order-'+n);el.style.order=n;};
         // 手機／精簡版：日曆優先顯示在上方，其餘區塊往下排
-        setOrder(coreSection,1); setOrder(filterSection,2); setOrder(slimBanner,3); setOrder(dashSection,4); setOrder(auditSection,5);
-        setOrder(document.getElementById('v23Section'),6);
+        setOrder(coreSection,1); document.getElementById('urgentExamBanner').style.order=2; setOrder(filterSection,3); setOrder(slimBanner,4); setOrder(dashSection,5); setOrder(auditSection,6);
+        setOrder(document.getElementById('v23Section'),7);
 
         dashGrid?.classList.remove('grid-cols-2', 'md:grid-cols-4');
         dashGrid?.classList.add('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
