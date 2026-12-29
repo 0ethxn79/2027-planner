@@ -445,7 +445,7 @@
     /* V23.5.9 手機日曆優先＋解鎖後版面重置：防 iOS 輸入自動放大與橫向溢出 */
     html, body { max-width: 100%; overflow-x: clip; }
     main, main > *, #coreDualViewSection > * { min-width: 0; }
-    #passwordLockOverlay #lockPasswordInput { font-size: 16px !important; }
+    #passwordLockOverlay #lockPasswordInput, #passwordLockOverlay #lockSetupNewInput, #passwordLockOverlay #lockSetupConfirmInput { font-size: 16px !important; }
     @media (max-width: 1023px) {
       input, select, textarea { font-size: 16px !important; }
       /* JS 套用版面前的預設順序也讓日曆先出現，避免解鎖瞬間閃到工作台 */
@@ -1356,9 +1356,9 @@
         <div class="border-t border-slate-200/80 pt-3 space-y-2">
           <div class="font-bold text-slate-800">🔐 新裝置預設綁定（加密）V23.7</div>
           <p id="defaultBindingStatusText" class="text-[11px] leading-relaxed"></p>
-          <p class="text-[11px] leading-relaxed">在這台已綁定裝置輸入你指定的密碼，產生加密密文後把<b>密文</b>傳給 Doran 寫入程式；之後新電腦開啟 planner 會自動帶入，輸入指定密碼才解密載入你的行程。<span class="text-rose-600 font-semibold">密碼不要傳給任何人（包含 Doran）；密文不是密碼、裡面沒有明文 exec。</span>密碼至少 8 個字元，忘記就無法解密（可改用上方綁定連結）。</p>
-          <input type="password" id="defaultBindingPwInput" autocomplete="new-password" placeholder="指定密碼（至少 8 個字元）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
-          <input type="password" id="defaultBindingPwConfirmInput" autocomplete="new-password" placeholder="再次輸入指定密碼確認" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
+          <p class="text-[11px] leading-relaxed">在這台已綁定裝置輸入你指定的密碼，產生加密密文後把<b>密文</b>傳給 Doran 寫入程式；之後新電腦開啟 planner 會自動帶入，先輸入這組<b>綁定密碼</b>解密，再另外設定一組不同的<b>鎖定密碼</b>（兩組不要一樣，系統會擋下相同者）。<span class="text-rose-600 font-semibold">密碼不要傳給任何人（包含 Doran）；密文不是密碼、裡面沒有明文 exec。</span>密碼至少 8 個字元，忘記就無法解密（可改用上方綁定連結）。</p>
+          <input type="password" id="defaultBindingPwInput" autocomplete="new-password" placeholder="綁定密碼（至少 8 個字元，與鎖定密碼不同）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
+          <input type="password" id="defaultBindingPwConfirmInput" autocomplete="new-password" placeholder="再次輸入綁定密碼確認" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
           <div class="flex flex-wrap gap-1.5">
             <button type="button" id="genDefaultBindingBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">產生加密密文</button>
             <button type="button" id="copyDefaultBindingBtn" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer">複製密文</button>
@@ -1375,7 +1375,7 @@
         <div class="border-t border-slate-200/80 pt-3 space-y-2">
           <div class="font-bold text-slate-800">🔒 開啟密碼（本機鎖定）</div>
           <p id="lockStatusText" class="text-[11px] leading-relaxed">尚未設定。設定後，開啟 planner 需先輸入密碼才能使用。</p>
-          <p class="text-[11px] leading-relaxed text-slateSub">密碼是<b>每台裝置各自設定</b>的，只存在這台裝置、不會同步到雲端；其他裝置要另外設定。忘記密碼可清除本機資料後重新綁定雲端，雲端行程不受影響。</p>
+          <p class="text-[11px] leading-relaxed text-slateSub">這是<b>鎖定密碼</b>，與新裝置綁定密碼是兩組不同的密碼，不要設一樣。它<b>每台裝置各自設定</b>，只存在這台裝置、不會同步到雲端；其他裝置要另外設定。若你之前用同一組，請在這裡變更鎖定密碼。忘記密碼可清除本機資料後重新綁定雲端，雲端行程不受影響。</p>
           <input type="password" id="lockCurrentInput" autocomplete="current-password" placeholder="目前密碼（變更／移除時需輸入）" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
           <input type="password" id="lockNewInput" autocomplete="new-password" placeholder="新密碼（至少 4 個字元）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
           <input type="password" id="lockConfirmInput" autocomplete="new-password" placeholder="再次輸入新密碼確認" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
@@ -1698,6 +1698,11 @@ function doPost(e) {
       </div>
       <div class="space-y-2">
         <div class="relative"><input type="password" id="lockPasswordInput" autocomplete="current-password" placeholder="輸入密碼" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-9 text-sm text-center focus:outline-none focus:border-indigo-600" /><span aria-hidden="true" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm opacity-70 pointer-events-none">🐾</span></div>
+        <div id="lockSetupNewWrap" class="hidden space-y-2">
+          <p class="text-xs text-slateSub text-center">綁定成功。請另外設定這台裝置的<b>鎖定密碼</b>，必須與剛才的綁定密碼不同，之後開啟 planner 用這組。</p>
+          <input type="password" id="lockSetupNewInput" autocomplete="new-password" placeholder="設定鎖定密碼（至少 4 個字元，與綁定密碼不同）" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center focus:outline-none focus:border-indigo-600" />
+          <input type="password" id="lockSetupConfirmInput" autocomplete="new-password" placeholder="再次輸入鎖定密碼確認" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center focus:outline-none focus:border-indigo-600" />
+        </div>
         <p id="lockCapsHint" class="hidden">⚠️ Caps Lock 已開啟</p>
         <p id="lockErrorText" class="hidden text-xs text-rose-600 font-semibold text-center"></p>
         <button type="button" id="lockUnlockBtn" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer transition">解鎖</button>
@@ -2263,7 +2268,8 @@ function doPost(e) {
         const pw = document.getElementById('defaultBindingPwInput').value;
         const confirmPw = document.getElementById('defaultBindingPwConfirmInput').value;
         if (pw.length < 8) { showToast('指定密碼至少需要 8 個字元'); return; }
-        if (pw !== confirmPw) { showToast('兩次輸入的指定密碼不一致'); return; }
+        if (pw !== confirmPw) { showToast('兩次輸入的綁定密碼不一致'); return; }
+        if (getLockRecord() && await verifyLockPassword(pw)) { showToast('綁定密碼不能與這台裝置的鎖定密碼相同，請換一組'); return; }
         try {
           const token = document.getElementById('gasTokenInput')?.value.trim() || gasToken || '';
           const blob = await encryptDefaultBinding(pw, url, token);
@@ -2300,10 +2306,40 @@ function doPost(e) {
       input?.addEventListener('keyup', checkCaps);
       input?.addEventListener('blur', () => capsHint?.classList.add('hidden'));
 
+      let pendingBinding = null; // {pw, data} 解密成功後待設定獨立鎖定密碼
       const tryUnlock = async () => {
         const now = Date.now();
         if (now < lockWaitUntil) {
           showErr(`嘗試次數過多，請等 ${Math.ceil((lockWaitUntil - now) / 1000)} 秒再試`);
+          return;
+        }
+        // 第二步：已解密，設定與綁定密碼不同的鎖定密碼
+        if (pendingBinding) {
+          const lockPw = document.getElementById('lockSetupNewInput').value;
+          const lockConfirm = document.getElementById('lockSetupConfirmInput').value;
+          if (lockPw.length < 4) { showErr('鎖定密碼至少需要 4 個字元'); shakeCard(); return; }
+          if (lockPw === pendingBinding.pw) { showErr('鎖定密碼不能與綁定密碼相同，請換一組'); shakeCard(); return; }
+          if (lockPw !== lockConfirm) { showErr('兩次輸入的鎖定密碼不一致'); shakeCard(); return; }
+          btn.disabled = true;
+          const data = pendingBinding.data;
+          localStorage.setItem(GAS_URL_KEY, data.u);
+          if (data.t) localStorage.setItem(GAS_TOKEN_KEY, String(data.t));
+          else localStorage.removeItem(GAS_TOKEN_KEY);
+          const salt = randomSalt();
+          const hash = await hashPassword(lockPw, salt);
+          localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash, separateFromBinding: true, updatedAt: new Date().toISOString() }));
+          pendingBinding = null;
+          btn.disabled = false;
+          lockFailCount = 0;
+          sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
+          document.documentElement.classList.remove('planner-locked', 'modal-open');
+          input.value = '';
+          document.getElementById('lockSetupNewInput').value = '';
+          document.getElementById('lockSetupConfirmInput').value = '';
+          err.classList.add('hidden');
+          window.scrollTo(0, 0);
+          bootPlanner();
+          requestAnimationFrame(() => window.scrollTo(0, 0));
           return;
         }
         const pw = input.value;
@@ -2311,17 +2347,22 @@ function doPost(e) {
         btn.disabled = true;
         let ok = false;
         if (isFirstUseDefaultBinding()) {
-          // 新裝置：指定密碼只在本機解密密文，成功才綁定 exec 並載入行程；
-          // 同一組密碼同時設為這台裝置的開啟密碼，之後開啟照常鎖定。
+          // 新裝置第一步：綁定密碼只在本機解密密文；解密成功不直接當鎖定密碼，
+          // 改顯示第二步，另設一組不同的鎖定密碼後才綁定 exec 並載入行程。
           try {
             const data = await decryptDefaultBinding(pw, defaultBindingBlob());
-            localStorage.setItem(GAS_URL_KEY, data.u);
-            if (data.t) localStorage.setItem(GAS_TOKEN_KEY, String(data.t));
-            else localStorage.removeItem(GAS_TOKEN_KEY);
-            const salt = randomSalt();
-            const hash = await hashPassword(pw, salt);
-            localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash, updatedAt: new Date().toISOString() }));
-            ok = true;
+            pendingBinding = { pw, data };
+            btn.disabled = false;
+            lockFailCount = 0;
+            err.classList.add('hidden');
+            input.closest('.relative')?.classList.add('hidden');
+            document.getElementById('lockSetupNewWrap')?.classList.remove('hidden');
+            document.getElementById('lockSkipDefaultBtn')?.classList.add('hidden');
+            const sub = document.getElementById('lockSubtitleText');
+            if (sub) sub.textContent = '綁定密碼正確。請設定這台裝置的鎖定密碼（與綁定密碼不同）';
+            btn.textContent = '設定鎖定密碼並載入行程';
+            document.getElementById('lockSetupNewInput')?.focus();
+            return;
           } catch (err) { ok = false; }
         } else {
           ok = await verifyLockPassword(pw);
@@ -2360,6 +2401,8 @@ function doPost(e) {
       };
       btn?.addEventListener('click', tryUnlock);
       input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+      document.getElementById('lockSetupNewInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+      document.getElementById('lockSetupConfirmInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
 
       document.getElementById('lockForgotBtn')?.addEventListener('click', () => {
         document.getElementById('lockForgotPanel')?.classList.toggle('hidden');
@@ -6259,9 +6302,9 @@ function doPost(e) {
         document.documentElement.classList.add('planner-locked');
         if (isFirstUseDefaultBinding()) {
           const sub = document.getElementById('lockSubtitleText');
-          if (sub) sub.textContent = '新裝置尚未載入行程。輸入指定密碼，解密後載入你的行程';
+          if (sub) sub.textContent = '新裝置尚未載入行程。先輸入綁定密碼解密，之後再另外設定鎖定密碼（兩組不同）';
           const unlockBtn = document.getElementById('lockUnlockBtn');
-          if (unlockBtn) unlockBtn.textContent = '解密並載入行程';
+          if (unlockBtn) unlockBtn.textContent = '用綁定密碼解密';
           document.getElementById('lockForgotBtn')?.classList.add('hidden');
           document.getElementById('lockSkipDefaultBtn')?.classList.remove('hidden');
         }
