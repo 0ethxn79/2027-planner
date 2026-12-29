@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.6.1</title>
+  <title>2027備考行事曆 v23.7</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -461,10 +461,19 @@
     }
   </style>
   <script>
+    // V23.7 新裝置預設綁定：這裡只能放「密碼加密後的密文」，切勿填明文 exec。
+    // 密文由已綁定裝置在雲端設定「新裝置預設綁定（加密）」輸入指定密碼產生；
+    // 密碼不離開裝置、不寫入程式。新裝置輸入指定密碼後才在瀏覽器內解密載入行程。
+    window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ = '';
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
     try {
-      if (localStorage.getItem('omni_planner_lock_v1') &&
-          sessionStorage.getItem('omni_planner_unlocked_v1') !== '1') {
+      var __firstUseDefaultBinding = !!window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ &&
+        !localStorage.getItem('omni_planner_gas_url_v2') &&
+        !localStorage.getItem('omni_planner_116_117_v8') &&
+        localStorage.getItem('omni_planner_skip_default_binding_v1') !== '1';
+      if (__firstUseDefaultBinding ||
+          (localStorage.getItem('omni_planner_lock_v1') &&
+           sessionStorage.getItem('omni_planner_unlocked_v1') !== '1')) {
         document.documentElement.classList.add('planner-locked');
       }
     } catch (e) { /* 儲存不可用時不鎖定，避免把使用者擋在門外 */ }
@@ -482,7 +491,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.6.1</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -1346,6 +1355,18 @@
           <div id="bindQrWrap" class="hidden justify-center py-1"><canvas id="bindQrCanvas" width="180" height="180" class="rounded-lg border border-slate-200 bg-white"></canvas></div>
           <p id="bindQrHint" class="hidden text-[11px] text-slateSub">用新裝置掃描 QR 或開啟連結即可綁定。</p>
         </div>
+        <div class="border-t border-slate-200/80 pt-3 space-y-2">
+          <div class="font-bold text-slate-800">🔐 新裝置預設綁定（加密）V23.7</div>
+          <p id="defaultBindingStatusText" class="text-[11px] leading-relaxed"></p>
+          <p class="text-[11px] leading-relaxed">在這台已綁定裝置輸入你指定的密碼，產生加密密文後把<b>密文</b>傳給 Doran 寫入程式；之後新電腦開啟 planner 會自動帶入，輸入指定密碼才解密載入你的行程。<span class="text-rose-600 font-semibold">密碼不要傳給任何人（包含 Doran）；密文不是密碼、裡面沒有明文 exec。</span>密碼至少 8 個字元，忘記就無法解密（可改用上方綁定連結）。</p>
+          <input type="password" id="defaultBindingPwInput" autocomplete="new-password" placeholder="指定密碼（至少 8 個字元）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
+          <input type="password" id="defaultBindingPwConfirmInput" autocomplete="new-password" placeholder="再次輸入指定密碼確認" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="genDefaultBindingBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">產生加密密文</button>
+            <button type="button" id="copyDefaultBindingBtn" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer">複製密文</button>
+          </div>
+          <textarea id="defaultBindingOutput" readonly rows="3" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2 text-[11px] bg-white break-all" placeholder="加密密文會出現在這裡"></textarea>
+        </div>
         <div class="border-t border-slate-200/80 pt-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="font-bold text-slate-800">📲 安裝到主畫面（離線可用）</div>
@@ -1675,7 +1696,7 @@ function doPost(e) {
           </svg>
         </div>
         <h2 class="text-base sm:text-lg font-extrabold text-ink">2027備考行事曆</h2>
-        <p class="text-xs text-slateSub">此裝置已設定開啟密碼，請輸入密碼解鎖</p>
+        <p id="lockSubtitleText" class="text-xs text-slateSub">此裝置已設定開啟密碼，請輸入密碼解鎖</p>
       </div>
       <div class="space-y-2">
         <div class="relative"><input type="password" id="lockPasswordInput" autocomplete="current-password" placeholder="輸入密碼" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-9 text-sm text-center focus:outline-none focus:border-indigo-600" /><span aria-hidden="true" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm opacity-70 pointer-events-none">🐾</span></div>
@@ -1685,6 +1706,7 @@ function doPost(e) {
       </div>
       <p id="lockHintLine">慢慢來，今天也穩穩前進 🐾</p>
       <div class="text-center">
+        <button type="button" id="lockSkipDefaultBtn" class="hidden shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/80 hover:bg-slate-100 text-slate-600 hover:text-slate-800 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer">先用空白行程（不載入）</button>
         <button type="button" id="lockForgotBtn" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/80 hover:bg-slate-100 text-slate-600 hover:text-slate-800 border border-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer">忘記密碼？</button>
       </div>
       <div id="lockForgotPanel" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2 text-xs text-amber-900 leading-relaxed">
@@ -1717,6 +1739,7 @@ function doPost(e) {
     const NOTIFY_SENT_KEY = 'omni_planner_notify_sent_v1';
     const LOCK_KEY = 'omni_planner_lock_v1';
     const UNLOCK_SESSION_KEY = 'omni_planner_unlocked_v1';
+    const SKIP_DEFAULT_BINDING_KEY = 'omni_planner_skip_default_binding_v1';
 
     // V23.4 Cream Minimal 分類色（左色條／圓點）：既有 theme 值不變，舊資料自動映射新色彩
     // slate=工作 / indigo・violet=學習 / emerald=運動 / sky=旅遊 / rose=重要事件 / amber=個人生活
@@ -2173,6 +2196,96 @@ function doPost(e) {
 
     let lockFailCount = 0;
     let lockWaitUntil = 0;
+    // ---- V23.7 新裝置預設綁定（exec 以指定密碼 AES-GCM 加密，程式內只有密文）----
+    function defaultBindingBlob() {
+      return String(window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ || '').trim();
+    }
+    function isFirstUseDefaultBinding() {
+      try {
+        return !!defaultBindingBlob() &&
+          !localStorage.getItem(GAS_URL_KEY) &&
+          !localStorage.getItem(STORAGE_KEY) &&
+          localStorage.getItem(SKIP_DEFAULT_BINDING_KEY) !== '1';
+      } catch (e) { return false; }
+    }
+    function bytesToB64(bytes) {
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function deriveBindingKey(password, salt, iterations) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function encryptDefaultBinding(password, url, token) {
+      if (!(window.crypto && crypto.subtle)) throw new Error('此瀏覽器不支援 WebCrypto，無法加密');
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 310000;
+      const key = await deriveBindingKey(password, salt, iterations);
+      const plain = new TextEncoder().encode(JSON.stringify({ u: url, t: token || '' }));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+      const payload = { v: 1, kdf: 'PBKDF2-SHA256', iter: iterations, salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct) };
+      return 'PLANNER-BINDING-V1.' + bytesToB64(new TextEncoder().encode(JSON.stringify(payload)));
+    }
+    async function decryptDefaultBinding(password, blob) {
+      if (!(window.crypto && crypto.subtle)) throw new Error('此瀏覽器不支援 WebCrypto，無法解密');
+      const raw = String(blob || '').trim().replace(/^PLANNER-BINDING-V1\./, '');
+      const payload = JSON.parse(new TextDecoder().decode(b64ToBytes(raw)));
+      if (!payload || payload.v !== 1 || !payload.salt || !payload.iv || !payload.ct) throw new Error('密文格式不正確');
+      const key = await deriveBindingKey(password, b64ToBytes(payload.salt), Number(payload.iter) || 310000);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(payload.iv) }, key, b64ToBytes(payload.ct));
+      const data = JSON.parse(new TextDecoder().decode(plain));
+      if (!data || typeof data.u !== 'string' || !data.u.startsWith('https://script.google.com/')) throw new Error('密文內容不正確');
+      return data;
+    }
+    function updateDefaultBindingStatus() {
+      const el = document.getElementById('defaultBindingStatusText');
+      if (!el) return;
+      el.textContent = defaultBindingBlob()
+        ? '✅ 程式已內建加密預設綁定：新裝置輸入指定密碼即可載入行程。重新產生密文會換一組密碼，需再請 Doran 更新程式。'
+        : '⚠️ 程式尚未內建密文：先在這裡產生密文並傳給 Doran 寫入，之後新裝置才會自動帶入。';
+    }
+    let defaultBindingEventsBound = false;
+    function setupDefaultBindingGenerator() {
+      updateDefaultBindingStatus();
+      if (defaultBindingEventsBound) return;
+      defaultBindingEventsBound = true;
+      document.getElementById('genDefaultBindingBtn')?.addEventListener('click', async () => {
+        const url = document.getElementById('gasUrlInput')?.value.trim() || gasWebAppUrl;
+        if (!url) { showToast('請先綁定雲端（填入 exec 網址）再產生密文'); return; }
+        const pw = document.getElementById('defaultBindingPwInput').value;
+        const confirmPw = document.getElementById('defaultBindingPwConfirmInput').value;
+        if (pw.length < 8) { showToast('指定密碼至少需要 8 個字元'); return; }
+        if (pw !== confirmPw) { showToast('兩次輸入的指定密碼不一致'); return; }
+        try {
+          const token = document.getElementById('gasTokenInput')?.value.trim() || gasToken || '';
+          const blob = await encryptDefaultBinding(pw, url, token);
+          const out = document.getElementById('defaultBindingOutput');
+          out.value = blob;
+          out.classList.remove('hidden');
+          document.getElementById('copyDefaultBindingBtn')?.classList.remove('hidden');
+          document.getElementById('defaultBindingPwInput').value = '';
+          document.getElementById('defaultBindingPwConfirmInput').value = '';
+          showToast('密文已產生，複製後傳給 Doran 寫入程式；密碼不要外傳');
+        } catch (err) {
+          showToast('產生密文失敗：' + (err && err.message ? err.message : '未知錯誤'));
+        }
+      });
+      document.getElementById('copyDefaultBindingBtn')?.addEventListener('click', () => {
+        const out = document.getElementById('defaultBindingOutput');
+        if (out && out.value) navigator.clipboard?.writeText(out.value).then(() => showToast('已複製密文'));
+      });
+    }
+
     let lockScreenEventsBound = false;
 
     function setupLockScreenEvents() {
@@ -2198,7 +2311,23 @@ function doPost(e) {
         const pw = input.value;
         if (!pw) { showErr('請輸入密碼'); shakeCard(); return; }
         btn.disabled = true;
-        const ok = await verifyLockPassword(pw);
+        let ok = false;
+        if (isFirstUseDefaultBinding()) {
+          // 新裝置：指定密碼只在本機解密密文，成功才綁定 exec 並載入行程；
+          // 同一組密碼同時設為這台裝置的開啟密碼，之後開啟照常鎖定。
+          try {
+            const data = await decryptDefaultBinding(pw, defaultBindingBlob());
+            localStorage.setItem(GAS_URL_KEY, data.u);
+            if (data.t) localStorage.setItem(GAS_TOKEN_KEY, String(data.t));
+            else localStorage.removeItem(GAS_TOKEN_KEY);
+            const salt = randomSalt();
+            const hash = await hashPassword(pw, salt);
+            localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash, updatedAt: new Date().toISOString() }));
+            ok = true;
+          } catch (err) { ok = false; }
+        } else {
+          ok = await verifyLockPassword(pw);
+        }
         btn.disabled = false;
         if (ok) {
           lockFailCount = 0;
@@ -2237,6 +2366,11 @@ function doPost(e) {
       document.getElementById('lockForgotBtn')?.addEventListener('click', () => {
         document.getElementById('lockForgotPanel')?.classList.toggle('hidden');
       });
+      document.getElementById('lockSkipDefaultBtn')?.addEventListener('click', () => {
+        localStorage.setItem(SKIP_DEFAULT_BINDING_KEY, '1');
+        document.documentElement.classList.remove('planner-locked', 'modal-open');
+        bootPlanner();
+      });
       document.getElementById('lockClearLocalBtn')?.addEventListener('click', () => {
         if (!window.confirm('確定清除這台裝置的密碼與本機資料嗎？\n\n・雲端行程不受影響，之後重新綁定即可拉回\n・這台裝置尚未同步的本機修改會遺失\n・雲端綁定（exec 網址與 Token）也會一併清除')) return;
         if (!window.confirm('再次確認：真的要清除嗎？此動作無法復原。')) return;
@@ -2244,6 +2378,7 @@ function doPost(e) {
          GAS_URL_KEY, GAS_TOKEN_KEY, NOTIFY_KEY, NOTIFY_SENT_KEY,
          'omni_planner_116_117_v4', 'omni_planner_116_117_v3', 'omni_planner_116_117_v2'
         ].forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem(SKIP_DEFAULT_BINDING_KEY);
         sessionStorage.removeItem(UNLOCK_SESSION_KEY);
         location.reload();
       });
@@ -5522,6 +5657,7 @@ function doPost(e) {
       const openCloudModal = () => {
         updateNotifyUi();
         updateLockUi();
+        updateDefaultBindingStatus();
         document.getElementById('gasUrlInput').value = gasWebAppUrl || '';
         const tokenInput = document.getElementById('gasTokenInput');
         if (tokenInput) tokenInput.value = gasToken || '';
@@ -5541,6 +5677,7 @@ function doPost(e) {
 
       setupLockSettingsEvents();
       setupLockScreenEvents();
+      setupDefaultBindingGenerator();
 
       document.getElementById('syncNowBtn')?.addEventListener('click', () => pullFromCloud(true));
 
@@ -6095,9 +6232,17 @@ function doPost(e) {
     })();
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (isPlannerLocked()) {
-        // 鎖定狀態：只顯示鎖定畫面，不載入行程、不拉取雲端
+      if (isPlannerLocked() || isFirstUseDefaultBinding()) {
+        // 鎖定／新裝置首次啟用：只顯示鎖定畫面，不載入行程、不拉取雲端
         document.documentElement.classList.add('planner-locked');
+        if (isFirstUseDefaultBinding()) {
+          const sub = document.getElementById('lockSubtitleText');
+          if (sub) sub.textContent = '新裝置尚未載入行程。輸入指定密碼，解密後載入你的行程';
+          const unlockBtn = document.getElementById('lockUnlockBtn');
+          if (unlockBtn) unlockBtn.textContent = '解密並載入行程';
+          document.getElementById('lockForgotBtn')?.classList.add('hidden');
+          document.getElementById('lockSkipDefaultBtn')?.classList.remove('hidden');
+        }
         setupLockScreenEvents();
         document.getElementById('lockPasswordInput')?.focus();
         return;
