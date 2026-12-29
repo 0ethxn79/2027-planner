@@ -464,7 +464,7 @@
     // V23.7 新裝置預設綁定：這裡只能放「密碼加密後的密文」，切勿填明文 exec。
     // 密文由已綁定裝置在雲端設定「新裝置預設綁定（加密）」輸入指定密碼產生；
     // 密碼不離開裝置、不寫入程式。新裝置輸入指定密碼後才在瀏覽器內解密載入行程。
-    window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ = '';
+    window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ = 'PLANNER-BINDING-V1.eyJ2IjoxLCJrZGYiOiJQQktERjItU0hBMjU2IiwiaXRlciI6MzEwMDAwLCJzYWx0IjoiZEpaTEp2NlNzejhUNXNDM2t0WDhqZz09IiwiaXYiOiJnVUVyeGpwS3lDMzJNMHBWIiwiY3QiOiJHZzRnQkpaVHpQdUNjU1dYL1pUTzJKRjhkSVB3VzZIK2FjVUIyNnNMNitMdXcyRWhNaURWckZrcHFmc0lpYjhPMGVWSmxOdzdRUTA0bXRvM0xOTFJ0cWVtaWcxdGVTZXlKZlc1SXRrd2J0YjBRWENnVUtjbXp3YWhXWEhGS3lWdmliVFdjUGNhMVhrNjIyNk1TU1hyUzd3WlNsYVZtRmxwYjRWT1Qxc0xaVkZVWDhnb2NFNnJJZ2xLQ1U4TXE3REFYQT09In0=';
     // 密碼鎖早期判斷：在內容渲染前決定是否鎖定，避免行程內容閃現
     try {
       var __firstUseDefaultBinding = !!window.__PLANNER_DEFAULT_BINDING_ENCRYPTED__ &&
