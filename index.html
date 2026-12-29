@@ -502,7 +502,7 @@
           ＋ 新增行程
         </button>
 
-        <button type="button" id="lockNowBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">立即鎖定</button>
+        <button type="button" id="lockNowBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0" title="立即鎖定（尚未設定開啟密碼時，點擊先設定密碼）">立即鎖定</button>
 
         <!-- 右上角小齒輪設定選單 -->
         <div class="relative" id="gearMenuWrapper">
@@ -521,7 +521,7 @@
               <span>🎨 自定義行事曆配色</span>
               <span id="gearThemeDot" class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: var(--app-primary);"></span>
             </button>
-            <button type="button" id="lockNowGearBtn" class="hidden w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 items-center transition cursor-pointer">🔒 立即鎖定</button>
+            <button type="button" id="lockNowGearBtn" class="w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 items-center transition cursor-pointer">🔒 立即鎖定</button>
             <button type="button" id="toggleLayoutModeBtn" class="w-full px-3.5 py-2.5 text-left font-semibold text-slate-700 hover:bg-slate-50 flex items-center transition cursor-pointer">🖥️ 自動(展開版)</button>
             <div class="my-1 border-t border-slate-100"></div>
             <div class="px-3 py-1 text-[11px] font-bold text-slate-400">
@@ -2254,8 +2254,9 @@ function doPost(e) {
         : '尚未設定。設定後，開啟 planner 需先輸入密碼才能使用。';
       document.getElementById('lockCurrentInput')?.classList.toggle('hidden', !has);
       document.getElementById('lockRemoveBtn')?.classList.toggle('hidden', !has);
-      document.getElementById('lockNowBtn')?.classList.toggle('hidden', !has);
-      document.getElementById('lockNowGearBtn')?.classList.toggle('hidden', !has);
+      // 鎖定按鈕強制顯示：不管這台裝置有沒有設定開啟密碼都出現
+      document.getElementById('lockNowBtn')?.classList.remove('hidden');
+      document.getElementById('lockNowGearBtn')?.classList.remove('hidden');
       const setBtn = document.getElementById('lockSetBtn');
       if (setBtn) setBtn.textContent = has ? '變更密碼' : '設定開啟密碼';
     }
@@ -2298,8 +2299,20 @@ function doPost(e) {
         showToast('開啟密碼已移除');
       });
       const lockNow = () => {
-        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
-        location.reload();
+        if (getLockRecord()) {
+          sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+          location.reload();
+          return;
+        }
+        // 還沒設定密碼：按鈕照樣出現，點擊先打開設定視窗設定開啟密碼
+        document.getElementById('gearDropdownMenu')?.classList.add('hidden');
+        document.getElementById('cloudStatusBadge')?.click();
+        showToast('這台裝置還沒設定開啟密碼，先設定後就能立即鎖定');
+        setTimeout(() => {
+          const input = document.getElementById('lockNewInput');
+          input?.scrollIntoView({ block: 'center' });
+          input?.focus();
+        }, 80);
       };
       document.getElementById('lockNowBtn')?.addEventListener('click', lockNow);
       document.getElementById('lockNowGearBtn')?.addEventListener('click', lockNow);
