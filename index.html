@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.7.2</title>
+  <title>2027備考行事曆 v23.7.3</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -489,7 +489,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.2</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.3</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -1356,6 +1356,10 @@
         <div class="border-t border-slate-200/80 pt-3 space-y-2">
           <div class="font-bold text-slate-800">🔐 新裝置預設綁定（加密）V23.7</div>
           <p id="defaultBindingStatusText" class="text-[11px] leading-relaxed"></p>
+          <div id="returnToBindingWrap" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-3 space-y-2">
+            <p class="text-[11px] leading-relaxed text-indigo-900">你現在是<b>空白行程模式</b>（未載入雲端）。要看原本的行程，按下面返回綁定密碼畫面，輸入綁定密碼即可帶入 exec 並載入雲端行程。</p>
+            <button type="button" id="returnToBindingBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer">返回輸入綁定密碼，載入我的雲端行程</button>
+          </div>
           <p class="text-[11px] leading-relaxed">在這台已綁定裝置輸入你指定的密碼，產生加密密文後把<b>密文</b>傳給 Doran 寫入程式；之後新電腦開啟 planner 會自動帶入，先輸入這組<b>綁定密碼</b>解密，再另外設定一組不同的<b>鎖定密碼</b>（兩組不要一樣，系統會擋下相同者）。<span class="text-rose-600 font-semibold">密碼不要傳給任何人（包含 Doran）；密文不是密碼、裡面沒有明文 exec。</span>密碼至少 8 個字元，忘記就無法解密（可改用上方綁定連結）。</p>
           <input type="password" id="defaultBindingPwInput" autocomplete="new-password" placeholder="綁定密碼（至少 8 個字元，與鎖定密碼不同）" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
           <input type="password" id="defaultBindingPwConfirmInput" autocomplete="new-password" placeholder="再次輸入綁定密碼確認" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-indigo-600" />
@@ -2281,6 +2285,10 @@ function doPost(e) {
       el.textContent = defaultBindingBlob()
         ? '✅ 程式已內建加密預設綁定：新裝置輸入指定密碼即可載入行程。重新產生密文會換一組密碼，需再請 Doran 更新程式。'
         : '⚠️ 程式尚未內建密文：先在這裡產生密文並傳給 Doran 寫入，之後新裝置才會自動帶入。';
+      // V23.7.3：空白模式要有路返回綁定密碼畫面，不必清瀏覽器資料
+      const inBlankMode = !!defaultBindingBlob() && !gasWebAppUrl &&
+        localStorage.getItem(SKIP_DEFAULT_BINDING_KEY) === '1';
+      document.getElementById('returnToBindingWrap')?.classList.toggle('hidden', !inBlankMode);
     }
     let defaultBindingEventsBound = false;
     function setupDefaultBindingGenerator() {
@@ -2312,6 +2320,16 @@ function doPost(e) {
       document.getElementById('copyDefaultBindingBtn')?.addEventListener('click', () => {
         const out = document.getElementById('defaultBindingOutput');
         if (out && out.value) navigator.clipboard?.writeText(out.value).then(() => showToast('已複製密文'));
+      });
+      document.getElementById('returnToBindingBtn')?.addEventListener('click', () => {
+        if (!window.confirm('返回綁定密碼畫面？\n\n・這台裝置空白模式的本機資料會清除\n・雲端行程不受影響，輸入綁定密碼後會載入\n・若空白模式有自己新增的行程，請先取消並匯出 JSON 備份')) return;
+        try { snapshotLocalNow(buildSyncPayload(), true); } catch (e) { /* 快照失敗不擋返回 */ }
+        [STORAGE_KEY, CLOUD_BASE_KEY, CONFLICT_KEY,
+         'omni_planner_116_117_v4', 'omni_planner_116_117_v3', 'omni_planner_116_117_v2'
+        ].forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem(SKIP_DEFAULT_BINDING_KEY);
+        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        location.reload();
       });
     }
 
