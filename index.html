@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.7.1</title>
+  <title>2027備考行事曆 v23.7.2</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -489,7 +489,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.1</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.2</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -2052,6 +2052,10 @@ function doPost(e) {
 
     function loadAppState() {
       gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
+      // V23.7.2：選「先用空白行程（不載入）」且未綁雲端時，必須是真的 0 行程，
+      // 不可再載入內建預設行程／里程碑／書單／旅遊待辦。輸入綁定密碼帶入 exec 的路徑不變。
+      const blankMode = !gasWebAppUrl &&
+        localStorage.getItem(SKIP_DEFAULT_BINDING_KEY) === '1';
       gasToken = localStorage.getItem(GAS_TOKEN_KEY) || '';
       appState.cloudVersionAt = localStorage.getItem(CLOUD_BASE_KEY) || '';
       try {
@@ -2102,6 +2106,20 @@ function doPost(e) {
             if (parsed.themeConfig && typeof parsed.themeConfig === 'object') {
               appState.themeConfig = { ...DEFAULT_THEME_CONFIG, ...parsed.themeConfig };
             }
+            if (blankMode) {
+              // 舊版空白模式曾把內建預設行程存進本機：若整包都是 init- 預設行程，
+              // 清成 0 行程；使用者自己新增過的行程（非 init-）一律保留。
+              if (appState.events.length > 0 &&
+                  appState.events.every(e => String(e.id || '').startsWith('init-'))) {
+                appState.events = [];
+              }
+              const isDefaultSet = (arr, defaults, key) =>
+                Array.isArray(arr) && arr.length === defaults.length &&
+                arr.every((x, i) => x && defaults[i] && x[key] === defaults[i][key]);
+              if (isDefaultSet(appState.milestones, DEFAULT_MILESTONES, 'title')) appState.milestones = [];
+              if (isDefaultSet(appState.books, DEFAULT_BOOKS, 'id')) appState.books = [];
+              if (isDefaultSet(appState.travelTodos, DEFAULT_TRAVEL_TODOS, 'id')) appState.travelTodos = [];
+            }
             appState.updatedAt = parsed.updatedAt || '';
             appState.lastCloudSyncAt = parsed.lastCloudSyncAt || '';
             if (parsed.cloudVersionAt) appState.cloudVersionAt = parsed.cloudVersionAt;
@@ -2114,10 +2132,17 @@ function doPost(e) {
       appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_LIST));
       appState.singleTemplates = JSON.parse(JSON.stringify(DEFAULT_SINGLE_TEMPLATES));
       appState.dayModes = JSON.parse(JSON.stringify(DEFAULT_DAY_MODES));
-      appState.events = buildDefaultEvents();
-      appState.milestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
-      appState.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
-      appState.travelTodos = JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+      appState.events = blankMode ? [] : buildDefaultEvents();
+      appState.milestones = blankMode ? [] : JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
+      appState.books = blankMode ? [] : JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      appState.travelTodos = blankMode ? [] : JSON.parse(JSON.stringify(DEFAULT_TRAVEL_TODOS));
+      if (blankMode) {
+        appState.travelChecklists = {};
+        appState.todos = [];
+        appState.records = [];
+        appState.habits = [];
+        appState.goals = [];
+      }
       appState.themeConfig = { ...DEFAULT_THEME_CONFIG };
     }
 
