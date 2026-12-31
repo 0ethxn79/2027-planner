@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.7.4</title>
+  <title>2027備考行事曆 v23.7.3</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,20 +32,24 @@
     };
   </script>
   <style>
-    /* V23.7.1 修正：一開啟不用滾動就看到整月。格高由 JS 依日曆實際
-       頂部位置與視窗高度動態計算（fitCalendarToViewport），此處只給
-       尚未計算前的後備高度，並裁切溢出避免把格子撐高。 */
+    /* 格子大小照 V23.5.9（Cheng 2026-12-31 指定，版號維持 23.7.3）：
+       固定最小高度，不再用 JS 把整月壓進視窗而縮小格子。 */
     .cal-cell {
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    #calendarGrid {
-      grid-auto-rows: 78px;
+      min-height: 78px;
     }
     @media (min-width: 768px) {
-      #calendarGrid {
-        grid-auto-rows: calc((100dvh - 230px) / 6);
+      .cal-cell {
+        min-height: 100px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .cal-cell {
+        min-height: min(196px, max(132px, calc((100vh - 380px) / 6)));
+      }
+    }
+    @media (min-width: 1536px) {
+      .cal-cell {
+        min-height: min(220px, max(152px, calc((100vh - 380px) / 6)));
       }
     }
     /* v21 桌面版雙欄比例：月曆 72% + 右側日面板 28%（紅線位置；手機版不變）。
@@ -489,7 +493,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.4</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.3</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -3709,20 +3713,6 @@ function doPost(e) {
     const NATIONAL_HOLIDAYS_2027 = {"2027-01-01": "元旦", "2027-02-04": "小年夜", "2027-02-05": "除夕", "2027-02-06": "春節初一", "2027-02-07": "春節初二", "2027-02-08": "春節初三", "2027-02-09": "春節補假", "2027-02-10": "春節補假", "2027-02-28": "和平紀念日", "2027-03-01": "和平紀念日補假", "2027-04-04": "兒童節", "2027-04-05": "清明節", "2027-04-06": "兒童節補假", "2027-04-30": "勞動節補假", "2027-05-01": "勞動節", "2027-06-09": "端午節", "2027-09-15": "中秋節", "2027-09-28": "教師節", "2027-10-10": "國慶日", "2027-10-11": "國慶日補假", "2027-10-25": "台灣光復節", "2027-12-24": "行憲紀念日補假", "2027-12-25": "行憲紀念日", "2027-12-31": "2028元旦補假"};
     const isNationalHolidayEvent = (e) => /^國定假日[：:]/.test(e.title || '');
 
-    // V23.7.1：一開啟不用滾動看到整月——依日曆格線在頁面中的實際
-    // 頂部位置，算出每列可用的高度（扣掉視窗底部留白），整月列數
-    // 平均分配；視窗太矮時保留最低可讀高度（此時才需要滾動）。
-    function calendarFitCellHeight(rows) {
-      const grid = document.getElementById('calendarGrid');
-      if (!grid || !rows) return null;
-      // V23.7.4：用格線在視窗中的位置計算，不可加 scrollY——
-      // 頁面捲動後切換月份會把可用高度扣掉捲動量，列高被壓扁、行程標籤擠成白條。
-      const top = Math.max(0, grid.getBoundingClientRect().top);
-      const available = window.innerHeight - top - 10;
-      if (available <= 0) return null;
-      return Math.max(56, Math.min(190, Math.floor(available / rows)));
-    }
-
     function renderCalendar() {
       const year = appState.currentYear;
       const month = appState.currentMonth;
@@ -3746,15 +3736,7 @@ function doPost(e) {
 
       const isMobileViewport = window.innerWidth < 768;
       const totalGridCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
-      const gridRows = totalGridCells / 7;
-      const fitCellHeight = calendarFitCellHeight(gridRows);
-      // 格高變矮時少顯示幾筆，避免行程標籤被裁切（其餘以 +N 項表示）
-      let maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
-      if (!isMobileViewport && fitCellHeight) {
-        if (fitCellHeight < 86) maxVisible = Math.min(maxVisible, 1);
-        else if (fitCellHeight < 112) maxVisible = Math.min(maxVisible, 2);
-        else if (fitCellHeight < 138) maxVisible = Math.min(maxVisible, 3);
-      }
+      const maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
 
       let cellsHtml = '';
 
@@ -3781,7 +3763,7 @@ function doPost(e) {
           const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
           const isBg = isBackgroundEvent(ev);
           return `
-            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event shrink-0 px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[11px] sm:text-xs lg:text-[13px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
+            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[11px] sm:text-xs lg:text-[13px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -3821,7 +3803,7 @@ function doPost(e) {
               ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-xs sm:text-[13px] lg:text-sm font-bold text-rose-400 truncate min-w-0 leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
-            <div class="space-y-[2px] overflow-hidden flex-none">
+            <div class="space-y-[2px] overflow-hidden">
               ${visibleBadges}
               ${moreCount > 0 ? `
                 <div class="text-[11px] sm:text-xs lg:text-[13px] font-bold text-slate-500 pl-0.5 leading-tight">
@@ -3833,9 +3815,7 @@ function doPost(e) {
         `;
       }
 
-      const calendarGridEl = document.getElementById('calendarGrid');
-      calendarGridEl.innerHTML = cellsHtml;
-      if (fitCellHeight) calendarGridEl.style.gridAutoRows = `${fitCellHeight}px`;
+      document.getElementById('calendarGrid').innerHTML = cellsHtml;
     }
 
     function renderWeekStrip() {
