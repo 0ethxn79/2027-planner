@@ -3121,6 +3121,7 @@ function doPost(e) {
     // 背景事件（休假／全天／多日／手動標記）：只是當日狀態，不參與時間衝突判斷
     function isBackgroundEvent(ev) {
       if (!ev) return false;
+      if (/休假|全天|背景/.test(ev.title || '')) return true; // 休假日是背景標記，永遠不算衝突（舊資料 isBackground=false 也一樣）
       if (typeof ev.isBackground === 'boolean') return ev.isBackground; // 手動設定優先，自動判定只用於舊資料
       if (ev.endDate && ev.endDate > ev.date) return true; // 多日區間
       if (!ev.start || !ev.end) return true; // 全天（無起訖時間）
