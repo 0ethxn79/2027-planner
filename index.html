@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027備考行事曆 v23.7.3</title>
+  <title>2027備考行事曆 v23.7.4</title>
   <meta name="theme-color" content="#F8FAFC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -489,7 +489,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold text-ink truncate tracking-tight">2027備考行事曆</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.3</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold shrink-0">v23.7.4</span>
           </div>
           <p id="syncTimeMiniText" class="text-[11px] text-slateSub truncate">本機儲存 --:--:--</p>
         </div>
@@ -3715,7 +3715,9 @@ function doPost(e) {
     function calendarFitCellHeight(rows) {
       const grid = document.getElementById('calendarGrid');
       if (!grid || !rows) return null;
-      const top = grid.getBoundingClientRect().top + window.scrollY;
+      // V23.7.4：用格線在視窗中的位置計算，不可加 scrollY——
+      // 頁面捲動後切換月份會把可用高度扣掉捲動量，列高被壓扁、行程標籤擠成白條。
+      const top = Math.max(0, grid.getBoundingClientRect().top);
       const available = window.innerHeight - top - 10;
       if (available <= 0) return null;
       return Math.max(56, Math.min(190, Math.floor(available / rows)));
@@ -3749,8 +3751,9 @@ function doPost(e) {
       // 格高變矮時少顯示幾筆，避免行程標籤被裁切（其餘以 +N 項表示）
       let maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
       if (!isMobileViewport && fitCellHeight) {
-        if (fitCellHeight < 112) maxVisible = Math.min(maxVisible, 2);
-        else if (fitCellHeight < 142) maxVisible = Math.min(maxVisible, 3);
+        if (fitCellHeight < 86) maxVisible = Math.min(maxVisible, 1);
+        else if (fitCellHeight < 112) maxVisible = Math.min(maxVisible, 2);
+        else if (fitCellHeight < 138) maxVisible = Math.min(maxVisible, 3);
       }
 
       let cellsHtml = '';
@@ -3778,7 +3781,7 @@ function doPost(e) {
           const cleanTitle = ev.title.replace(/^[^\w\u4e00-\u9fff《【]+\s*/, '');
           const isBg = isBackgroundEvent(ev);
           return `
-            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[11px] sm:text-xs lg:text-[13px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
+            <div draggable="true" data-v23drag="${ev.id}" title="拖曳移動日期" ${morandiStyleAttr(cat, ev.customColor)} class="morandi-event shrink-0 px-1.5 lg:px-2 py-[2px] lg:py-[3px] rounded-md text-[11px] sm:text-xs lg:text-[13px] leading-tight truncate ${ev.completed ? 'opacity-45 line-through' : ''}">
               ${esc(cleanTitle || ev.title)}
             </div>
           `;
@@ -3818,7 +3821,7 @@ function doPost(e) {
               ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-xs sm:text-[13px] lg:text-sm font-bold text-rose-400 truncate min-w-0 leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
-            <div class="space-y-[2px] overflow-hidden">
+            <div class="space-y-[2px] overflow-hidden flex-none">
               ${visibleBadges}
               ${moreCount > 0 ? `
                 <div class="text-[11px] sm:text-xs lg:text-[13px] font-bold text-slate-500 pl-0.5 leading-tight">
