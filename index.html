@@ -860,7 +860,7 @@
           </div>
           <div>
             <label for="batchTitleInput" class="block text-[11px] font-semibold text-slate-600 mb-1">行程標題</label>
-            <input type="text" id="batchTitleInput" required placeholder="例如：早晚全班（10:30-21:30）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            <input type="text" id="batchTitleInput" required placeholder="例如：早晚全班（11:00-21:30）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
           </div>
         </div>
 
@@ -993,7 +993,7 @@
           </div>
           <div>
             <label for="dayModeHintInput" class="block text-[11px] font-semibold text-slate-600 mb-1">簡短提示</label>
-            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 10:30 / 21:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
+            <input type="text" id="dayModeHintInput" placeholder="例如：09:30 / 11:00 / 21:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-slate-800" />
           </div>
         </div>
 
@@ -1771,7 +1771,7 @@ function doPost(e) {
     ];
 
     const DEFAULT_SINGLE_TEMPLATES = [
-      { key: 'work', label: '💼 上班 10:30-21:30', cat: 'work', title: '早晚全班（10:30-21:30）', start: '10:30', end: '21:30', spanDays: 1, note: '排班工作日' },
+      { key: 'work', label: '💼 上班 11:00-21:30', cat: 'work', title: '早晚全班（11:00-21:30）', start: '11:00', end: '21:30', spanDays: 1, note: '排班工作日' },
       { key: 'off', label: '🛋️ 排班休假日', cat: 'work', title: '排班休假日', start: '09:00', end: '18:00', spanDays: 1, isBackground: true, note: '休假日可安排跆拳道與 2 小時讀書塊' },
       { key: 'gym', label: '🏋️ 健身 21:45-22:45', cat: 'sport', title: '下班健身訓練（60m）', start: '21:45', end: '22:45', spanDays: 1, note: '重訓 1 小時' },
       { key: 'tkd', label: '🥋 跆拳道（記得約教練）', cat: 'sport', title: '🥋 跆拳道課（60m）', start: '10:00', end: '11:00', spanDays: 1, note: '記得提前與教練確認上課時段' },
@@ -1784,10 +1784,10 @@ function doPost(e) {
       {
         id: 'work_gym',
         label: '💼🏋️ 早晚全班＋健身日',
-        hint: '09:30 / 10:30 / 21:45 / 23:15',
+        hint: '09:30 / 11:00 / 21:45 / 23:15',
         slots: [
           { start: '09:30', end: '10:00', category: 'japanese', title: '通勤日文單字音檔跟讀（30m）', note: '班前碎片時間複習單字與例句' },
-          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
+          { start: '11:00', end: '21:30', category: 'work', title: '早晚全班（11:00-21:30）', note: '排班工作日' },
           { start: '21:45', end: '22:45', category: 'sport', title: '下班健身訓練（60m）', note: '重訓 1 小時' },
           { start: '23:15', end: '23:35', category: 'japanese', title: '睡前快刷單字卡／默寫動詞變化（20m）', note: '睡前鞏固記憶' }
         ]
@@ -1795,10 +1795,10 @@ function doPost(e) {
       {
         id: 'work_study',
         label: '💼📚 早晚全班＋讀書日',
-        hint: '09:30 / 10:30 / 21:45精讀',
+        hint: '09:30 / 11:00 / 21:45精讀',
         slots: [
           { start: '09:30', end: '10:00', category: 'japanese', title: '通勤複習前日錯題單字（30m）', note: '班前碎片時間' },
-          { start: '10:30', end: '21:30', category: 'work', title: '早晚全班（10:30-21:30）', note: '排班工作日' },
+          { start: '11:00', end: '21:30', category: 'work', title: '早晚全班（11:00-21:30）', note: '排班工作日' },
           { start: '21:45', end: '22:45', category: 'japanese', title: '下班專心讀書：文法精讀 40m ＋ 讀解聽力 20m', note: '無健身日整塊專注時段（1h）' }
         ]
       },
@@ -3687,7 +3687,7 @@ function doPost(e) {
         document.getElementById('dayModeLabelInput').value = '';
         document.getElementById('dayModeHintInput').value = '';
         renderDayModeSlotsEditor([
-          { start: '10:30', end: '21:30', category: appState.categories[0]?.id || 'work', title: '早晚全班', note: '' }
+          { start: '11:00', end: '21:30', category: appState.categories[0]?.id || 'work', title: '早晚全班（11:00-21:30）', note: '' }
         ]);
         delBtn.classList.add('hidden');
       } else {
