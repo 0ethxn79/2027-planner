@@ -32,24 +32,21 @@
     };
   </script>
   <style>
-    /* 格子大小照 V23.5.9（Cheng 2026-12-31 指定，版號維持 23.7.3）：
-       固定最小高度，不再用 JS 把整月壓進視窗而縮小格子。 */
+    /* 格子固定大小（Cheng 2026-12-31 指定，版號維持 23.7.3）：
+       不論當天 0 筆、少於 4 筆或多於 4 筆，格高都固定為
+       「日期列 + 4 個行程標籤 + +N 項列」的比例，不隨行程數伸縮。 */
     .cal-cell {
-      min-height: 78px;
+      height: 134px;
+      overflow: hidden;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 640px) {
       .cal-cell {
-        min-height: 100px;
+        height: 148px;
       }
     }
     @media (min-width: 1024px) {
       .cal-cell {
-        min-height: min(196px, max(132px, calc((100vh - 380px) / 6)));
-      }
-    }
-    @media (min-width: 1536px) {
-      .cal-cell {
-        min-height: min(220px, max(152px, calc((100vh - 380px) / 6)));
+        height: 172px;
       }
     }
     /* v21 桌面版雙欄比例：月曆 72% + 右側日面板 28%（紅線位置；手機版不變）。
@@ -3736,7 +3733,8 @@ function doPost(e) {
 
       const isMobileViewport = window.innerWidth < 768;
       const totalGridCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
-      const maxVisible = isMobileViewport ? 2 : (window.innerWidth >= 1280 ? 4 : 3);
+      // 固定顯示 4 個行程，第 5 個起顯示為 +N 項（5 筆 = 4 筆標題 +「+1 項」）
+      const maxVisible = 4;
 
       let cellsHtml = '';
 
@@ -3803,7 +3801,7 @@ function doPost(e) {
               ${NATIONAL_HOLIDAYS_2027[dateStr] ? `<span class="text-xs sm:text-[13px] lg:text-sm font-bold text-rose-400 truncate min-w-0 leading-tight">${NATIONAL_HOLIDAYS_2027[dateStr]}</span>` : ''}
             </div>
 
-            <div class="space-y-[2px] overflow-hidden">
+            <div class="space-y-[2px] overflow-hidden flex-none">
               ${visibleBadges}
               ${moreCount > 0 ? `
                 <div class="text-[11px] sm:text-xs lg:text-[13px] font-bold text-slate-500 pl-0.5 leading-tight">
