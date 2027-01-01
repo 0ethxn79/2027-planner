@@ -35,7 +35,7 @@ speechSynthesis.getVoices();if(speechSynthesis.onvoiceschanged!==undefined)speec
 document.addEventListener("click",()=>{try{speechSynthesis.resume()}catch(e){}},{once:true});
 // daily: 6 by date
 const day=Math.floor(Date.now()/864e5),start=(day*6)%VOCAB.length;
-document.getElementById("daily").innerHTML=Array.from({length:6},(_,i)=>VOCAB[(start+i)%VOCAB.length]).map(v=>`<div class="card" onclick="speak('${v[0]}')"><div class="jp">${v[0]} 🔊</div><div class="kana">${v[1]}</div><div class="zh">${v[2]}</div></div>`).join("");
+document.getElementById("daily").innerHTML='<div class="card"><div class="jp" style="font-size:20px">每天嗑單字 20個</div><div class="zh">點單字聽發音，唸出來再看意思</div></div>'+Array.from({length:20},(_,i)=>VOCAB[(start+i)%VOCAB.length]).map(v=>`<div class="card" onclick="speak('${v[0]}')"><div class="jp">${v[0]} 🔊</div><div class="kana">${v[1]}</div><div class="zh">${v[2]}</div></div>`).join("");
 // shadow
 let si=0;
 function renderShadow(){const s=SHADOW[si];document.getElementById("shadow").innerHTML=`<div class="card"><div class="zh">${si+1} / ${SHADOW.length}</div><div class="jp">${s[0]}</div><div class="kana">${s[1]}</div><div class="zh">${s[2]}</div>
