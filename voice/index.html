@@ -16,7 +16,7 @@ select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
 <h1>🎌 日文語音練習</h1><div class="sub">N5 快速複習 · 點卡片聽發音 · 跟讀評分</div>
 <label>語速 <select id="rate"><option value="0.65">慢速</option><option value="0.85" selected>標準</option><option value="1">正常</option></select></label>
 <div class="tabs" style="margin-top:12px">
-<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button><button data-t="gemini">Gemini對話</button><button data-t="lessons">課程進度</button></div>
+<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">每日考試</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button><button data-t="gemini">Gemini對話</button><button data-t="lessons">課程進度</button></div>
 
 <section id="daily"></section>
 <section id="shadow" class="hide"></section>
@@ -56,10 +56,10 @@ document.getElementById("scene").innerHTML=Object.entries(SCENES).map(([k,lines]
 // quiz
 let qi=0,qscore=0;
 function renderQuiz(){const v=VOCAB[(day*7+qi*3)%VOCAB.length];const opts=[v[2]];while(opts.length<4){const o=VOCAB[Math.floor(Math.random()*VOCAB.length)][2];if(!opts.includes(o))opts.push(o)}opts.sort(()=>Math.random()-.5);
-document.getElementById("quiz").innerHTML=`<div class="card"><div class="zh">第 ${qi+1} 題 · 答對 ${qscore}</div><button class="big" onclick="speak('${v[0]}')">🔊 聽單字</button><div class="zh" style="margin:12px 0">是什麼意思？</div>`+
+document.getElementById("quiz").innerHTML=`<div class="card"><div class="zh">每日考試 第 ${qi+1}/10 題 · 答對 ${qscore}</div><button class="big" onclick="speak('${v[0]}')">🔊 聽單字</button><div class="zh" style="margin:12px 0">是什麼意思？</div>`+
 opts.map(o=>`<button class="opt" onclick="answer(this,'${o}','${v[2]}','${v[0]}（${v[1]}）')">${o}</button>`).join("")+`<div id="qfb"></div></div>`}
 function answer(btn,o,ans,word){document.querySelectorAll(".opt").forEach(b=>b.disabled=true);if(o===ans){btn.classList.add("ok");qscore++}else btn.classList.add("no");
-document.getElementById("qfb").innerHTML=`<div class="score">${word} = ${ans}</div><button class="big" onclick="qi++;renderQuiz()">下一題</button>`}
+document.getElementById("qfb").innerHTML=qi>=9?`<div class="score">${word} = ${ans}<br>🎉 今日考試完成：${qscore}/10 分</div><button class="big" onclick="qi=0;qscore=0;renderQuiz()">再考一次</button>`:`<div class="score">${word} = ${ans}</div><button class="big" onclick="qi++;renderQuiz()">下一題</button>`}
 renderQuiz();
 
 // kana
