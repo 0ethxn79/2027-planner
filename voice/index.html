@@ -128,7 +128,10 @@ const LESSONS=[[1,"自我介紹","～は～です／じゃありません／で�
 function renderLessons(){const done=JSON.parse(localStorage.getItem("lessonsDone")||"[]");
 document.getElementById("lessons").innerHTML='<div class="card"><div class="jp" style="font-size:20px">大家的日本語 初級I 進度</div><div class="zh">照課次順序練，例句我自己寫。點課次打勾完成。建議：每天1課，1月跑完25課，2月起初級II。</div></div>'+
 LESSONS.map(l=>`<div class="card" onclick="toggleLesson(${l[0]})" style="cursor:pointer;${done.includes(l[0])?'opacity:.55':''}"><div class="jp" style="font-size:18px">${done.includes(l[0])?'✅':'⬜'} 第${l[0]}課 ${l[1]}</div><div class="zh">${l[2]}</div></div>`).join("")}
-function toggleLesson(n){let d=JSON.parse(localStorage.getItem("lessonsDone")||"[]");d=d.includes(n)?d.filter(x=>x!==n):[...d,n];localStorage.setItem("lessonsDone",JSON.stringify(d));renderLessons()}
+const JP_API="https://line-ledger.wshun870705.workers.dev/jp-progress";
+async function syncLessons(){try{const r=await fetch(JP_API);const j=await r.json();if(j.lessonsDone){localStorage.setItem("lessonsDone",JSON.stringify(j.lessonsDone));renderLessons()}}catch(e){}}
+function toggleLesson(n){let d=JSON.parse(localStorage.getItem("lessonsDone")||"[]");d=d.includes(n)?d.filter(x=>x!==n):[...d,n];localStorage.setItem("lessonsDone",JSON.stringify(d));renderLessons();fetch(JP_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lessonsDone:d})}).catch(()=>{})}
+syncLessons();
 renderLessons();
 // tabs
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
