@@ -27,8 +27,12 @@ select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
 const VOCAB=[["部屋","へや","房間"],["近い","ちかい","近的"],["天気","てんき","天氣"],["寝る","ねる","睡覺"],["洗う","あらう","洗"],["閉める","しめる","關（門窗）"],["出かける","でかける","出門"],["会社","かいしゃ","公司"],["忙しい","いそがしい","忙碌的"],["帰る","かえる","回家"],["話す","はなす","說話"],["昨日","きのう","昨天"],["病院","びょういん","醫院"],["午前","ごぜん","上午"],["起きる","おきる","起床"],["書く","かく","寫"],["高い","たかい","高／貴"],["学生","がくせい","學生"],["読む","よむ","讀"],["聞く","きく","聽／問"],["元気","げんき","有精神"],["毎日","まいにち","每天"],["家","いえ","家"],["父","ちち","父親"],["時間","じかん","時間"],["明るい","あかるい","明亮的"]];
 const SHADOW=[["今日は天気がいいですね。","きょうは てんきが いいですね","今天天氣很好呢。"],["昨日どこへ行きましたか。","きのう どこへ いきましたか","昨天去了哪裡？"],["朝から夜まで働きます。","あさから よるまで はたらきます","從早上工作到晚上。"],["寝る前に歯を磨きます。","ねるまえに はを みがきます","睡前刷牙。"],["寒くなります。","さむく なります","會變冷。"],["家から駅まで歩いて行きます。","いえから えきまで あるいて いきます","從家走到車站。"],["もう一度お願いします。","もういちど おねがいします","請再說一次。"],["日本語を勉強しています。","にほんごを べんきょうして います","正在學日文。"]];
 const SCENES={"餐廳":[["すみません、メニューをください。","不好意思，請給我菜單。"],["これをください。","請給我這個。"],["お会計お願いします。","請結帳。"]],"車站":[["駅はどこですか。","車站在哪裡？"],["切符を一枚ください。","請給我一張票。"],["何時に出発しますか。","幾點出發？"]],"飯店":[["予約しています。","我有預約。"],["部屋の鍵をください。","請給我房間鑰匙。"],["朝ごはんは何時ですか。","早餐幾點？"]]};
-function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=parseFloat(document.getElementById("rate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;speechSynthesis.speak(u)}
-speechSynthesis.getVoices();
+function speak(t){try{speechSynthesis.resume()}catch(e){}
+const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=parseFloat(document.getElementById("rate")?.value||0.85);
+const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang==="ja-JP")||vs.find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;
+speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),60)}
+speechSynthesis.getVoices();if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+document.addEventListener("click",()=>{try{speechSynthesis.resume()}catch(e){}},{once:true});
 // daily: 6 by date
 const day=Math.floor(Date.now()/864e5),start=(day*6)%VOCAB.length;
 document.getElementById("daily").innerHTML=Array.from({length:6},(_,i)=>VOCAB[(start+i)%VOCAB.length]).map(v=>`<div class="card" onclick="speak('${v[0]}')"><div class="jp">${v[0]} 🔊</div><div class="kana">${v[1]}</div><div class="zh">${v[2]}</div></div>`).join("");
@@ -53,7 +57,7 @@ document.getElementById("scene").innerHTML=Object.entries(SCENES).map(([k,lines]
 let qi=0,qscore=0;
 function renderQuiz(){const v=VOCAB[(day*7+qi*3)%VOCAB.length];const opts=[v[2]];while(opts.length<4){const o=VOCAB[Math.floor(Math.random()*VOCAB.length)][2];if(!opts.includes(o))opts.push(o)}opts.sort(()=>Math.random()-.5);
 document.getElementById("quiz").innerHTML=`<div class="card"><div class="zh">第 ${qi+1} 題 · 答對 ${qscore}</div><button class="big" onclick="speak('${v[0]}')">🔊 聽單字</button><div class="zh" style="margin:12px 0">是什麼意思？</div>`+
-opts.map(o=>`<button class="opt" onclick="answer(this,'${o}','${v[2]}','${v[0]}（${v[1]}）')">${o}</button>`).join("")+`<div id="qfb"></div></div>`;speak(v[0])}
+opts.map(o=>`<button class="opt" onclick="answer(this,'${o}','${v[2]}','${v[0]}（${v[1]}）')">${o}</button>`).join("")+`<div id="qfb"></div></div>`}
 function answer(btn,o,ans,word){document.querySelectorAll(".opt").forEach(b=>b.disabled=true);if(o===ans){btn.classList.add("ok");qscore++}else btn.classList.add("no");
 document.getElementById("qfb").innerHTML=`<div class="score">${word} = ${ans}</div><button class="big" onclick="qi++;renderQuiz()">下一題</button>`}
 renderQuiz();
