@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日文語音"><meta http-equiv="Cache-Control" content="no-cache"><title>日文語音練習 N5</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f2f5f9;color:#1c2b3a;padding:16px 16px 96px}
 h1{font-size:22px;margin:4px 0 2px}.sub{color:#6b7a8a;font-size:13px;margin-bottom:14px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.tabs button{flex:1;white-space:nowrap;padding:12px;border:0;border-radius:14px;background:#fff;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:8px}.tabs button{padding:12px 4px;border:0;border-radius:14px;background:#fff;font-size:15px}
 .tabs button.on{background:#3E6FA8;color:#fff;font-weight:700}
 .card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 2px 10px rgba(30,50,80,.07)}
 .jp{font-size:28px;font-weight:700;line-height:1.4}.kana{color:#3E6FA8;font-size:17px}.zh{color:#5a6b7a;margin-top:6px}
@@ -16,7 +16,7 @@ select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
 <h1>🎌 日文語音練習</h1><div class="sub">N5 快速複習 · 點卡片聽發音 · 跟讀評分</div>
 <label>語速 <select id="rate"><option value="0.65">慢速</option><option value="0.85" selected>標準</option><option value="1">正常</option></select></label>
 <div class="tabs" style="margin-top:12px">
-<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">每日考試</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button><button data-t="gemini">Gemini對話</button><button data-t="lessons">課程進度</button></div>
+<button data-t="lessons">大家的日本語</button><button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">每日考試</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button><button data-t="gemini">Gemini對話</button></div>
 
 <section id="daily"></section>
 <section id="shadow" class="hide"></section>
