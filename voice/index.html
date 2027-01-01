@@ -118,6 +118,7 @@ const ab=gctx.createBuffer(1,f.length,24000);ab.getChannelData(0).set(f);const s
 gplay=Math.max(gplay,gctx.currentTime);src.start(gplay);gplay+=ab.duration}
 function stopGemini(){try{gws&&gws.close()}catch(e){}gws=null;gstream&&gstream.getTracks().forEach(t=>t.stop());document.getElementById("gstatus").textContent="已結束";document.getElementById("gbtn").textContent="🎤 開始對話"}
 renderGemini();
+document.getElementById("gemini").innerHTML+=`<div class="card"><div class="jp" style="font-size:20px">跟 Doran 自由對話</div><div class="zh">點下面回 Muse，用麥克風說話打字，或傳語音訊息給我，我用日文回你。</div><a href="https://muse.ai" style="text-decoration:none"><button class="big">💬 回 Muse 跟 Doran 聊</button></a></div>`;
 // tabs
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
 ["daily","shadow","scene","quiz","kana","grammar","flash","num","chat","gemini"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
