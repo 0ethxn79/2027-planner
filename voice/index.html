@@ -16,12 +16,12 @@ select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
 <h1>🎌 日文語音練習</h1><div class="sub">N5 快速複習 · 點卡片聽發音 · 跟讀評分</div>
 <label>語速 <select id="rate"><option value="0.65">慢速</option><option value="0.85" selected>標準</option><option value="1">正常</option></select></label>
 <div class="tabs" style="margin-top:12px">
-<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button></div>
+<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button><button data-t="chat">對話練習</button><button data-t="gemini">Gemini對話</button></div>
 
 <section id="daily"></section>
 <section id="shadow" class="hide"></section>
 <section id="scene" class="hide"></section>
-<section id="quiz" class="hide"></section><section id="kana" class="hide"></section><section id="grammar" class="hide"></section><section id="flash" class="hide"></section><section id="num" class="hide"></section><section id="chat" class="hide"></section>
+<section id="quiz" class="hide"></section><section id="kana" class="hide"></section><section id="grammar" class="hide"></section><section id="flash" class="hide"></section><section id="num" class="hide"></section><section id="chat" class="hide"></section><section id="gemini" class="hide"></section>
 
 <script>
 const VOCAB=[["部屋","へや","房間"],["近い","ちかい","近的"],["天気","てんき","天氣"],["寝る","ねる","睡覺"],["洗う","あらう","洗"],["閉める","しめる","關（門窗）"],["出かける","でかける","出門"],["会社","かいしゃ","公司"],["忙しい","いそがしい","忙碌的"],["帰る","かえる","回家"],["話す","はなす","說話"],["昨日","きのう","昨天"],["病院","びょういん","醫院"],["午前","ごぜん","上午"],["起きる","おきる","起床"],["書く","かく","寫"],["高い","たかい","高／貴"],["学生","がくせい","學生"],["読む","よむ","讀"],["聞く","きく","聽／問"],["元気","げんき","有精神"],["毎日","まいにち","每天"],["家","いえ","家"],["父","ちち","父親"],["時間","じかん","時間"],["明るい","あかるい","明亮的"]];
@@ -85,9 +85,42 @@ const rec=new SR();rec.lang="ja-JP";rec.onresult=e=>{const got=e.results[0][0].t
 const d=DIALOG[ci%DIALOG.length];setTimeout(()=>{chatLog.push(["ai","いいですね。"+d[0],"很好。"+d[1]]);renderChat();speak("いいですね。"+d[0])},600)};
 rec.onerror=()=>alert("沒聽清楚，再試一次");rec.start()}
 renderChat();
+
+// Gemini Live (own API key, stored only on this device)
+let gws=null,gstream=null,gctx=null,gplay=0;
+function renderGemini(){const k=localStorage.getItem("geminiKey")||"";
+document.getElementById("gemini").innerHTML=`<div class="card"><div class="jp" style="font-size:20px">Gemini 語音對話</div>
+<div class="zh">需要你自己的 Gemini API 金鑰（Google AI Studio 免費申請）。金鑰只存在這支手機，不會上傳到我的伺服器。</div>
+<input id="gkey" type="password" placeholder="貼上 Gemini API 金鑰" value="${k}" style="width:100%;padding:14px;margin-top:12px;border:1px solid #ccd6e2;border-radius:12px;font-size:15px">
+<button class="big" onclick="saveKey()">儲存金鑰</button>
+<button class="big rec" id="gbtn" onclick="toggleGemini()">🎤 開始對話</button>
+<div id="gstatus" class="score"></div><div id="glog"></div></div>`}
+function saveKey(){localStorage.setItem("geminiKey",document.getElementById("gkey").value.trim());document.getElementById("gstatus").textContent="金鑰已存這支手機 ✓"}
+function b64(buf){let b="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b)}
+async function toggleGemini(){if(gws){stopGemini();return}
+const key=localStorage.getItem("geminiKey");if(!key){alert("先貼金鑰並儲存");return}
+const st=document.getElementById("gstatus");st.textContent="連線中…";
+try{gstream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.textContent="麥克風權限被拒";return}
+gctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+gws=new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="+encodeURIComponent(key));
+gws.onopen=()=>{gws.send(JSON.stringify({setup:{model:"models/gemini-2.0-flash-live-001",generationConfig:{responseModalities:["AUDIO"]},systemInstruction:{parts:[{text:"You are a friendly Japanese conversation partner for a Taiwanese N5 learner. Speak simple Japanese slowly, short sentences. If he speaks Chinese, reply in simple Japanese with brief Chinese help."}]}}}));
+st.textContent="🎤 對話中，說日文吧（再點一次結束）";document.getElementById("gbtn").textContent="⏹ 結束對話";
+const src=gctx.createMediaStreamSource(gstream),proc=gctx.createScriptProcessor(4096,1,1);src.connect(proc);proc.connect(gctx.destination);
+proc.onaudioprocess=e=>{if(!gws||gws.readyState!==1)return;const f=e.inputBuffer.getChannelData(0),pcm=new Int16Array(f.length);for(let i=0;i<f.length;i++)pcm[i]=Math.max(-32768,Math.min(32767,f[i]*32768));
+gws.send(JSON.stringify({realtimeInput:{mediaChunks:[{mimeType:"audio/pcm;rate=16000",data:b64(pcm.buffer)}]}}))};gws._proc=proc};
+gws.onmessage=async e=>{const t=typeof e.data==="string"?e.data:await e.data.text();const m=JSON.parse(t);
+const parts=m.serverContent?.modelTurn?.parts||[];for(const part of parts){if(part.inlineData?.data)playPCM(part.inlineData.data);if(part.text)document.getElementById("glog").innerHTML+=`<div class="zh">${part.text}</div>`}};
+gws.onerror=()=>{st.textContent="連線失敗，檢查金鑰是否正確／額度"};
+gws.onclose=()=>{if(gws)stopGemini()}}
+function playPCM(data){const bin=atob(data),buf=new ArrayBuffer(bin.length),u=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+const i16=new Int16Array(buf),f=new Float32Array(i16.length);for(let i=0;i<i16.length;i++)f[i]=i16[i]/32768;
+const ab=gctx.createBuffer(1,f.length,24000);ab.getChannelData(0).set(f);const src=gctx.createBufferSource();src.buffer=ab;src.connect(gctx.destination);
+gplay=Math.max(gplay,gctx.currentTime);src.start(gplay);gplay+=ab.duration}
+function stopGemini(){try{gws&&gws.close()}catch(e){}gws=null;gstream&&gstream.getTracks().forEach(t=>t.stop());document.getElementById("gstatus").textContent="已結束";document.getElementById("gbtn").textContent="🎤 開始對話"}
+renderGemini();
 // tabs
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
-["daily","shadow","scene","quiz","kana","grammar","flash","num","chat"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
+["daily","shadow","scene","quiz","kana","grammar","flash","num","chat","gemini"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
 </script><script>
 // 開啟時自動檢查新版，有新版自動重整
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const cur=document.documentElement.outerHTML.length;if(Math.abs(t.length-cur)>200&&!sessionStorage.getItem("reloaded")){sessionStorage.setItem("reloaded","1");location.reload()}}).catch(()=>{});
