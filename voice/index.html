@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日文語音"><title>日文語音練習 N5</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f2f5f9;color:#1c2b3a;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:#6b7a8a;font-size:13px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.tabs button{flex:1;white-space:nowrap;padding:12px;border:0;border-radius:14px;background:#fff;font-size:15px}
+.tabs button.on{background:#3E6FA8;color:#fff;font-weight:700}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 2px 10px rgba(30,50,80,.07)}
+.jp{font-size:28px;font-weight:700;line-height:1.4}.kana{color:#3E6FA8;font-size:17px}.zh{color:#5a6b7a;margin-top:6px}
+button.big{width:100%;padding:16px;border:0;border-radius:16px;background:#3E6FA8;color:#fff;font-size:17px;font-weight:700;margin-top:12px}
+button.alt{background:#e8eff7;color:#24507e}button.rec{background:#d9534f}
+.row{display:flex;gap:8px}.row button{flex:1}
+.opt{display:block;width:100%;text-align:left;padding:15px;margin:8px 0;border:2px solid #dde6ef;border-radius:14px;background:#fff;font-size:16px}
+.opt.ok{border-color:#2e9e5b;background:#eaf7ef}.opt.no{border-color:#d9534f;background:#fdeeee}
+.score{font-size:18px;font-weight:700;margin-top:10px}.hide{display:none}
+select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
+</style></head><body>
+<h1>🎌 日文語音練習</h1><div class="sub">N5 快速複習 · 點卡片聽發音 · 跟讀評分</div>
+<label>語速 <select id="rate"><option value="0.65">慢速</option><option value="0.85" selected>標準</option><option value="1">正常</option></select></label>
+<div class="tabs" style="margin-top:12px">
+<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button></div>
+
+<section id="daily"></section>
+<section id="shadow" class="hide"></section>
+<section id="scene" class="hide"></section>
+<section id="quiz" class="hide"></section>
+
+<script>
+const VOCAB=[["部屋","へや","房間"],["近い","ちかい","近的"],["天気","てんき","天氣"],["寝る","ねる","睡覺"],["洗う","あらう","洗"],["閉める","しめる","關（門窗）"],["出かける","でかける","出門"],["会社","かいしゃ","公司"],["忙しい","いそがしい","忙碌的"],["帰る","かえる","回家"],["話す","はなす","說話"],["昨日","きのう","昨天"],["病院","びょういん","醫院"],["午前","ごぜん","上午"],["起きる","おきる","起床"],["書く","かく","寫"],["高い","たかい","高／貴"],["学生","がくせい","學生"],["読む","よむ","讀"],["聞く","きく","聽／問"],["元気","げんき","有精神"],["毎日","まいにち","每天"],["家","いえ","家"],["父","ちち","父親"],["時間","じかん","時間"],["明るい","あかるい","明亮的"]];
+const SHADOW=[["今日は天気がいいですね。","きょうは てんきが いいですね","今天天氣很好呢。"],["昨日どこへ行きましたか。","きのう どこへ いきましたか","昨天去了哪裡？"],["朝から夜まで働きます。","あさから よるまで はたらきます","從早上工作到晚上。"],["寝る前に歯を磨きます。","ねるまえに はを みがきます","睡前刷牙。"],["寒くなります。","さむく なります","會變冷。"],["家から駅まで歩いて行きます。","いえから えきまで あるいて いきます","從家走到車站。"],["もう一度お願いします。","もういちど おねがいします","請再說一次。"],["日本語を勉強しています。","にほんごを べんきょうして います","正在學日文。"]];
+const SCENES={"餐廳":[["すみません、メニューをください。","不好意思，請給我菜單。"],["これをください。","請給我這個。"],["お会計お願いします。","請結帳。"]],"車站":[["駅はどこですか。","車站在哪裡？"],["切符を一枚ください。","請給我一張票。"],["何時に出発しますか。","幾點出發？"]],"飯店":[["予約しています。","我有預約。"],["部屋の鍵をください。","請給我房間鑰匙。"],["朝ごはんは何時ですか。","早餐幾點？"]]};
+function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=parseFloat(document.getElementById("rate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;speechSynthesis.speak(u)}
+speechSynthesis.getVoices();
+// daily: 6 by date
+const day=Math.floor(Date.now()/864e5),start=(day*6)%VOCAB.length;
+document.getElementById("daily").innerHTML=Array.from({length:6},(_,i)=>VOCAB[(start+i)%VOCAB.length]).map(v=>`<div class="card" onclick="speak('${v[0]}')"><div class="jp">${v[0]} 🔊</div><div class="kana">${v[1]}</div><div class="zh">${v[2]}</div></div>`).join("");
+// shadow
+let si=0;
+function renderShadow(){const s=SHADOW[si];document.getElementById("shadow").innerHTML=`<div class="card"><div class="zh">${si+1} / ${SHADOW.length}</div><div class="jp">${s[0]}</div><div class="kana">${s[1]}</div><div class="zh">${s[2]}</div>
+<button class="big" onclick="speak('${s[0]}')">🔊 聽示範</button>
+<button class="big rec" onclick="listen()">🎤 跟讀（點了開始唸）</button>
+<div id="result"></div>
+<div class="row"><button class="big alt" onclick="si=(si+${SHADOW.length}-1)%${SHADOW.length};renderShadow()">上一句</button><button class="big alt" onclick="si=(si+1)%${SHADOW.length};renderShadow()">下一句</button></div></div>`}
+function norm(t){return t.replace(/[、。！？\s]/g,"")}
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=document.getElementById("result");
+if(!SR){r.innerHTML='<div class="score">這個瀏覽器不支援語音辨識，請用 Chrome 開，或先聽示範跟著唸。</div>';return}
+const rec=new SR();rec.lang="ja-JP";rec.interimResults=false;r.innerHTML='<div class="score">🎤 聽你唸…</div>';
+rec.onresult=e=>{const got=e.results[0][0].transcript,target=norm(SHADOW[si][0]),g=norm(got);let hit=0;for(const c of g)if(target.includes(c))hit++;const score=Math.round(hit/Math.max(target.length,1)*100);
+r.innerHTML=`<div class="score">你唸的：${got}<br>評分：${score} 分 ${score>=80?"🎉 很好":score>=50?"👍 再練一次":"💪 先聽示範再唸"}</div>`};
+rec.onerror=()=>{r.innerHTML='<div class="score">沒聽清楚，再試一次（確認麥克風權限）。</div>'};rec.start()}
+renderShadow();
+// scene
+document.getElementById("scene").innerHTML=Object.entries(SCENES).map(([k,lines])=>`<div class="card"><div class="jp" style="font-size:20px">${k}</div>`+lines.map(l=>`<div style="padding:10px 0;border-top:1px solid #eef2f6" onclick="speak('${l[0]}')"><div style="font-size:19px;font-weight:600">${l[0]} 🔊</div><div class="zh">${l[1]}</div></div>`).join("")+`<button class="big" onclick="speak('${lines.map(l=>l[0]).join(" ")}')">🔊 全部朗讀</button></div>`).join("");
+// quiz
+let qi=0,qscore=0;
+function renderQuiz(){const v=VOCAB[(day*7+qi*3)%VOCAB.length];const opts=[v[2]];while(opts.length<4){const o=VOCAB[Math.floor(Math.random()*VOCAB.length)][2];if(!opts.includes(o))opts.push(o)}opts.sort(()=>Math.random()-.5);
+document.getElementById("quiz").innerHTML=`<div class="card"><div class="zh">第 ${qi+1} 題 · 答對 ${qscore}</div><button class="big" onclick="speak('${v[0]}')">🔊 聽單字</button><div class="zh" style="margin:12px 0">是什麼意思？</div>`+
+opts.map(o=>`<button class="opt" onclick="answer(this,'${o}','${v[2]}','${v[0]}（${v[1]}）')">${o}</button>`).join("")+`<div id="qfb"></div></div>`;speak(v[0])}
+function answer(btn,o,ans,word){document.querySelectorAll(".opt").forEach(b=>b.disabled=true);if(o===ans){btn.classList.add("ok");qscore++}else btn.classList.add("no");
+document.getElementById("qfb").innerHTML=`<div class="score">${word} = ${ans}</div><button class="big" onclick="qi++;renderQuiz()">下一題</button>`}
+renderQuiz();
+// tabs
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+["daily","shadow","scene","quiz"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
+</script></body></html>
