@@ -16,12 +16,12 @@ select{padding:10px;border-radius:10px;border:1px solid #ccd6e2;font-size:15px}
 <h1>🎌 日文語音練習</h1><div class="sub">N5 快速複習 · 點卡片聽發音 · 跟讀評分</div>
 <label>語速 <select id="rate"><option value="0.65">慢速</option><option value="0.85" selected>標準</option><option value="1">正常</option></select></label>
 <div class="tabs" style="margin-top:12px">
-<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button></div>
+<button data-t="daily" class="on">每日單字</button><button data-t="shadow">跟讀</button><button data-t="scene">情境對話</button><button data-t="quiz">聽力測驗</button><button data-t="kana">五十音</button><button data-t="grammar">文法</button><button data-t="flash">閃卡</button><button data-t="num">數字時間</button></div>
 
 <section id="daily"></section>
 <section id="shadow" class="hide"></section>
 <section id="scene" class="hide"></section>
-<section id="quiz" class="hide"></section>
+<section id="quiz" class="hide"></section><section id="kana" class="hide"></section><section id="grammar" class="hide"></section><section id="flash" class="hide"></section><section id="num" class="hide"></section>
 
 <script>
 const VOCAB=[["部屋","へや","房間"],["近い","ちかい","近的"],["天気","てんき","天氣"],["寝る","ねる","睡覺"],["洗う","あらう","洗"],["閉める","しめる","關（門窗）"],["出かける","でかける","出門"],["会社","かいしゃ","公司"],["忙しい","いそがしい","忙碌的"],["帰る","かえる","回家"],["話す","はなす","說話"],["昨日","きのう","昨天"],["病院","びょういん","醫院"],["午前","ごぜん","上午"],["起きる","おきる","起床"],["書く","かく","寫"],["高い","たかい","高／貴"],["学生","がくせい","學生"],["読む","よむ","讀"],["聞く","きく","聽／問"],["元気","げんき","有精神"],["毎日","まいにち","每天"],["家","いえ","家"],["父","ちち","父親"],["時間","じかん","時間"],["明るい","あかるい","明亮的"]];
@@ -57,7 +57,23 @@ opts.map(o=>`<button class="opt" onclick="answer(this,'${o}','${v[2]}','${v[0]}�
 function answer(btn,o,ans,word){document.querySelectorAll(".opt").forEach(b=>b.disabled=true);if(o===ans){btn.classList.add("ok");qscore++}else btn.classList.add("no");
 document.getElementById("qfb").innerHTML=`<div class="score">${word} = ${ans}</div><button class="big" onclick="qi++;renderQuiz()">下一題</button>`}
 renderQuiz();
+
+// kana
+const KANA="あいうえお かきくけこ さしすせそ たちつてと なにぬねの はひふへほ まみむめも やゆよ らりるれろ わをん".split(" ");
+document.getElementById("kana").innerHTML='<div class="card"><div class="zh">點假名聽發音，點整行連續唸</div>'+KANA.map(r=>`<div class="row" style="margin:6px 0">`+[...r].map(c=>`<button class="big alt" style="margin:0;padding:14px 0;font-size:20px" onclick="speak('${c}')">${c}</button>`).join("")+`<button class="big" style="margin:0;flex:.6" onclick="speak('${[...r].join("、")}')">▶</button></div>`).join("")+'</div>';
+// grammar
+const GRAM=[["〜ないでください","請不要〜","ここで写真を撮らないでください。","請不要在這裡拍照。"],["〜になります","變成〜","寒くなります。","會變冷。"],["〜から〜まで","從〜到〜","朝から夜まで働きます。","從早上工作到晚上。"],["〜前に","在〜之前","寝る前に歯を磨きます。","睡前刷牙。"],["〜たいです","想要〜","日本へ行きたいです。","想去日本。"],["〜てもいいですか","可以〜嗎？","写真を撮ってもいいですか。","可以拍照嗎？"],["〜てください","請〜","ゆっくり話してください。","請慢慢說。"],["〜ています","正在〜","日本語を勉強しています。","正在學日文。"]];
+document.getElementById("grammar").innerHTML=GRAM.map(g=>`<div class="card" onclick="speak('${g[2]}')"><div class="jp" style="font-size:22px">${g[0]}</div><div class="zh">${g[1]}</div><div style="font-size:19px;margin-top:10px">${g[2]} 🔊</div><div class="zh">${g[3]}</div></div>`).join("");
+// flash
+let fi=0,flip=false,known=JSON.parse(localStorage.getItem("known")||"[]");
+function renderFlash(){const v=VOCAB[fi%VOCAB.length];document.getElementById("flash").innerHTML=`<div class="card" style="text-align:center;padding:36px 18px" onclick="flip=!flip;renderFlash()"><div class="zh">${fi+1} / ${VOCAB.length} · 已會 ${known.length} · 點卡片翻面</div><div class="jp" style="font-size:40px;margin:18px 0">${flip?v[2]:v[0]}</div><div class="kana">${flip?v[0]+"（"+v[1]+"）":v[1]}</div></div>
+<button class="big" onclick="speak('${v[0]}')">🔊 發音</button>
+<div class="row"><button class="big alt" onclick="fi++;flip=false;renderFlash()">還不熟</button><button class="big" onclick="if(!known.includes('${v[0]}'))known.push('${v[0]}');localStorage.setItem('known',JSON.stringify(known));fi++;flip=false;renderFlash()">會了 ✓</button></div>`}
+renderFlash();
+// numbers
+const NUM=[["一","いち","1"],["二","に","2"],["三","さん","3"],["四","よん","4"],["五","ご","5"],["六","ろく","6"],["七","なな","7"],["八","はち","8"],["九","きゅう","9"],["十","じゅう","10"],["百","ひゃく","100"],["千","せん","1000"],["一万円","いちまんえん","一萬日圓"],["何時ですか","なんじですか","幾點？"],["七時","しちじ","7點"],["今日","きょう","今天"],["明日","あした","明天"],["昨日","きのう","昨天"],["月曜日","げつようび","星期一"],["日曜日","にちようび","星期日"]];
+document.getElementById("num").innerHTML='<div class="card">'+NUM.map(n=>`<div style="padding:12px 0;border-top:1px solid #eef2f6" onclick="speak('${n[0]}')"><span style="font-size:20px;font-weight:600">${n[0]} 🔊</span> <span class="kana">${n[1]}</span> <span class="zh">${n[2]}</span></div>`).join("")+'</div>';
 // tabs
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
-["daily","shadow","scene","quiz"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
+["daily","shadow","scene","quiz","kana","grammar","flash","num"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
 </script></body></html>
