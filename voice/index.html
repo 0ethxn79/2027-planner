@@ -124,9 +124,21 @@ renderGemini();
 document.getElementById("gemini").innerHTML+=`<div class="card"><div class="jp" style="font-size:20px">跟 Doran 自由對話</div><div class="zh">點下面回 Muse，用麥克風說話打字，或傳語音訊息給我，我用日文回你。</div><a href="https://muse.ai" style="text-decoration:none"><button class="big">💬 回 Muse 跟 Doran 聊</button></a></div>`;
 
 const LESSONS=[[1,"自我介紹","～は～です／じゃありません／ですか"],[2,"這是那是什麼","これ・それ・あれ／この・その"],[3,"這裡那裡","ここ・そこ・あそこ／いくら"],[4,"時間","今～時／～から～まで／ます形"],[5,"去哪裡","～へ行きます／交通工具で"],[6,"吃什麼做什麼","を／～ませんか／～ましょう"],[7,"用什麼給誰","で（工具）／あげます・もらいます"],[8,"形容詞","い形容詞・な形容詞／とても・あまり"],[9,"喜歡懂有","が好き・わかります・あります／から"],[10,"存在位置","あります・います／上・下・前"],[11,"數量","數量詞／～だけ"],[12,"過去與比較","過去形／～より／一番"],[13,"想要想去","がほしい／～たい／目的に"],[14,"請做・正在做","て形／～てください／～ています"],[15,"可以・禁止","～てもいい／～てはいけません"],[16,"連接動作","～て、～て／～てから"],[17,"不要・必須","ない形／～ないでください／なければ"],[18,"能做・興趣","辞書形／～ことができます"],[19,"經驗・變化","た形／～たことがあります／なります"],[20,"普通形","普通形會話"],[21,"我覺得・說","～と思います／～と言いました"],[22,"修飾名詞","動詞普通形＋名詞"],[23,"時候・如果","～とき／～と"],[24,"給我・為我做","くれます／～てあげます・もらいます"],[25,"如果的話","～たら／～ても"]];
+
+const LESSON_DETAIL={
+1:{g:"N1はN2です／N1はN2じゃありません／N1はN2ですか",ex:[["私は会社員です。","我是公司職員。"],["田中さんは先生じゃありません。","田中先生不是老師。"],["あなたは学生ですか。","你是學生嗎？"]],w:[["私","わたし","我"],["会社員","かいしゃいん","公司職員"],["先生","せんせい","老師"],["学生","がくせい","學生"],["台湾","たいわん","台灣"],["日本","にほん","日本"]]},
+2:{g:"これ／それ／あれはNです、この／その／あのN",ex:[["これは本です。","這是書。"],["それは私の傘です。","那是我的傘。"],["あの人は誰ですか。","那個人是誰？"]],w:[["本","ほん","書"],["傘","かさ","傘"],["鍵","かぎ","鑰匙"],["時計","とけい","手錶"],["鞄","かばん","包包"],["誰","だれ","誰"]]},
+3:{g:"ここ／そこ／あそこ、Nはどこですか、いくら",ex:[["トイレはどこですか。","廁所在哪裡？"],["駅はあそこです。","車站在那裡。"],["これはいくらですか。","這個多少錢？"]],w:[["駅","えき","車站"],["店","みせ","店"],["学校","がっこう","學校"],["病院","びょういん","醫院"],["銀行","ぎんこう","銀行"],["郵便局","ゆうびんきょく","郵局"]]},
+4:{g:"今～時～分、～から～まで、Vます／Vません／Vました",ex:[["今七時です。","現在七點。"],["九時から五時まで働きます。","九點到五點工作。"],["昨日勉強しました。","昨天讀書了。"]],w:[["今","いま","現在"],["朝","あさ","早上"],["夜","よる","晚上"],["働く","はたらく","工作"],["起きる","おきる","起床"],["寝る","ねる","睡覺"]]},
+5:{g:"Nへ行きます／来ます／帰ります、交通工具で",ex:[["日本へ行きます。","去日本。"],["バスで駅へ行きます。","搭公車去車站。"],["昨日家へ帰りました。","昨天回家了。"]],w:[["行く","いく","去"],["来る","くる","來"],["帰る","かえる","回"],["電車","でんしゃ","電車"],["飛行機","ひこうき","飛機"],["自転車","じてんしゃ","腳踏車"]]},
+};
+function lessonDetail(n){const d=LESSON_DETAIL[n];if(!d)return '<div class="zh">點開後看文法與例句（陸續補齊）</div>';
+return `<div class="zh" style="margin-top:10px"><b>文法：</b>${d.g}</div>`+
+d.ex.map(e=>`<div style="padding:8px 0;border-top:1px solid #eef2f6" onclick="event.stopPropagation();speak('${e[0]}')"><div style="font-size:18px;font-weight:600">${e[0]} 🔊</div><div class="zh">${e[1]}</div></div>`).join("")+
+'<div class="zh"><b>單字：</b></div>'+d.w.map(w=>`<span onclick="event.stopPropagation();speak('${w[0]}')" style="display:inline-block;margin:4px;padding:8px 10px;background:#eef3f8;border-radius:10px">${w[0]}（${w[1]}）${w[2]} 🔊</span>`).join("")}
 function renderLessons(){const done=JSON.parse(localStorage.getItem("lessonsDone")||"[]");
 document.getElementById("lessons").innerHTML='<div class="card"><div class="jp" style="font-size:20px">大家的日本語 初級I 進度</div><div class="zh">照課次順序練，例句我自己寫。點課次打勾完成。建議：每天1課，1月跑完25課，2月起初級II。</div></div>'+
-LESSONS.map(l=>`<div class="card" onclick="toggleLesson(${l[0]})" style="cursor:pointer;${done.includes(l[0])?'opacity:.55':''}"><div class="jp" style="font-size:18px">${done.includes(l[0])?'✅':'⬜'} 第${l[0]}課 ${l[1]}</div><div class="zh">${l[2]}</div></div>`).join("")}
+LESSONS.map(l=>`<div class="card" style="${done.includes(l[0])?'opacity:.55':''}"><div class="jp" style="font-size:18px">${done.includes(l[0])?'✅':'⬜'} 第${l[0]}課 ${l[1]}</div><div class="zh">${l[2]}</div>${lessonDetail(l[0])}<button class="big alt" onclick="event.stopPropagation();toggleLesson(${l[0]})">${done.includes(l[0])?"取消完成":"標記完成"}</button></div>`).join("")}
 const JP_API="https://line-ledger.wshun870705.workers.dev/jp-progress";
 async function syncLessons(){try{const r=await fetch(JP_API);const j=await r.json();if(j.lessonsDone){localStorage.setItem("lessonsDone",JSON.stringify(j.lessonsDone));renderLessons()}}catch(e){}}
 function toggleLesson(n){let d=JSON.parse(localStorage.getItem("lessonsDone")||"[]");d=d.includes(n)?d.filter(x=>x!==n):[...d,n];localStorage.setItem("lessonsDone",JSON.stringify(d));renderLessons();fetch(JP_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lessonsDone:d})}).catch(()=>{})}
