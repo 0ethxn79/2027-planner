@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日文語音"><title>日文語音練習 N5</title><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日文語音"><meta http-equiv="Cache-Control" content="no-cache"><title>日文語音練習 N5</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;background:#f2f5f9;color:#1c2b3a;padding:16px 16px 96px}
 h1{font-size:22px;margin:4px 0 2px}.sub{color:#6b7a8a;font-size:13px;margin-bottom:14px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.tabs button{flex:1;white-space:nowrap;padding:12px;border:0;border-radius:14px;background:#fff;font-size:15px}
@@ -76,4 +76,7 @@ document.getElementById("num").innerHTML='<div class="card">'+NUM.map(n=>`<div s
 // tabs
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
 ["daily","shadow","scene","quiz","kana","grammar","flash","num"].forEach(t=>document.getElementById(t).classList.toggle("hide",t!==b.dataset.t))});
+</script><script>
+// 開啟時自動檢查新版，有新版自動重整
+fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const cur=document.documentElement.outerHTML.length;if(Math.abs(t.length-cur)>200&&!sessionStorage.getItem("reloaded")){sessionStorage.setItem("reloaded","1");location.reload()}}).catch(()=>{});
 </script></body></html>
