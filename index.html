@@ -2743,26 +2743,8 @@ function doPost(e) {
             if (notify) showToast('已從雲端同步最新排程！');
             return true;
           }
-          if (!options.force && hasUnsyncedLocalEdits() && differs) {
-            const uploadLocal = window.confirm(
-              `本機有尚未同步的修改（本機 ${formatDisplayTimestamp(appState.updatedAt)}，雲端版本 ${data.updatedAt ? formatDisplayTimestamp(data.updatedAt) : '未知'}），直接拉取會蓋掉本機修改。\n\n` +
-              '按「確定」：上傳本機資料覆蓋雲端。\n' +
-              '按「取消」：再選擇拉取方式。'
-            );
-            if (uploadLocal) {
-              clearConflictPending();
-              const pushed = await flushCloudPush(notify, true);
-              if (pushed && notify) showToast('已上傳本機資料至雲端');
-              return pushed;
-            }
-            const backupThenPull = window.confirm(
-              '要先下載本機資料的備份 JSON，再拉取雲端資料取代本機嗎？\n\n' +
-              '按「確定」：先備份下載，再拉取雲端。\n' +
-              '按「取消」：先擱置衝突，保留本機資料，之後從上方橫幅處理。'
-            );
-            if (backupThenPull) {
-              exportBackupJson();
-              applyRemoteData(data);
+          // Cheng 2027-01-02：雲端比較新就自動拉取，不跳窗
+          applyRemoteData(data);
               updateCloudBadge('connected');
               if (notify) showToast('已備份本機並從雲端同步最新排程！');
               return true;
@@ -2841,15 +2823,21 @@ function doPost(e) {
             const cloudCount = cloud.events.length;
             const localCount = Array.isArray(payload.events) ? payload.events.length : 0;
             if (differs && cloudCount - localCount >= 5) {
-              window.alert(`⚠️ 已擋下上傳：雲端有 ${cloudCount} 筆行程，本機只有 ${localCount} 筆，疑似舊裝置資料。\n\n請先按「同步」拉取雲端最新版，再編輯，避免覆蓋雲端行程。`);
-              setConflictPending(cloudVersion);
-              showToast('已擋下覆蓋，請先拉取雲端最新版');
-              return false;
+              applyRemoteData(cloud);
+              clearConflictPending();
+              updateCloudBadge('connected');
+              showToast('雲端比較新，已自動拉取最新資料');
+              ok = true;
+              return true;
             }
             if (cloudIsNewer && differs) {
-              // Cheng 2027-01-02：移除衝突彈窗，不再一直跳；擱置衝突，從上方橫幅處理
-              setConflictPending(cloudVersion);
-              return false;
+              // Cheng 2027-01-02：雲端比較新就自動拉取，不跳窗
+              applyRemoteData(cloud);
+              clearConflictPending();
+              updateCloudBadge('connected');
+              showToast('雲端比較新，已自動拉取最新資料');
+              ok = true;
+              return true;
             }
           }
         }
