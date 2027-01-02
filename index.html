@@ -2831,13 +2831,19 @@ function doPost(e) {
               return true;
             }
             if (cloudIsNewer && differs) {
-              // Cheng 2027-01-02：雲端比較新就自動拉取，不跳窗
-              applyRemoteData(cloud);
-              clearConflictPending();
-              updateCloudBadge('connected');
-              showToast('雲端比較新，已自動拉取最新資料');
-              ok = true;
-              return true;
+              // 防呆自動同步（Cheng 2027-01-02）：比時間戳，新的贏，不跳窗
+              const localVersion = payload.updatedAt || appState.updatedAt || '';
+              if (localVersion && cloudVersion && localVersion > cloudVersion) {
+                force = true; // 本機比較新：自動上傳覆蓋雲端
+                showToast('本機比較新，自動上傳同步');
+              } else {
+                applyRemoteData(cloud);
+                clearConflictPending();
+                updateCloudBadge('connected');
+                showToast('雲端比較新，已自動拉取最新資料');
+                ok = true;
+                return true;
+              }
             }
           }
         }
@@ -2853,10 +2859,11 @@ function doPost(e) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const result = await res.json().catch(() => null);
         if (result && result.ok === false && result.error === 'conflict') {
-          // GAS 在 Lock 內發現雲端版本已變：擱置衝突，不覆蓋
-          setConflictPending(result.cloudUpdatedAt || '');
-          showToast('雲端版本已更新，已擱置衝突，請從上方橫幅處理');
-          return false;
+          // 防呆自動同步：雲端已變，自動拉取，不跳窗不擱置
+          clearConflictPending();
+          const pulled = await pullFromCloud(false, { force: true });
+          if (pulled) showToast('雲端比較新，已自動拉取最新資料');
+          return pulled;
         }
         if (!result || result.ok !== true) {
           throw new Error(result && result.error === 'unauthorized' ? 'unauthorized' : 'upload rejected');
