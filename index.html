@@ -2847,21 +2847,8 @@ function doPost(e) {
               return false;
             }
             if (cloudIsNewer && differs) {
-              const pullFirst = window.confirm(
-                `雲端有較新的資料（雲端版本 ${formatDisplayTimestamp(cloudVersion)}，本機基準 ${baseline ? formatDisplayTimestamp(baseline) : '尚未同步'}）。\n\n` +
-                '按「確定」：先拉取雲端資料（本機尚未同步的修改會被取代）。\n' +
-                '按「取消」：先擱置衝突（不覆蓋雲端），之後從上方橫幅選擇拉取或強制上傳。'
-              );
-              if (pullFirst) {
-                applyRemoteData(cloud);
-                updateCloudBadge('connected');
-                showToast('已改為拉取雲端最新資料');
-                ok = true;
-                return true;
-              }
-              // 不再逼使用者當下二選一：擱置衝突，之後從橫幅處理
+              // Cheng 2027-01-02：移除衝突彈窗，不再一直跳；擱置衝突，從上方橫幅處理
               setConflictPending(cloudVersion);
-              showToast('已擱置同步衝突，雲端未被覆蓋；編輯先存在本機');
               return false;
             }
           }
